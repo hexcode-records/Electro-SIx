@@ -1,0 +1,794 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments (Felucca's emulator page; Elixir's changes:
+     the labels, MIDI out and realtime in)
+     The page follows X0X's browser page, web/emu/index.html of charlesvestal/fm1-x0x (GPL-3.0), a Felucca fork. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elixir emulator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22/%3E%3Crect x=%224%22 y=%224%22 width=%228%22 height=%228%22 fill=%22%23fff%22/%3E%3C/svg%3E">
+<meta name="description" content="Elixir, the LXR-02 drum machine firmware ported to the M-VAVE FM-1, running in your browser: the same code the instrument runs.">
+<style>
+/* DotGothic16 (SIL OFL 1.1, fonts/OFL.txt), cut to printable ASCII, for the knob labels */
+@font-face { font-family: "DotGothic16"; src: url("fonts/DotGothic16-subset.woff") format("woff"); font-display: swap; }
+:root { --bg: #ece8e0; --fg: #1d1b18; --dim: #5f594f; --rule: #cfc8bb; --card: #f8f6f1; --accent: #a85f00;
+        --body: #1d1d1f; --tray: #141415; --part: #2a2a2d; --edge: #3a3a3e; --label: #d6d6d8;
+        --lit: #fff4d6; --green: #5fe08a; color-scheme: light; }
+html, body { background: var(--bg); }
+body { margin: 0; color: var(--fg); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 32px; }
+.lead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap;
+        margin: 0 0 14px; }
+.lead h1 { font-size: 22px; font-weight: 650; margin: 0; letter-spacing: -.01em; }
+.lead p { margin: 0; color: var(--dim); }
+.help { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 14px; margin: 20px 0 0; }
+@media (max-width: 860px) { .help { grid-template-columns: 1fr; } }
+.help section, .lib { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; }
+.help h2 { font-size: 15px; font-weight: 650; margin: 0 0 8px; }
+.help ol { margin: 0; padding-left: 20px; }
+.help li { margin-bottom: 4px; }
+.help p { margin: 8px 0 0; color: var(--dim); }
+.help table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.help td { padding: 4px 0; border-top: 1px solid var(--rule); vertical-align: top; }
+.help tr:first-child td { border-top: 0; }
+.help td:first-child { white-space: nowrap; padding-right: 12px; }
+.help .midi { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 14px; }
+.help .midi label { display: block; margin: 2px 0; }
+.help a, .lead a { color: var(--accent); }
+@media (orientation: portrait) and (max-width: 700px) { main { padding: 8px 8px 24px; } }
+a { color: inherit; }
+.device { position: relative; width: 100%; aspect-ratio: 1000 / 624; user-select: none; -webkit-user-select: none;
+          -webkit-touch-callout: none; touch-action: manipulation; }
+.device svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.device canvas { position: absolute; background: #000; }
+.hit { position: absolute; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 10px; }
+.hit.knob { cursor: ns-resize; border-radius: 50%; }
+.hit:focus-visible { outline: 2px solid var(--lit); outline-offset: 2px; }
+.face { transition: fill .05s; }
+.dim .face.btn { fill: #3a3934; }
+.lit .face.btn { fill: var(--lit); }
+.lit text { fill: #1d1d1f; }
+.green .face.btn { fill: var(--green); }
+.green text { fill: #0d2414; }
+.face.key { fill: #0c0c0d; stroke: var(--edge); stroke-width: 1.5; }
+.slit { fill: #3a3a3c; transition: fill .05s; }
+.dim .slit { fill: #77777b; }
+.lit .slit { fill: #ececee; filter: drop-shadow(0 0 3px rgba(255, 255, 255, .6)); }
+/* #119: what can be pressed breathes, dark .. ~60 % of lit and back (hal/fm1_input.h fm1_led_breath, ~1.1 s; MENU >
+ * LEDS DIM LO ~30 %): the peaks between dark and lit at ~0.8 / ~0.58 on screen (the LED's share, gamma-encoded) */
+@keyframes breath-btn { 0%, 100% { fill: #3a3934; } 50% { fill: #d8cfb6; } }
+@keyframes breath-slit { 0%, 100% { fill: #3a3a3c; } 50% { fill: #c8c8ca; } }
+@keyframes breath-btn-lo { 0%, 100% { fill: #3a3934; } 50% { fill: #aca592; } }
+@keyframes breath-slit-lo { 0%, 100% { fill: #3a3a3c; } 50% { fill: #a1a1a3; } }
+.breath .face.btn { animation: breath-btn 1.13s ease-in-out infinite; }
+.breath .slit { animation: breath-slit 1.13s ease-in-out infinite; }
+.dimlo .breath .face.btn { animation-name: breath-btn-lo; }
+.dimlo .breath .slit { animation-name: breath-slit-lo; }
+@media (prefers-reduced-motion: reduce) {
+  .breath .face.btn, .breath .slit { animation: none; }
+  .breath .face.btn { fill: #aca592; }
+  .breath .slit { fill: #a1a1a3; }
+}
+/* the DRUM grid's beats (hal/fm1_input.h fm1_led_mid): a steady level between the glow and lit, ~15 % (DIM LO ~10 %) */
+.mid .slit { fill: #9a9a9e; }
+.dimlo .mid .slit { fill: #8a8a8e; }
+.held .face { stroke: var(--lit); stroke-width: 3; }
+.klabel { fill: #8d8d92; font-size: 11px; }
+.latched .face { stroke: #79b8ff; stroke-width: 3; }
+.start { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px;
+         background: rgba(0, 0, 0, .5); border-radius: 4% / 6%; }
+.start[hidden] { display: none; }
+.start button { font: inherit; font-size: 18px; padding: 12px 28px; background: #fff; color: #000; border: 0; cursor: pointer; }
+.start button:disabled { opacity: .4; cursor: progress; }
+.start p { margin: 0; max-width: 32em; text-align: center; color: #fff; }
+footer { margin: 16px 0 0; color: var(--dim); text-align: center; }
+.keys span { white-space: nowrap; margin: 0 8px; }
+.keys select { font: inherit; font-size: 12px; }
+.lib { margin: 14px 0 0; color: var(--dim); font-size: 14px; }
+.lib summary { cursor: pointer; color: var(--fg); }
+.lib p { margin: 8px 0; }
+.lib label { white-space: nowrap; margin: 0 6px; }
+.lib input[type=file] { font-size: 12px; max-width: 220px; }
+.lib button { font: inherit; font-size: 12px; }
+#libstatus { color: var(--fg); min-height: 1.4em; }
+kbd { font: 600 12px ui-monospace, Menlo, monospace; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; color: var(--fg); background: #fff; }
+footer { margin-top: 12px; font-size: 12px; }
+footer nav a { margin: 0 6px; }
+footer small { font-size: 11px; opacity: .8; }
+</style>
+</head>
+<body>
+<!-- 0.25: on a phone, offer the mobile emulator (../mobile/) -->
+<div id="gomobile" hidden style="position:fixed;left:12px;right:12px;bottom:12px;z-index:99;padding:14px 16px;border-radius:12px;
+  background:#232326;color:#e9e9ec;font:15px/1.4 system-ui,sans-serif;box-shadow:0 4px 24px #0008;text-align:center">
+  <p style="margin:0 0 10px">Try the new mobile version? It's made for phones (experimental).</p>
+  <a href="../mobile/" style="display:inline-block;padding:9px 18px;border-radius:8px;background:#f4d04a;color:#1b1a12;text-decoration:none;font-weight:600">Open the mobile version</a>
+  <button id="gomobileno" type="button" style="margin-left:8px;padding:9px 14px;border-radius:8px;border:1px solid #343438;background:none;color:#e9e9ec;font:inherit">Stay here</button>
+</div>
+<script>
+(() => {
+  const KEY = "elixir-emu-nomobile";
+  let no = false;
+  try { no = sessionStorage.getItem(KEY) === "1"; } catch {}
+  if (no || !matchMedia("(pointer: coarse) and (max-width: 820px)").matches) return;
+  const b = document.getElementById("gomobile");
+  b.hidden = false;
+  document.getElementById("gomobileno").addEventListener("click", () => {
+    b.hidden = true;
+    try { sessionStorage.setItem(KEY, "1"); } catch {}
+  });
+})();
+</script>
+<main>
+<div class="lead"><h1>Try Elixir in your browser</h1>
+  <p>The real firmware, running on this page: what you hear is what the FM-1 plays.</p></div>
+<div class="device" id="device">
+  <svg id="panel" viewBox="0 0 1000 624" aria-hidden="true"></svg>
+  <canvas id="screen" width="240" height="240" role="img" aria-label="The screen"></canvas>
+  <div class="start" id="start"><button id="go" type="button">Switch on</button><p id="status" hidden></p></div>
+</div>
+
+<div class="help">
+  <section><h2>Your first beat</h2>
+    <ol>
+      <li>Press <b>Switch on</b>.</li>
+      <li>Black key <b>1</b> picks the kick. Click white keys <b>1, 5, 9, 13</b>.</li>
+      <li>Black key <b>4</b> is the snare: white keys <b>5</b> and <b>13</b>.</li>
+      <li>Press <b>PLAY</b>. Turn <b>PRESETS</b> to hear other kits; <b>OCT+</b> loads one.</li>
+    </ol>
+    <p>Then try <a href="../manual/#2-quick-start-a-beat-in-two-minutes">the quick start</a> or the
+      <a href="../cheatsheet.pdf">cheat sheet</a>.</p></section>
+  <section><h2>Your computer keyboard</h2>
+    <table>
+      <tr><td><kbd>Z</kbd>–<kbd>/</kbd> <kbd>Q</kbd>–<kbd>O</kbd></td><td>The FM-1's keys, laid out like a piano</td></tr>
+      <tr><td><kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>L</kbd> <kbd>;</kbd></td><td>Black keys 1–7: the tracks D1 to OH</td></tr>
+      <tr><td><kbd>1</kbd>–<kbd>0</kbd> <kbd>-</kbd> <kbd>=</kbd></td><td>FX, SCL, ENV, LFO, EDIT, GLO, HOME, SAVE, ARP, SEQ, PLAY, REC</td></tr>
+      <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>OCT− (SHIFT) and OCT+ (COPY / OK)</td></tr>
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd> / <kbd>←</kbd> <kbd>→</kbd></td><td>SELECT / ALGORITHM</td></tr>
+      <tr><td>Drag a knob</td><td>Up and down to turn it</td></tr>
+      <tr><td><kbd>Shift</kbd>-click</td><td>Holds a button down</td></tr>
+    </table></section>
+  <section><h2>The panel</h2>
+    <p style="margin:0">White keys are the steps 1–16. Black keys pick the track (D1 to OH) and the bar (1–4).
+      <b>OCT−</b> is SHIFT: hold it to see what it does. <b>OCT+</b> is COPY and OK.</p>
+    <div class="midi" id="midiknobs" hidden><label><input type="checkbox" id="knobson"> MIDI CC 20–27 turn the panel's knobs</label>
+  <select id="knobmode" aria-label="How the controller sends CC 20–26" hidden>
+    <option value="abs">absolute</option>
+    <option value="bin">relative 64±n</option>
+    <option value="twos">relative 2's complement</option>
+    <option value="sign">relative sign bit</option>
+  </select>
+  <label title="Off by default: the emulator's clock, notes and CC feedback would reach every MIDI port, a real FM-1 too (directly or through a hub such as the mioXL)"><input type="checkbox" id="midiouton"> Send MIDI out (to every port but an FM-1's own)</label></div></section>
+</div>
+
+<details class="lib"><summary><b>Library</b>: try LXR-02 kits, backup and restore</summary>
+  <p>Try kits here before putting them on your FM-1. The emulator holds what the FM-1 does: the LXR-02's <b>85 factory
+    kits</b> built in, <b>64 kit slots</b> (the project's: patterns load them by number) and the <b>kit library</b> of
+    128 more (kept apart from the projects; Hrtl's DLC and UNTZ kit packs are put in its slots 97–128 the first time
+    the emulator starts). Turn PRESETS for the kit browser: the factory kits (F1 …), then the library (L1 …), then the
+    slots; KNOB 1 jumps between them, OCT+ loads one. A library kit can also be the morph target
+    (LOAD → MORPH, From LIBRARY). Then download the kit library below, and restore it onto the FM-1 from the library
+    page.</p>
+  <p>Pick .SND files, or a folder: it takes the .SND files in it and in all its subfolders (one project's folder,
+    PROJ00 …, or a whole SD card, project by project). The slots take 64, the library 128; import more over them.
+    <label>Into <select id="libdest"><option value="lib">the kit library</option>
+      <option value="slots">the kit slots</option></select></label>
+    <label>from number <input id="libfirst" type="number" min="1" max="128" value="1" style="width:4em"></label>
+    <label><input id="libskip" type="checkbox" checked> leave out Init/empty kits</label></p>
+  <p><label>Kit files <input id="libfiles" type="file" accept=".snd,.SND" multiple></label>
+    <label>A folder <input id="libdir" type="file" webkitdirectory></label>
+    · <button id="kitlibbackup" type="button">Download the kit library</button> (.ktlb)
+    · <label>Restore one <input id="kitlibrestore" type="file" accept=".ktlb"></label></p>
+  <p>An LXR-02 project (one project's folder: kits into the slots by number, patterns, songs), its patterns
+    <select id="lxrhalf"><option value="0">1–32</option><option value="32">33–64</option></select>:
+    <input id="lxrdir" type="file" webkitdirectory></p>
+  <p><button id="libbackup" type="button">Download a backup</button> of the saved projects ·
+    <label>Restore a backup into <select id="libslot"><option value="same">its own slots</option>
+      <option value="0">Project 1</option><option value="1">Project 2</option><option value="2">Project 3</option>
+      <option value="3">Project 4</option></select> <input id="librestore" type="file" accept=".ktbk,.ktp"></label></p>
+  <p id="libstatus"></p>
+</details>
+
+<footer>
+  <small class="version">@VERSION@@PREVIEW@</small><br>
+  Elixir: the Erica Synths LXR-02 firmware (GPL-3.0) ported to the FM-1 on Felucca's hardware layer (Leo Kuroshita) · <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0</a> · emulator page after Felucca's and charlesvestal's <a href="https://github.com/charlesvestal/fm1-x0x">X0X</a> · DotGothic16 font, <a href="fonts/OFL.txt">SIL OFL 1.1</a><br>
+  <small>An unofficial port, not affiliated with or endorsed by Erica Synths or M-VAVE. "LXR-02" and "Erica Synths" are trademarks of Erica Synths; M-VAVE and FM-1 of their owners.</small>
+</footer>
+</main>
+
+<script type="module">
+import { midiKnob, KNOB_MODES } from "./worklet.js";
+import { Library, sndFiles, packBackup, unpackBackup, checkImage, SLOT_NAMES, KL_KIT, packKitLib, unpackKitLib, lxrProject,
+         importLxrProject, KIT_PACKS, fetchPack, addPacks } from "./library.js";
+const NS = "http://www.w3.org/2000/svg";
+// panel.c's labels (bit = label) and encoder roles
+const B = { FX: 0, SCL: 1, ENV: 2, LFO: 3, EDIT: 4, GLO: 5, HOME: 6, SAVE: 7, ARP: 8, SEQ: 9, PLAY: 10, REC: 11, "OCT-": 12, "OCT+": 13 };
+const EN = { SELECT: 0, ALGORITHM: 1, PRESETS: 2, "KNOB 1": 3, "KNOB 2": 4, "KNOB 3": 5, "KNOB 4": 6 };
+const PLAY_GREEN = 14;
+// the 27 keys F3..G5: key k = k semitones above F3
+const WHITE = [0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26];
+const BLACK = [1, 3, 5, 8, 10, 13, 15, 17, 20, 22, 25];
+const BLACK_AFTER = [0, 1, 2, 4, 5, 7, 8, 9, 11, 12, 14];      // the white key each black one follows
+const STORE = "elixir-emu-flash", KNOBS_ON = "elixir-emu-knobs", KNOB_MODE = "elixir-emu-knobmode";
+const OLD = (k) => k.replace("elixir-", "kettle-");           // 0.14: Kettle's keys, read while Elixir's are empty
+
+// ------------------------------------------------------------------ the panel
+// Two drawings of the same controls: WIDE after the FM-1's own layout, TALL for a phone held upright (the
+// screen larger, the keys across the whole width). Rebuilt when the orientation changes; the state stays.
+const ROW1 = ["FX", "SCL", "ENV", "LFO", "EDIT", "GLO"], ROW2 = ["HOME", "SAVE", "ARP", "SEQ", "PLAY", "REC"];
+// what each control does in Elixir (drawn under its label)
+const SUB = { FX: "FX/REVERB", SCL: "FILTER", ENV: "AMP/MOD", LFO: "LFO", EDIT: "OSC/FM", GLO: "MIX/CFG", HOME: "GRID/PAT",
+              SAVE: "SAVE/LOAD", ARP: "PERF", SEQ: "STEP", PLAY: "STOP", REC: "" };
+const KNOB_SUB = { SELECT: "page", ALGORITHM: "track", PRESETS: "kits" };
+const WHITE_TXT = [...Array(16)].map((_, i) => String(i + 1));
+const BLACK_TXT = ["D1", "D2", "D3", "SN", "CY", "CH", "OH", "B1", "B2", "B3", "B4"];
+const KNOBS = ["MASTER", "SELECT", "PRESETS", "ALGORITHM", "KNOB 1", "KNOB 2", "KNOB 3", "KNOB 4"];
+const LAYOUTS = {
+  wide: {
+    w: 1000, h: 624, screen: [292, 44, 256],
+    knobs: [[105, 100, 24], [215, 100, 24], [105, 205, 24], [215, 205, 24], [610, 100, 22], [714, 100, 22], [818, 100, 22], [922, 100, 22]],
+    trays: [[50, 250, 220, 50], [568, 160, 400, 140]],
+    oct: [[60, 258, 90, 34], [170, 258, 90, 34]],
+    grid: [582, 174, 54, 48, 63, 62], keybed: [36, 332, 928, 256],
+  },
+  tall: {
+    w: 600, h: 1070, screen: [130, 104, 340],
+    knobs: [[66, 64, 24], [186, 64, 24], [414, 64, 24], [534, 64, 24], [90, 512, 26], [230, 512, 26], [370, 512, 26], [510, 512, 26]],
+    trays: [[14, 572, 572, 146], [150, 728, 300, 62]],
+    oct: [[164, 737, 128, 44], [308, 737, 128, 44]],
+    grid: [24, 582, 86, 60, 94, 70], keybed: [14, 800, 572, 256],
+  },
+};
+const svg = document.getElementById("panel"), device = document.getElementById("device"), canvas = document.getElementById("screen");
+function el(tag, attrs, parent = svg) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  parent.appendChild(e);
+  return e;
+}
+const SANS = "-apple-system, 'Helvetica Neue', Arial, sans-serif", DOT = "'DotGothic16', " + SANS;
+function label(parent, x, y, s, size, font = SANS, ink = "var(--label)") {
+  const t = el("text", { x, y, "text-anchor": "middle", "font-family": font,
+                         "font-size": size, "font-weight": 600, fill: ink, "letter-spacing": ".04em" }, parent);
+  t.textContent = s;
+  return t;
+}
+const KEYNAMES = ["F", "F♯", "G", "G♯", "A", "A♯", "B", "C", "C♯", "D", "D♯", "E"];
+const keyName = (k) => KEYNAMES[k % 12] + (3 + Math.floor((k + 5) / 12));
+
+let node = null, btnMask = 0, keyMask = 0, latched = 0, masterValue = 700, lastLeds = [0, 0, 0, 0, 0], layout = null;
+const angle = Object.fromEntries(KNOBS.map((n) => [n, 0]));
+angle.MASTER = -135 + 270 * masterValue / 1023;
+const knobs = [], buttons = [], keys = [];
+const btnBy = new Map(), keyBy = new Map();                   // pointer / key code -> label bit or key
+const send = (m) => { if (node) node.port.postMessage(m); };
+
+function build(name) {
+  const L = LAYOUTS[name];
+  layout = name;
+  svg.innerHTML = "";
+  svg.setAttribute("viewBox", `0 0 ${L.w} ${L.h}`);
+  device.style.aspectRatio = `${L.w} / ${L.h}`;
+  for (const d of device.querySelectorAll(".hit")) d.remove();
+  knobs.length = buttons.length = keys.length = 0;
+  el("rect", { x: 4, y: 4, width: L.w - 8, height: L.h - 8, rx: 40, fill: "var(--body)" });
+  for (const [x, y, w, h] of L.trays) el("rect", { x, y, width: w, height: h, rx: 14, fill: "var(--tray)" });
+  const [sx, sy, ss] = L.screen;
+  el("rect", { x: sx, y: sy, width: ss, height: ss, rx: 18, fill: "#0b0b0c" });
+  const inset = ss / 32;                                         // the 240 x 240 panel inside its bezel
+  Object.assign(canvas.style, { left: `${(sx + inset) / L.w * 100}%`, top: `${(sy + inset) / L.h * 100}%`,
+                                width: `${(ss - 2 * inset) / L.w * 100}%`, height: `${(ss - 2 * inset) / L.h * 100}%` });
+  KNOBS.forEach((n, i) => {
+    const [x, y, r] = L.knobs[i], g = el("g", {});
+    el("circle", { cx: x, cy: y, r: r + 5, fill: "var(--tray)" }, g);
+    el("circle", { cx: x, cy: y, r, fill: "var(--part)", stroke: "var(--edge)", "stroke-width": 2 }, g);
+    const ind = n === "MASTER" ? el("line", { x1: x, y1: y - r + 5, x2: x, y2: y - r + 14, stroke: "var(--label)", "stroke-width": 3, "stroke-linecap": "round" }, g) : null;
+    label(g, x, y - r - 12, n, 16, DOT);
+    if (KNOB_SUB[n]) label(g, x, y + r + 20, KNOB_SUB[n], 12, SANS, "#8d8d92");
+    el("circle", { cx: x, cy: y, r: r + 12, fill: "transparent" }, g);
+    knobs.push({ g, ind, x, y, name: n, role: n === "MASTER" ? "master" : EN[n] });
+  });
+  const button = ([x, y, w, h], n, sub) => {
+    const g = el("g", {});
+    el("rect", { x, y, width: w, height: h, rx: 8, fill: "var(--part)", stroke: "var(--edge)", "stroke-width": 1.5, class: "face btn" }, g);
+    const ink = n === "REC" ? "#ff453a" : undefined;
+    if (sub) { label(g, x + w / 2, y + h / 2 - 2, n, 10.8, SANS, ink); label(g, x + w / 2, y + h / 2 + 11, sub, 9.9); }
+    else label(g, x + w / 2, y + h / 2 + 4.5, n, 12.6, SANS, ink);
+    buttons.push({ g, bit: B[n], name: sub ? `${n} / ${sub}` : n });
+  };
+  button(L.oct[0], "OCT-", "SHIFT");
+  button(L.oct[1], "OCT+", "COPY / OK");
+  const [gx, gy, gw, gh, dx, dy] = L.grid;
+  for (let i = 0; i < 6; i++) {
+    button([gx + i * dx, gy, gw, gh], ROW1[i], SUB[ROW1[i]]);
+    button([gx + i * dx, gy + dy, gw, gh], ROW2[i], SUB[ROW2[i]]);
+  }
+  const [x0, y0, w, h] = L.keybed;
+  el("rect", { x: x0, y: y0, width: w, height: h, rx: 18, fill: "var(--tray)" });
+  // the keys: two rows of the same black keys, each with a slit down its middle that lights
+  const pitch = (w - 24) / 16, kw = pitch * 0.78, kh = h * 0.425, sw = Math.max(3, kw * 0.14);
+  const key = (cx, cy, k) => {
+    const g = el("g", {}), y = cy - kh / 2;
+    el("rect", { x: cx - kw / 2, y, width: kw, height: kh, rx: kw / 2, class: "face key" }, g);
+    el("rect", { x: cx - sw / 2, y: y + kw * 0.4, width: sw, height: kh - kw * 0.8, rx: sw / 2, class: "slit" }, g);
+    el("rect", { x: cx - pitch / 2, y: cy - h * 0.24, width: pitch, height: h * 0.48, fill: "transparent" }, g);   // its target
+    keys[k] = { g, name: keyName(k) };
+  };
+  WHITE.forEach((k, i) => { key(x0 + 12 + (i + 0.5) * pitch, y0 + h * 0.75, k);
+    label(keys[k].g, x0 + 12 + (i + 0.5) * pitch, y0 + h - 4, WHITE_TXT[i], 11, SANS, "#8d8d92"); });
+  BLACK_AFTER.forEach((a, j) => { key(x0 + 12 + (a + 1) * pitch, y0 + h * 0.25, BLACK[j]);
+    label(keys[BLACK[j]].g, x0 + 12 + (a + 1) * pitch, y0 + h * 0.5 + 6, BLACK_TXT[j], 11, SANS, j < 7 ? "#c9a46a" : "#7fb0d8"); });
+  // HTML targets over the drawing (pointer-events: none): touch-action and pointer capture work on them everywhere
+  const hit = (c, cls, role) => {
+    const b = c.g.getBBox(), d = document.createElement("div");
+    d.className = "hit" + (cls ? " " + cls : "");
+    Object.assign(d.style, { left: `${b.x / L.w * 100}%`, top: `${b.y / L.h * 100}%`,
+                             width: `${b.width / L.w * 100}%`, height: `${b.height / L.h * 100}%` });
+    d.setAttribute("role", role);
+    d.setAttribute("aria-label", c.name);
+    d.title = c.name;
+    d.tabIndex = 0;
+    d.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
+    d.addEventListener("contextmenu", (e) => e.preventDefault());
+    device.insertBefore(d, document.getElementById("start"));
+    c.hit = d;
+  };
+  knobs.forEach((k) => { hit(k, "knob", "slider"); bindKnob(k); drawKnob(k); });
+  buttons.forEach((b) => { hit(b, "", "button"); bindButton(b); });
+  keys.forEach((k, i) => { hit(k, "", "button"); bindKey(k, i); });
+  syncButtons(true);
+  syncKeys(true);
+  drawLights(lastLeds);
+}
+
+// ------------------------------------------------------------------ input
+function syncButtons(redraw) {
+  let m = latched;
+  for (const b of btnBy.values()) m |= 1 << b;
+  if (m !== btnMask) { btnMask = m; send({ type: "buttons", mask: m }); }
+  else if (!redraw) return;
+  for (const b of buttons) {
+    const on = !!(m & (1 << b.bit));
+    b.g.classList.toggle("held", on);
+    b.g.classList.toggle("latched", !!(latched & (1 << b.bit)));
+    b.hit.setAttribute("aria-pressed", on);
+  }
+}
+function syncKeys(redraw) {
+  let m = 0;
+  for (const k of keyBy.values()) m |= 1 << k;
+  if (m !== keyMask) { keyMask = m; send({ type: "keys", mask: m }); }
+  else if (!redraw) return;
+  keys.forEach((k, i) => k.g.classList.toggle("held", !!(m & (1 << i))));
+}
+function bindButton(b) {
+  b.hit.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (e.shiftKey || e.button === 2) { latched ^= 1 << b.bit; syncButtons(true); return; }
+    if (latched & (1 << b.bit)) { latched &= ~(1 << b.bit); syncButtons(true); return; }
+    b.hit.setPointerCapture(e.pointerId);
+    btnBy.set("p" + e.pointerId, b.bit);
+    syncButtons();
+  });
+  b.hit.addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && !e.repeat) { btnBy.set("f" + b.bit, b.bit); syncButtons(); e.preventDefault(); e.stopPropagation(); }
+  });
+  b.hit.addEventListener("keyup", () => { if (btnBy.delete("f" + b.bit)) syncButtons(); });
+}
+function bindKey(k, i) {
+  k.hit.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    k.hit.setPointerCapture(e.pointerId);
+    keyBy.set("p" + e.pointerId, i);
+    syncKeys();
+  });
+}
+function release(e) {
+  const id = "p" + e.pointerId;
+  if (btnBy.delete(id)) syncButtons();
+  if (keyBy.delete(id)) syncKeys();
+}
+for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) device.addEventListener(t, release);
+
+function drawKnob(k) { if (k.ind) k.ind.setAttribute("transform", `rotate(${angle[k.name]} ${k.x} ${k.y})`); }
+function setMaster(v) {
+  masterValue = Math.max(0, Math.min(1023, v));
+  angle.MASTER = -135 + 270 * masterValue / 1023;
+  send({ type: "master", value: masterValue });
+}
+function turn(k, n) {
+  if (!n) return;
+  if (k.role === "master") setMaster(masterValue + n * 16);
+  else {
+    angle[k.name] = (angle[k.name] + n * 18) % 360;            // 20 detents a turn
+    send({ type: "enc", role: k.role, n });
+  }
+  drawKnob(k);
+}
+function bindKnob(k) {
+  let drag = null, wheel = 0;
+  k.hit.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    k.hit.setPointerCapture(e.pointerId);
+    drag = { x: e.clientX, y: e.clientY, acc: 0 };
+  });
+  k.hit.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = drag.y - e.clientY;   // up or right: clockwise
+    drag.acc += Math.abs(dx) > Math.abs(dy) ? dx : dy;          // the larger of the two
+    drag.x = e.clientX;
+    drag.y = e.clientY;
+    const step = k.role === "master" ? 3 : 8, n = Math.trunc(drag.acc / step);
+    if (n) { drag.acc -= n * step; turn(k, n); }
+  });
+  const end = () => { drag = null; };
+  k.hit.addEventListener("pointerup", end);
+  k.hit.addEventListener("pointercancel", end);
+  k.hit.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+    if (Math.abs(dy) >= 50) { turn(k, dy < 0 ? 1 : -1); wheel = 0; return; }   // a wheel notch: one detent
+    wheel -= dy;                                                                   // a trackpad: by distance
+    const n = Math.trunc(wheel / 25);
+    if (n) { wheel -= n * 25; turn(k, n); }
+  }, { passive: false });
+  k.hit.addEventListener("keydown", (e) => {
+    const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
+    if (d) { turn(k, d); e.preventDefault(); e.stopPropagation(); }
+  });
+}
+const tall = matchMedia("(orientation: portrait) and (max-width: 700px)");
+build(tall.matches ? "tall" : "wide");
+tall.addEventListener("change", () => build(tall.matches ? "tall" : "wide"));
+document.fonts?.load("16px DotGothic16").then(() => build(layout), () => {});   // the labels' width: the hit areas
+
+// the computer keyboard, every key one control: F3..A#4 on the Z (white) and A (black) rows, B4..G5 on Q..O
+// in semitones, the twelve buttons on the number row in the panel's order (held while the key is), [ ] OCT
+const KEYMAP = {};
+["KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM", "Comma", "Period", "Slash"].forEach((c, i) => KEYMAP[c] = { key: WHITE[i] });
+[["KeyS", 1], ["KeyD", 3], ["KeyF", 5], ["KeyH", 8], ["KeyJ", 10], ["KeyL", 13], ["Semicolon", 15], ["Quote", 17]].forEach(([c, k]) => KEYMAP[c] = { key: k });
+["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI", "KeyO"].forEach((c, i) => KEYMAP[c] = { key: 18 + i });
+["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0", "Minus", "Equal"]
+  .forEach((c, i) => KEYMAP[c] = { btn: B[[...ROW1, ...ROW2][i]] });
+Object.assign(KEYMAP, { BracketLeft: { btn: B["OCT-"] }, BracketRight: { btn: B["OCT+"] } });
+const ARROWS = { ArrowUp: [EN.SELECT, 1], ArrowDown: [EN.SELECT, -1], ArrowRight: [EN.ALGORITHM, 1], ArrowLeft: [EN.ALGORITHM, -1] };
+addEventListener("keydown", (e) => {
+  if (!node || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.(".hit.knob")) return;
+  if (ARROWS[e.code]) { const [r, n] = ARROWS[e.code]; turn(knobs.find((k) => k.role === r), n); e.preventDefault(); return; }
+  const m = KEYMAP[e.code];
+  if (!m) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  if (m.key !== undefined) { keyBy.set("k" + e.code, m.key); syncKeys(); }
+  else { btnBy.set("k" + e.code, m.btn); syncButtons(); }
+});
+addEventListener("keyup", (e) => {
+  const id = "k" + e.code;
+  if (keyBy.delete(id)) syncKeys();
+  if (btnBy.delete(id)) syncButtons();
+});
+addEventListener("blur", () => {
+  for (const id of [...btnBy.keys()]) if (id[0] !== "p") btnBy.delete(id);
+  for (const id of [...keyBy.keys()]) if (id[0] !== "p") keyBy.delete(id);
+  syncButtons();
+  syncKeys();
+});
+
+// ------------------------------------------------------------------ screen and lights
+// 33: the firmware's 240 x 240 doubled (whole pixels), then smoothed to the display's pixels: no uneven blocks, still crisp
+const ctx = canvas.getContext("2d"), src = document.createElement("canvas"), dbl = document.createElement("canvas");
+src.width = src.height = 240;
+dbl.width = dbl.height = 480;
+const sctx = src.getContext("2d"), dctx = dbl.getContext("2d"), img = sctx.createImageData(240, 240);
+dctx.imageSmoothingEnabled = false;
+let lastFb = null;
+new ResizeObserver(() => {                                       // the canvas: as many pixels as it shows
+  const px = Math.max(240, Math.round(canvas.clientWidth * (devicePixelRatio || 1)));
+  if (canvas.width !== px) { canvas.width = canvas.height = px; if (lastFb) drawScreen(lastFb); }
+}).observe(canvas);
+function drawScreen(fb) {
+  lastFb = fb;
+  const d = img.data;
+  for (let i = 0; i < 240 * 240; i++) {
+    const v = fb[i], p = ((v >> 8) | (v << 8)) & 0xFFFF;          // the panel's byte order -> RGB565
+    d[i * 4] = ((p >> 11) & 31) * 255 / 31;
+    d[i * 4 + 1] = ((p >> 5) & 63) * 255 / 63;
+    d[i * 4 + 2] = (p & 31) * 255 / 31;
+    d[i * 4 + 3] = 255;
+  }
+  sctx.putImageData(img, 0, 0);
+  dctx.drawImage(src, 0, 0, 480, 480);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(dbl, 0, 0, canvas.width, canvas.height);
+}
+// the power-on sweep (hal/fm1_led_anim.h): a level per LED, lit frames /64 (| 128: the glow under them), drawn as the
+// LED's share of lit between its dark (or glowing) color and the lit one, mixed in linear light
+const lin = (h) => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2);
+const ANIM = { btn: [lin("#3a3934"), lin("#3a3934"), lin("#fff4d6")], slit: [lin("#3a3a3c"), lin("#77777b"), lin("#ececee")] };
+function animFill(kind, q) {
+  const [dark, glow, lit] = ANIM[kind], s = Math.min(q & 127, 64) / 64, base = q & 128 ? glow : dark;
+  const c = base.map((v, i) => Math.round(255 * (v + (lit[i] - v) * s) ** (1 / 2.2)));
+  return `rgb(${c.join(",")})`;
+}
+function drawAnim(anim) {
+  for (const b of buttons) b.g.querySelector(".face").style.fill = anim ? animFill("btn", anim[b.bit]) : "";
+  keys.forEach((k, i) => { k.g.querySelector(".slit").style.fill = anim ? animFill("slit", anim[14 + i]) : ""; });
+}
+function drawLights([litB, litK, dimB, dimK, dimLo = 0, brB = 0, brK = 0, midK = 0], anim = null) {
+  drawAnim(anim);
+  document.documentElement.classList.toggle("dimlo", !!dimLo);   // (the breath's lower peak)
+  for (const b of buttons) {
+    const bit = 1 << b.bit, green = b.bit === B.PLAY && (litB & (1 << PLAY_GREEN));
+    b.g.classList.toggle("lit", !!(litB & bit) && !green);
+    b.g.classList.toggle("green", !!green);
+    b.g.classList.toggle("dim", !!(dimB & bit));
+    b.g.classList.toggle("breath", !!(brB & bit));
+  }
+  keys.forEach((k, i) => {
+    k.g.classList.toggle("lit", !!(litK & (1 << i)));
+    k.g.classList.toggle("dim", !!(dimK & (1 << i)));
+    k.g.classList.toggle("breath", !!(brK & (1 << i)));
+    k.g.classList.toggle("mid", !!(midK & (1 << i)));
+  });
+}
+
+// ------------------------------------------------------------------ the flash, kept in this browser
+function loadFlash() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE) || localStorage.getItem(OLD(STORE)) || "{}"), out = {};
+    for (const [off, b64] of Object.entries(raw)) out[off] = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    return out;
+  } catch { return {}; }
+}
+function saveFlash(sectors) {
+  try {
+    const raw = {};
+    for (const [off, u8] of Object.entries(sectors)) {
+      let s = "";
+      for (let i = 0; i < u8.length; i += 4096) s += String.fromCharCode.apply(null, u8.subarray(i, i + 4096));
+      raw[off] = btoa(s);
+    }
+    localStorage.setItem(STORE, JSON.stringify(raw));
+    return true;
+  } catch { return false; }                                       // private mode, full: this session only
+}
+
+// ------------------------------------------------------------------ Web MIDI in (channel messages)
+// With the page's checkbox on, CC 20..27 turn the panel's knobs (worklet.js midiKnob), any channel, CC 20..26 sent
+// as the select says; off (the default), and the rest, go to the firmware
+const knobCC = [], knobBox = document.getElementById("knobson"), knobSelect = document.getElementById("knobmode");
+let knobsOn = false, knobMode = "abs";
+try {
+  knobsOn = (localStorage.getItem(KNOBS_ON) ?? localStorage.getItem(OLD(KNOBS_ON))) === "1";
+  const m = localStorage.getItem(KNOB_MODE) ?? localStorage.getItem(OLD(KNOB_MODE));
+  if (KNOB_MODES.includes(m)) knobMode = m;
+} catch {}
+knobBox.checked = knobsOn;
+knobSelect.hidden = !knobsOn;
+knobSelect.value = knobMode;
+knobBox.addEventListener("change", () => {
+  knobsOn = knobBox.checked;
+  knobSelect.hidden = !knobsOn;
+  knobCC.length = 0;
+  try { localStorage.setItem(KNOBS_ON, knobsOn ? "1" : "0"); } catch {}
+});
+knobSelect.addEventListener("change", () => {
+  knobMode = knobSelect.value;
+  knobCC.length = 0;                                              // absolute again: no jump on the first touch
+  try { localStorage.setItem(KNOB_MODE, knobMode); } catch {}
+});
+document.getElementById("midiknobs").hidden = !navigator.requestMIDIAccess;
+let midiOutputs = null;
+// 1.0: MIDI out is off until asked for. On, every output gets it but a port named like an FM-1 (a unit behind a hub has the
+// hub's port names: then only this switch keeps the emulator from playing it, clock and CC feedback, and echoing it back)
+const MIDI_OUT_ON = "elixir-emu-midiout", FM1_PORT = /elixir|kettle|fm-1|felucca/i, outBox = document.getElementById("midiouton");
+let midiOutOn = false;
+try { midiOutOn = localStorage.getItem(MIDI_OUT_ON) === "1"; } catch {}
+outBox.checked = midiOutOn;
+outBox.addEventListener("change", () => {
+  midiOutOn = outBox.checked;
+  try { localStorage.setItem(MIDI_OUT_ON, midiOutOn ? "1" : "0"); } catch {}
+});
+function midiOut(pkts) {                                          // the firmware's USB-MIDI packets -> Web MIDI outputs
+  if (!midiOutputs || !midiOutOn) return;
+  for (const p of pkts) {
+    const st = (p >>> 8) & 255, cin = p & 15, n = st >= 0xF0 ? 1 : (cin === 0xC || cin === 0xD) ? 2 : 3;
+    const msg = [st, (p >>> 16) & 127, (p >>> 24) & 127].slice(0, n);
+    for (const o of midiOutputs.values()) { if (!FM1_PORT.test(o.name || "")) try { o.send(msg); } catch {} }
+  }
+}
+async function midiOn() {
+  if (!navigator.requestMIDIAccess) return;
+  try {
+    const access = await navigator.requestMIDIAccess();
+    const bind = () => {
+      for (const input of access.inputs.values()) {
+        if (FM1_PORT.test(input.name || "")) { input.onmidimessage = null; continue; }   // (a real FM-1's own: not played from)
+        input.onmidimessage = (e) => {
+          const d = e.data;
+          if (d[0] >= 0xF8) { send({ type: "midi", data: [d[0], 0, 0] }); return; }   // clock, start, stop
+          if (d.length < 2 || d[0] < 0x80 || d[0] >= 0xF0) return;
+          const k = knobsOn && (d[0] & 0xF0) === 0xB0 ? midiKnob(knobCC, d[1], d[2] || 0, knobMode) : null;
+          if (!k) send({ type: "midi", data: [d[0], d[1], d[2] || 0] });
+          else if (k.master !== undefined) { setMaster(k.master); drawKnob(knobs.find((x) => x.role === "master")); }
+          else turn(knobs.find((x) => x.role === k.role), k.n);
+        };
+      }
+    };
+    access.onstatechange = bind;
+    bind();
+    midiOutputs = access.outputs;
+  } catch { /* no permission: the panel only */ }
+}
+
+// ------------------------------------------------------------------ switching on
+const status = document.getElementById("status");
+const say = (t) => { status.textContent = t; status.hidden = !t; };
+async function switchOn() {
+  const go = document.getElementById("go");
+  go.disabled = true;
+  go.textContent = "Starting…";
+  try {
+    const ac = new AudioContext({ sampleRate: 44100, latencyHint: "interactive" });
+    const [wasm] = await Promise.all([
+      fetch("elixir.wasm").then((r) => { if (!r.ok) throw new Error(`elixir.wasm: ${r.status}`); return r.arrayBuffer(); }),
+      ac.audioWorklet.addModule("worklet.js")]);
+    node = new AudioWorkletNode(ac, "elixir", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
+    node.connect(ac.destination);
+    let warned = false;
+    await new Promise((res, rej) => {
+      node.port.onmessage = (e) => {
+        const m = e.data;
+        if (m.type === "ready") res();
+        else if (m.type === "error") rej(new Error(m.message));
+        else if (m.type === "lib") { const w = libWait.get(m.id); libWait.delete(m.id); if (w) w(m.wire); }
+        else if (m.type === "frame") {
+          if (m.fb) drawScreen(m.fb);
+          if (m.leds) drawLights(lastLeds = m.leds, m.anim);
+          if (m.midi) midiOut(m.midi);
+          if (m.sectors && !saveFlash(m.sectors) && !warned) {
+            warned = true;
+            console.warn("Elixir: this browser does not keep the saves; they last until the page closes.");
+          }
+        }
+      };
+      node.port.postMessage({ type: "load", wasm, sectors: loadFlash(), master: masterValue }, [wasm]);
+    });
+    await ac.resume();
+    document.getElementById("start").hidden = true;
+    go.textContent = "On";
+    if (ac.sampleRate !== 44100) console.warn(`Elixir: the browser plays at ${ac.sampleRate} Hz, the pitch is off by ${(1200 * Math.log2(ac.sampleRate / 44100)).toFixed(0)} cents.`);
+    syncButtons();
+    syncKeys();
+    send({ type: "visible", on: !document.hidden });
+    midiOn();
+    packsOnce();
+  } catch (err) {
+    node = null;
+    go.disabled = false;
+    go.textContent = "Switch on";
+    say("Could not start: " + (err && err.message || err) + ". A current Chrome, Edge, Firefox or Safari should work.");
+  }
+}
+document.getElementById("go").addEventListener("click", switchOn);
+
+// ------------------------------------------------------------------ the library (0.7): kits in, backup, restore
+const libWait = new Map();
+let libId = 0;
+const lib = new Library({
+  request(wire) {
+    if (!node) return Promise.resolve(null);
+    const id = ++libId;
+    return new Promise((res) => {
+      const tm = setTimeout(() => { libWait.delete(id); res(null); }, 3000);
+      libWait.set(id, (w) => { clearTimeout(tm); res(w); });
+      node.port.postMessage({ type: "lib", id, wire });
+    });
+  },
+});
+const libSay = (s) => { document.getElementById("libstatus").textContent = s; };
+// 0.19: Hrtl's kit packs into the library's empty slots, the first time the emulator runs in this browser (the phone
+// page shares the flag and the saves)
+async function packsOnce() {
+  const KEY = "elixir-emu-packs";
+  try { if (localStorage.getItem(KEY)) return; } catch { return; }
+  try {
+    let added = 0;
+    for (const p of KIT_PACKS) added += (await addPacks(lib, await fetchPack("", p))).added;
+    try { localStorage.setItem(KEY, "1"); } catch {}
+    if (added) console.log(`Elixir: ${added} Hrtl kits put into the kit library (97–128)`);
+  } catch (e) { console.warn("Elixir: the kit packs:", e.message); }
+}
+const libEl = (id) => document.getElementById(id);
+function libDownload(bytes, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
+  a.download = name;
+  a.click();
+}
+libEl("libdest").addEventListener("change", () => { libEl("libfirst").max = libEl("libdest").value === "lib" ? 128 : 64; });
+async function importKits(files) {
+  if (!node) { libSay("Switch the emulator on first."); return; }
+  const kits = await sndFiles(files, { skipInit: libEl("libskip").checked }), toLib = libEl("libdest").value === "lib";
+  if (!kits.length) { libSay("No LXR kit files (.SND) there."); return; }
+  const max = toLib ? 128 : 64, where = toLib ? "library kits" : "slots";
+  const first = Math.max(1, Math.min(max, +libEl("libfirst").value || 1)) - 1;
+  const n = Math.min(kits.length, max - first);
+  try {
+    for (let i = 0; i < n; i++) {
+      if (toLib) await lib.libPut(KL_KIT, first + i, kits[i].name, kits[i].data);
+      else await lib.kitPut(first + i, kits[i].name, kits[i].data, i === 0);
+      libSay(`Importing ${i + 1} of ${n}: ${kits[i].name}`);
+    }
+    libSay(`${n} kits in ${where} ${first + 1}–${first + n}${kits.length > n ? ` (${kits.length - n} more didn't fit)` : ""}. ` +
+           (toLib ? "Turn PRESETS, then KNOB 1 to From LIBRARY; OCT+ loads one."
+                  : "The first is loaded. PRESETS browses them; SAVE → PROJECT keeps them."));
+  } catch (e) { libSay("Import stopped: " + e.message); }
+}
+for (const id of ["libfiles", "libdir"])
+  libEl(id).addEventListener("change", (e) => { const f = [...e.target.files]; e.target.value = ""; importKits(f); });
+libEl("kitlibbackup").addEventListener("click", async () => {
+  if (!node) { libSay("Switch the emulator on first."); return; }
+  try {
+    const entries = await lib.libBackup();
+    if (!entries.length) { libSay("The kit library is empty."); return; }
+    libDownload(packKitLib(entries), `elixir-kits-emulator-${new Date().toISOString().slice(0, 10)}.ktlb`);
+    libSay(`Downloaded ${entries.length} kits and sounds. The library page restores them onto the FM-1.`);
+  } catch (e) { libSay("Download failed: " + e.message); }
+});
+libEl("kitlibrestore").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f || !node) { if (!node) libSay("Switch the emulator on first."); return; }
+  try {
+    const entries = unpackKitLib(await f.arrayBuffer());
+    await lib.libRestore(entries, (d, t) => libSay(`Restoring the kit library: ${Math.round(100 * d / t)}%`));
+    libSay(`Restored ${entries.length} kits and sounds into the kit library.`);
+  } catch (err) { libSay("Restore failed: " + err.message); }
+});
+libEl("lxrdir").addEventListener("change", async (e) => {
+  const files = [...e.target.files];
+  e.target.value = "";
+  if (!node) { libSay("Switch the emulator on first."); return; }
+  try {
+    const proj = await lxrProject(files), first = +libEl("lxrhalf").value;
+    if (!proj.kits.length && !proj.pats.length) { libSay("No LXR-02 kits or patterns there."); return; }
+    const r = await importLxrProject(lib, proj, first, (d, t) => libSay(`Importing the project: ${d} of ${t}`));
+    libSay(`${r.kits} kits, ${r.pats} patterns, ${r.songs} songs in. SAVE → PROJECT keeps them.`);
+  } catch (err) { libSay("Import stopped: " + err.message); }
+});
+document.getElementById("libbackup").addEventListener("click", async () => {
+  if (!node) { libSay("Switch the emulator on first."); return; }
+  try {
+    const info = await lib.info(), entries = [];
+    for (let l = 0; l < info.nlog; l++) if (info.slots[l].exists) entries.push({ slot: l, img: await lib.readProject(l) });
+    if (!entries.length) { libSay("Nothing saved yet."); return; }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([packBackup(entries)], { type: "application/octet-stream" }));
+    a.download = `elixir-emulator-${new Date().toISOString().slice(0, 10)}.ktbk`;
+    a.click();
+    libSay(`Backed up ${entries.map((e) => SLOT_NAMES[e.slot]).join(", ")}.`);
+  } catch (e) { libSay("Backup failed: " + e.message); }
+});
+document.getElementById("librestore").addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f || !node) { if (!node) libSay("Switch the emulator on first."); return; }
+  try {
+    const entries = unpackBackup(await f.arrayBuffer());
+    const into = document.getElementById("libslot").value;
+    for (const en of entries) {
+      const slot = into === "same" ? (en.slot < 0 ? 0 : en.slot) : +into;
+      await lib.writeProject(slot, en.img, "", (d, t) => libSay(`Restoring ${SLOT_NAMES[slot]}: ${Math.round(100 * d / t)}%`));
+      if (into !== "same") break;
+    }
+    libSay(`Restored ${entries.length === 1 || into !== "same" ? "1 project" : entries.length + " projects"}. LOAD it with SAVE → LOAD → PROJECT.`);
+  } catch (err) { libSay("Restore failed: " + err.message); }
+});
+document.addEventListener("visibilitychange", () => send({ type: "visible", on: !document.hidden }));
+</script>
+</body>
+</html>

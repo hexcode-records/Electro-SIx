@@ -1,0 +1,333 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     Elixir's install page, after Felucca's web/index_pkg.html (Copyright (C) 2026 Leo Kuroshita (@kurogedelic),
+     Hügelton Instruments). Elixir: English only, a device check, V15 first, no backup (Elixir has none).
+     web/make_site.py puts it at install/ (0.14; the front page until then) and inlines fm1pkg.js, fm1ota.js and
+     install.js (the LIB mark), the package's details (META) and the header (NAV). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Elixir</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css">
+<style>
+  main { padding-top: 40px; padding-bottom: 16px; }
+  h1 { font-size: 32px; font-weight: 650; margin: 0 0 8px; }
+  h2 { font-size: 19px; font-weight: 600; margin: 40px 0 10px; padding-top: 24px; border-top: 1px solid var(--line); }
+  h2 .n { display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 10px;
+          border-radius: 50%; font-size: 14px; background: var(--accent-fill); color: var(--accent-ink); }
+  .ver { color: var(--dim); font-size: 16px; margin-left: 8px; font-weight: 400; }
+  .callout { padding: 14px 18px; border-radius: var(--radius); background: var(--well); margin: 0 0 14px; font-size: 15px; }
+  .callout.warn { border-left: 3px solid var(--warn); border-radius: 0 var(--radius) var(--radius) 0; color: var(--fg); }
+  .callout p:last-child { margin: 0; }
+  #found { min-height: 1.6em; font-weight: 600; }
+  #progress { margin-top: 24px; }
+  progress { width: 100%; height: 8px; display: block; accent-color: var(--accent-fill); }
+  #status { margin-top: 10px; min-height: 1.6em; }
+  details.log { margin-top: 8px; }
+  details.log summary { cursor: pointer; color: var(--dim); font-size: 14px; }
+  pre { color: var(--dim); font-size: 12px; white-space: pre-wrap; margin-top: 16px; }
+  input[type=file] { font-size: 14px; max-width: 100%; }
+  ul { padding-left: 20px; margin: 0 0 14px; }
+  li { margin-bottom: 6px; }
+  footer.site { margin-top: 48px; }
+  .older { margin-top: 28px; padding: 14px 18px; border-radius: var(--radius); background: var(--well); }
+  .older h3 { font-size: 16px; font-weight: 600; margin: 0 0 6px; }
+  .older .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 0; }
+  .older select { font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line);
+                  background: var(--card); color: var(--fg); min-width: 0; max-width: 100%; }
+</style>
+</head>
+<body>
+<!--NAV-->
+<main class="wrap narrow">
+  <h1>Install Elixir <span class="ver" id="ver"></span></h1>
+  <p>Put Elixir on your M-VAVE FM-1 over USB, from this page. Chrome or Edge (Web MIDI).</p>
+
+  <div class="callout warn"><p><strong>Before you install.</strong> Elixir is free, unofficial firmware. In the
+    unlikely case that it crashes as it starts, the FM-1 can only be recovered with the
+    <a href="https://github.com/kurogedelic/FM-1-transporter" target="_blank" rel="noopener">FM-1-transporter</a>
+    (see the <a href="../manual/#if-something-goes-wrong">manual</a>). You install it at your own risk; there is no
+    warranty, and the authors accept no responsibility for damage to your FM-1.</p></div>
+  <p class="small">Connect the FM-1 directly to the computer with a USB data cable, close other apps that use MIDI,
+    and allow MIDI (SysEx) when the browser asks. Don't unplug the cable or close this page while it writes.</p>
+
+  <h2><span class="n">1</span>Check what your FM-1 runs</h2>
+  <p><button class="alt" id="check" disabled>Check my FM-1</button></p>
+  <p id="found"></p>
+
+  <h2><span class="n">2</span>Official V15 first</h2>
+  <p>Install M-VAVE's official firmware V15 before installing Elixir for the first time. Elixir's package is built for
+    V15's flash layout and update loader, and V15 is what you return to. If step 1 says your FM-1 already runs V15 or
+    Elixir, skip to step 3.</p>
+  <p class="small">Download the FM-1 firmware V15 from
+    <a href="https://www.m-vave.com/download" target="_blank" rel="noopener">M-VAVE's download page</a>, unpack it and
+    select the unmodified <code>FM-1.fwsc</code>. This page checks the file in the browser (it is not uploaded
+    anywhere) and only accepts the exact official V15 file.</p>
+  <p><label><span class="small">Official FM-1.fwsc (V15)</span><br>
+    <input id="stock-file" type="file" accept=".fwsc"></label></p>
+  <p><button class="alt" id="stock-go" disabled>Install official V15</button></p>
+  <p class="small">The same button takes you back from Elixir to the official firmware. Elixir's projects are not
+    kept: back them up first with the <a href="../library/">library page</a>, and
+    restore them there after installing Elixir again. V15 doesn't erase Elixir's kit library: it is there again when
+    you reinstall Elixir (empty it on the library page for a clean start). Coming from Felucca, back up first with
+    <a href="https://hugelton.github.io/Felucca/webapp/installer/" target="_blank" rel="noopener">Felucca's page</a>:
+    V15 and Elixir both replace Felucca's saved data.</p>
+
+  <h2><span class="n">3</span>Install Elixir</h2>
+  <p>Installs Elixir on an FM-1 running V15 or Elixir. Updating Elixir keeps your projects, kit library and
+    settings.</p>
+  <p>Elixir comes with the LXR-02's 85 factory kits built in (with Erica Synths' permission): turn PRESETS on the
+    FM-1 to browse them. It can also put Hrtl's kit packs for the LXR-02 into your kit library once it is installed:</p>
+  <p><label><input type="checkbox" id="pack-hrtl-dlc"> Hrtl DLC kits (16)</label><br>
+    <label><input type="checkbox" id="pack-hrtl-untz"> Hrtl UNTZ kits (16)</label></p>
+  <p class="small">The two packs together fill about a quarter of the kit library's flash, each pack about 12%. They
+    go into the library's first empty slots (L1 on); a kit already there is left alone, and you can save your own kits over these at any time. You
+    can also add them later on the <a href="../library/">library page</a>.</p>
+  <p><button id="go" disabled>Install Elixir</button></p>
+  <p class="small">If an install is cut off (cable pulled, page closed), the FM-1 stays in update mode. Plug it in
+    and press the same button again to finish it.</p>
+
+  <div class="older" id="older" hidden>
+    <h3>Install an earlier version</h3>
+    <p class="small">To go back to an earlier release of Elixir (from 1.0 on), pick it and install it over Elixir as
+      above. Your projects, kit library and settings are kept. A version doesn't have what came after it, and a
+      project you save while running it loses those later settings.</p>
+    <div class="row">
+      <label for="older-ver" class="small">Version</label>
+      <select id="older-ver"></select>
+      <button class="alt" id="older-go" disabled>Install this version</button>
+    </div>
+  </div>
+
+  <div id="progress" hidden><progress id="bar" max="100" value="0"></progress></div>
+  <p id="status"></p>
+  <details class="log" id="logbox"><summary>Details</summary><pre id="log"></pre></details>
+
+  <h2><span class="n">4</span>After installing</h2>
+  <ul>
+    <li>Read the <a href="../manual/#2-quick-start-a-beat-in-two-minutes">quick start</a>, or try Elixir in the
+      <a href="../try/">emulator</a> first.</li>
+  </ul>
+
+</main>
+<footer class="site">
+  <div class="wrap narrow">
+    Elixir: the LXR-02 firmware (Erica Synths, after Julian Schmidt's Sonic Potions LXR, GPL-3.0) on Felucca's
+    FM-1 hardware layer, USB, updater and emulator (Leo Kuroshita (@kurogedelic), GPL-3.0), with
+    Grids' drum map (Emilie Gillet, GPL-3.0-or-later). Fonts: Inter Tight and DotGothic16 (SIL OFL 1.1). The package
+    also holds JieLi AC79 SDK boot files (Apache-2.0). This page's updater is Felucca's.<br>
+    <a href="../firmware/LICENSE">GPL-3.0</a>, no warranty · <a href="../firmware/NOTICE.md">Notice</a> ·
+    <a href="../firmware/LICENSES/">License texts</a> · <a href="../firmware/">Source</a><!--REPO--><br>
+    Elixir is unofficial and not affiliated with or endorsed by Erica Synths or M-VAVE.
+    "Erica Synths" and "LXR-02" are trademarks of Erica Synths; "M-VAVE" and "FM-1" are trademarks of their owner.
+  </div>
+</footer>
+<script type="module">
+/*LIB*/
+const $ = (id) => document.getElementById(id);
+const meta = /*META*/;
+const MSG = {
+  nomidi: "This browser has no Web MIDI. Open the page in Chrome or Edge.",
+  loadfail: "Could not load the Elixir package: ",
+  start: "Starting", verify: "Checking the package", write: "Writing",
+  loader: "Switching to update mode (the FM-1's screen goes blank: that's normal)",
+  reboot: "Restarting into the new firmware", done: "Done",
+  stopped: "Stopped. Replug the USB cable and press the button again.",
+  error: "Error: ",
+  denied: "MIDI (SysEx) access was not allowed. Allow MIDI in the site settings (address bar) and try again.",
+  notfound: "FM-1 not found. Check the USB cable (a data cable), close other apps that use MIDI, and try again.",
+  model: "The connected device is not an FM-1.",
+  lost: "The USB connection was lost. Replug it and press the button again.",
+  noloader: "The FM-1 in update mode was not found. Replug the USB cable and press the button again (it stays in " +
+    "update mode until the write is finished).",
+  noreturn: "The FM-1 did not come back. Turn it off and on.",
+  mismatch: "Written, but the FM-1 reports another version: ",
+  packs: "Elixir is installed. Adding the kit packs to the kit library: ",
+  packsDone: "Done. Kit packs added to the kit library: ",
+  packsFail: "Elixir is installed, but the kit packs could not be added (add them on the library page): ",
+  badpkg: "The Elixir package is damaged. Reload the page.",
+  leave: "Writing. Do not close the page.",
+  stockValid: "Official V15 file verified.", stockError: "Not the official V15 file: ",
+  stockConfirm: "Install the official V15 firmware? Elixir's projects on the FM-1 will be lost.",
+  elixirConfirm: "Install Elixir? Projects saved by Elixir are kept; anything Felucca saved on the " +
+    "FM-1 will be replaced.",
+  olderConfirm: (v) => `Install Elixir ${v}, an earlier version? Your projects are kept, but ${v} doesn't have ` +
+    "what came after it, and a project saved while running it loses those settings.",
+};
+const say = (k, arg = "") => { $("status").textContent = (MSG[k] ?? k) + arg; };
+const log = (t) => { $("log").textContent += t + "\n"; };
+let image = null, stock = null, writing = false, stockEpoch = 0;
+const lock = (on) => {
+  writing = on;
+  $("go").disabled = on || !image; $("stock-go").disabled = on || !stock;
+  $("stock-file").disabled = on; $("check").disabled = on || !navigator.requestMIDIAccess;
+  $("older-go").disabled = on || !navigator.requestMIDIAccess;
+};
+window.addEventListener("beforeunload", (e) => { if (writing) { e.preventDefault(); e.returnValue = MSG.leave; } });
+$("ver").textContent = meta.version;
+// 1.3.1: the earlier releases (make_site.py: those with this version's project format), newest first
+if (meta.older && meta.older.length) {
+  for (const o of meta.older) $("older-ver").add(new Option(o.version, o.version));
+  $("older").hidden = false;
+}
+
+async function midi() {
+  try { return await navigator.requestMIDIAccess({ sysex: true }); } catch (e) { say("denied"); return null; }
+}
+// not found: the MIDI ports the browser sees. The updater only talks to ports named like an FM-1 (never other gear),
+// and another alternative firmware may give the FM-1 another name: then its own page takes it back to V15.
+function notFound(access) {
+  const names = [...new Set([...access.inputs.values()].map((i) => i.name || "(no name)"))];
+  return MSG.notfound + (names.length ? ` MIDI ports seen: ${names.join(", ")}. If one of them is the FM-1 running ` +
+    "another alternative firmware, use that firmware's own page to return it to V15 first." :
+    " The browser sees no MIDI ports at all.");
+}
+// the bar: checking 0..10% (V15 asks ~22 parts, Felucca and Elixir ~74), writing 10..95% by the furthest
+// address the loader has read, restarting 97%. The log (Details) keeps every step.
+const steps = (len) => {
+  let top = 0;
+  return (k, n, addr) => {
+    let pct = null;
+    if (k !== "verify" && k !== "write") log(`${k} ${n ?? ""}`);
+    else if (n % 100 === 1) log(`${k} ${n}`);
+    if (k === "start") pct = 1;
+    if (k === "verify") pct = 1 + 9 * Math.min(n / 74, 1);
+    if (k === "loader") pct = 10;
+    if (k === "write") { top = Math.max(top, addr ?? n * 256); pct = 10 + 85 * Math.min(top / len, 1); }
+    if (k === "reboot") pct = 97;
+    if (k === "done") pct = 100;
+    if (pct === null) return;
+    $("bar").value = Math.max($("bar").value, pct);
+    say(k, k === "verify" || k === "write" ? ` ${Math.round($("bar").value)}%` : "");
+  };
+};
+async function run(img, product) {
+  const access = await midi();
+  if (!access) return;
+  $("progress").hidden = false;
+  $("bar").value = 0;
+  $("log").textContent = "";
+  try {
+    const up = new Updater(access, log);
+    const step = steps(img.length);
+    const ota = await up.find((id) => /^ota-/i.test(id.model));
+    let ok = true;
+    if (ota) {
+      ota.link.close();
+      ok = await up.resume(img, step, product);
+      say(ok ? "done" : "stopped");
+    } else {
+      await up.install(img, product, step);
+    }
+    if (ok && product === meta.product) await addKitPacks(access);
+  } catch (e) {
+    if (e && e.code === "notfound") $("status").textContent = notFound(access);
+    else if (e && e.code && MSG[e.code]) say(e.code, e.detail || "");
+    else say("error", e && e.message);
+    log(String(e && e.stack || e));
+    $("logbox").open = true;                         // (a failure: the log shown, to copy into a report)
+  }
+}
+
+// 0.19: after Elixir's install, the Hrtl kit packs ticked above into the kit library's empty slots (web/library.js, the
+// packs from the emulator's kits/). Elixir takes a few seconds to come back on USB after the restart.
+async function addKitPacks(access) {
+  const packs = [...document.querySelectorAll("input[id^=pack-]")].filter((c) => c.checked).map((c) => c.id.slice(5));
+  if (!packs.length) return;
+  try {
+    const L = await import("../library/library.js");
+    let t = null;
+    for (let k = 0; k < 15 && !t; k++) {
+      t = await L.midiTransport(access, log);
+      if (!t) await new Promise((r) => setTimeout(r, 1000));
+    }
+    if (!t) throw new Error("Elixir wasn't found on USB");
+    const lib = new L.Library(t), done = [];
+    for (const p of L.KIT_PACKS.filter((p) => packs.includes(p.id))) {
+      say("packs", p.name);
+      const r = await L.addPacks(lib, await L.fetchPack("../try/", p));
+      done.push(`${p.name} (${r.added} added` + (r.kept ? `, ${r.kept} there already` : "") +
+        (r.full ? `, ${r.full} not added: the library is full` : "") + ")");
+    }
+    t.close();
+    say("packsDone", done.join(", ") + ".");
+  } catch (e) {
+    say("packsFail", e.message);
+    log(String(e && e.stack || e));
+  }
+}
+
+(async () => {
+  if (!navigator.requestMIDIAccess) { say("nomidi"); return; }
+  $("check").disabled = false;
+  $("older-go").disabled = false;
+  try {
+    const r = await fetch(meta.pkg);
+    if (!r.ok) throw new Error(`${meta.pkg}: HTTP ${r.status}`);
+    const pkg = new Uint8Array(await r.arrayBuffer());
+    if (productOf(pkg) !== meta.product) { say("badpkg"); return; }
+    image = logicalImage(pkg);
+    $("go").disabled = false;
+  } catch (e) { say("loadfail", e.message); }
+})();
+
+$("check").addEventListener("click", async () => {
+  if (writing) return;
+  lock(true);
+  $("found").textContent = "Looking for the FM-1…";
+  const access = await midi();
+  if (access) {
+    const dev = await new Updater(access, log).find(null);
+    if (dev) dev.link.close();
+    $("found").textContent = dev ? describe(dev) : notFound(access);
+  } else $("found").textContent = "";
+  lock(false);
+});
+
+$("go").addEventListener("click", async () => {
+  if (writing || !image || !confirm(MSG.elixirConfirm)) return;
+  lock(true);
+  await run(image, meta.product);
+  lock(false);
+});
+
+// 1.3.1: an earlier release: its package fetched when asked for, checked as the current one is; no kit packs (those
+// are this version's library format and its page's)
+$("older-go").addEventListener("click", async () => {
+  const o = (meta.older || []).find((x) => x.version === $("older-ver").value);
+  if (writing || !o || !confirm(MSG.olderConfirm(o.version))) return;
+  lock(true);
+  try {
+    say("start");
+    const r = await fetch(o.pkg);
+    if (!r.ok) throw new Error(`${o.pkg}: HTTP ${r.status}`);
+    const pkg = new Uint8Array(await r.arrayBuffer());
+    if (productOf(pkg) !== o.product) say("badpkg");
+    else await run(logicalImage(pkg), o.product);
+  } catch (e) { say("loadfail", e.message); }
+  lock(false);
+});
+
+$("stock-file").addEventListener("change", async () => {
+  const epoch = ++stockEpoch, file = $("stock-file").files[0];
+  stock = null; lock(false);
+  if (!file) return;
+  try {
+    if (file.size !== STOCK_V15_SIZE) throw new Error("select the unmodified FM-1.fwsc of V15");
+    const ok = await validateStockPackage(new Uint8Array(await file.arrayBuffer()));
+    if (epoch !== stockEpoch) return;
+    stock = ok; say("stockValid"); lock(false);
+  } catch (e) { if (epoch === stockEpoch) say("stockError", e.message); }
+});
+
+$("stock-go").addEventListener("click", async () => {
+  if (writing || !stock || !confirm(MSG.stockConfirm)) return;
+  lock(true);
+  await run(stock.image, stock.product);
+  lock(false);
+});
+</script>
+</body>
+</html>

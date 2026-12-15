@@ -1,0 +1,99 @@
+"""Run from anywhere. Optional: --integration after generate_host_assets.py."""
+from pathlib import Path
+import subprocess
+import sys
+import wave
+import hashlib
+
+here=Path(__file__).resolve().parent
+base=here.parent/'elixir-six-release-upstream'
+out=here/'build'
+out.mkdir(exist_ok=True)
+def run(args):
+    subprocess.run(list(map(str,args)),cwd=here,check=True)
+run(['clang','-std=c99','-Wall','-Wextra','-Werror','-fsanitize=undefined,address',
+     '-Isrc','tests/voice_test.c','-o',out/'voice_test'])
+run([out/'voice_test'])
+run(['clang','-std=c99','-Wall','-Wextra','-Werror','-fsanitize=undefined,address',
+     '-Isrc','tests/filter_stereo_drive_test.c','-o',out/'filter_stereo_drive_test'])
+run([out/'filter_stereo_drive_test'])
+run(['clang','-std=c99','-Wall','-Wextra','-Werror','-fsanitize=undefined,address',
+     '-Isrc','tests/eq_pan_test.c','-o',out/'eq_pan_test'])
+run([out/'eq_pan_test'])
+run(['clang','-O1','-std=c99','-Wall','-Wextra','-Werror','-fsanitize=undefined,address','-fno-sanitize-recover=all',
+     '-Isrc','tests/expansion_test.c','-o',out/'expansion_test'])
+run([out/'expansion_test'])
+assert hashlib.sha256((here/'tests/reference_0140/ed_voice.h').read_bytes()).hexdigest()==(here/'tests/reference_0140/VOICE_SHA256').read_text().strip()
+assert hashlib.sha256((here/'src/ed_tables.h').read_bytes()).hexdigest()==(here/'tests/reference_0130/TABLES_SHA256').read_text().strip()
+run(['clang','-O1','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Isrc',
+     'tests/monofx_test.c','tests/reference_0140/reference_voice.c','-o',out/'monofx_test'])
+run([out/'monofx_test'])
+run(['clang','-O1','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Isrc',
+     'tests/snare_tail_test.c','-o',out/'snare_tail_test'])
+tails=subprocess.check_output([str(out/'snare_tail_test')],text=True)
+(out/'snare-tail-metrics.txt').write_text(tails)
+print('PASS: all 20 isolated snare noise tails retain energy after 100 ms and remain audible beyond 150 ms',flush=True)
+assert hashlib.sha256((here/'tests/reference_0150/ed_factory.h').read_bytes()).hexdigest()==(here/'tests/reference_0150/FACTORY_SHA256').read_text().strip()
+run(['clang','-O2','-Isrc','-Itests','tests/sound_design_preview.c','-o',out/'sound_design_preview'])
+comparison=subprocess.check_output([str(out/'sound_design_preview')])
+assert len(comparison)==6*3*(44100*2+8820)*4
+with wave.open(str(out/'sound-design-ab.wav'),'wb') as f:
+    f.setnchannels(2);f.setsampwidth(2);f.setframerate(44100);f.writeframes(comparison)
+run([sys.executable,here/'design_report.py'])
+
+run(['clang','-O1','-std=c99','-Wall','-Wextra','-Werror','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Isrc','tests/tune_test.c','-lm','-o',out/'tune_test'])
+run([out/'tune_test'])
+run(['clang','-O2','-Isrc','tests/render.c','-o',out/'render'])
+pcm=subprocess.check_output([str(out/'render')])
+with wave.open(str(out/'two-osc-demo.wav'),'wb') as f:
+    f.setnchannels(1); f.setsampwidth(2); f.setframerate(44100); f.writeframes(pcm)
+if '--integration' in sys.argv:
+    for name in ['six_tracks_test','six_store_test','six_cores_test','usb_audio_test','factory_content_test','pattern_ui_test']:
+        run(['clang','-O1','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Wno-int-to-pointer-cast','-I'+str(base/'build/gen'),
+             '-I'+str(base/'firmware/src'),'tests/'+name+'.c','-o',out/name])
+        run([out/name])
+    run(['clang','-O1','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Wno-int-to-pointer-cast','-Isrc','-I'+str(base/'build/gen'),
+         '-I'+str(base/'firmware/src'),'tests/runtime_optimization_test.c','-o',out/'runtime_optimization_test'])
+    run([out/'runtime_optimization_test'])
+    run(['clang','-O2','-Wno-int-to-pointer-cast','-I'+str(base/'build/gen'),
+         '-I'+str(base/'firmware/src'),'tests/expansion_render.c','-o',out/'expansion_render'])
+    clips=[subprocess.check_output([str(out/'expansion_render'),str(mode)]) for mode in range(5)]
+    assert all(len(pcm)==44100*4*4 for pcm in clips)
+    assert clips[0]!=clips[1] and clips[0]!=clips[2] and clips[0]!=clips[3], 'Restored FX have no audio effect'
+    assert clips[3]==clips[4], 'Ignored OSC2 stereo bit changes active-FX audio'
+    pcm=b''.join(clips[:4])
+    with wave.open(str(out/'effects-test.wav'),'wb') as f:
+        f.setnchannels(2);f.setsampwidth(2);f.setframerate(44100);f.writeframes(pcm)
+    print('PASS: six active voices; separate Drive/Fuzz and Crusher audible, combined FX independent of OSC2 stereo bit',flush=True)
+    run(['clang','-O2','-Isrc','tests/factory_metrics.c','-o',out/'factory_metrics'])
+    metrics=subprocess.check_output([str(out/'factory_metrics')],text=True)
+    assert len(metrics.splitlines())==120
+    (out/'factory-metrics.txt').write_text(metrics)
+    run([sys.executable,here/'validate_factory.py'])
+    print('PASS: all 20 factory kits / 120 voices valid and audible',flush=True)
+    run(['clang','-O2','-Wno-int-to-pointer-cast','-I'+str(base/'build/gen'),
+         '-I'+str(base/'firmware/src'),'tests/factory_preview.c','-o',out/'factory_preview'])
+    pcm=subprocess.check_output([str(out/'factory_preview')])
+    assert len(pcm)==44100*80*4, 'Factory preview length'
+    print('PASS: 80-second mono factory preview with original active Drive/Fuzz/Crusher',flush=True)
+    with wave.open(str(out/'factory-kits-preview.wav'),'wb') as f:
+        f.setnchannels(2);f.setsampwidth(2);f.setframerate(44100);f.writeframes(pcm)
+
+    run(['clang','-O2','-Wno-int-to-pointer-cast','-I'+str(base/'build/gen'),
+         '-I'+str(base/'firmware/src'),'tests/factory_patterns_render.c','-o',out/'factory_patterns_render'])
+    pcm=subprocess.check_output([str(out/'factory_patterns_render')])
+    assert len(pcm)==44100*96*4
+    with wave.open(str(out/'factory-patterns-preview.wav'),'wb') as f:
+        f.setnchannels(2);f.setsampwidth(2);f.setframerate(44100);f.writeframes(pcm)
+    print('PASS: twelve factory grooves rendered through firmware / 96 seconds stereo',flush=True)
+
+    run(['clang','-O2','-Wno-int-to-pointer-cast','-I'+str(base/'build/gen'),
+         '-I'+str(base/'firmware/src'),'tests/groove_render.c','-o',out/'groove_render'])
+    pcm=subprocess.check_output([str(out/'groove_render')])
+    with wave.open(str(out/'four-voice-groove.wav'),'wb') as f:
+        f.setnchannels(1);f.setsampwidth(2);f.setframerate(44100);f.writeframes(pcm)
+
+run(['clang','-O2','-Wno-unused-function','-Isrc','tests/effects_render.c','-o',out/'effects_render'])
+pcm=subprocess.check_output([str(out/'effects_render')])
+with wave.open(str(out/'filter-stereo-drive-demo.wav'),'wb') as f:
+    f.setnchannels(2);f.setsampwidth(2);f.setframerate(44100);f.writeframes(pcm)

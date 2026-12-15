@@ -1,0 +1,2015 @@
+{
+  "library": "Two oscillator FM-1 0.10",
+  "kits": [
+    {
+      "name": "Brick Punch",
+      "character": "Forward kick / crisp dry snare",
+      "voices": [
+        {
+          "name": "Brick Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "sine",
+            "hz": 54,
+            "level": 0.94,
+            "decay": 350,
+            "pitch": 18,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 900,
+            "level": 0.055,
+            "decay": 7,
+            "curve": 6
+          },
+          "drive": 0.16,
+          "drive_mix": 0.12,
+          "fuzz": false
+        },
+        {
+          "name": "Brick Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "sine",
+            "hz": 195,
+            "level": 0.48,
+            "decay": 55,
+            "pitch": 6.0,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 900,
+            "level": 0.75,
+            "decay": 145,
+            "curve": 3
+          },
+          "stereo": false,
+          "drive": 0.24,
+          "drive_mix": 0.17
+        },
+        {
+          "name": "Brick Hat",
+          "role": "Hat",
+          "osc1": {
+            "wave": "pulse25",
+            "hz": 1250,
+            "level": 0.075,
+            "decay": 14,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1800,
+            "level": 0.8,
+            "decay": 65,
+            "curve": 4
+          },
+          "stereo": true,
+          "filter": 3,
+          "source": 2,
+          "cutoff": 3900,
+          "resonance": 0.08,
+          "fm": 0.65,
+          "ring": 0.08,
+          "pan": 0.17
+        },
+        {
+          "osc1": {
+            "wave": "triangle",
+            "hz": 420,
+            "level": 0.06,
+            "decay": 25
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 800,
+            "level": 0.91,
+            "decay": 185,
+            "attack": 12,
+            "linear": true
+          },
+          "stereo": true,
+          "filter": 3,
+          "cutoff": 850,
+          "drive": 0.2,
+          "drive_mix": 0.15,
+          "name": "Brick Clap",
+          "role": "Clap",
+          "pan": -0.19
+        }
+      ]
+    },
+    {
+      "name": "Sub Hammer",
+      "character": "Deep weight / sharp snare crack",
+      "voices": [
+        {
+          "name": "Sub Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "sine",
+            "hz": 43,
+            "level": 0.94,
+            "decay": 550,
+            "pitch": 15,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 935,
+            "level": 0.065,
+            "decay": 9,
+            "curve": 6
+          },
+          "drive": 0.18,
+          "drive_mix": 0.155,
+          "fuzz": false
+        },
+        {
+          "name": "Sub Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "triangle2",
+            "hz": 185,
+            "level": 0.5,
+            "decay": 59,
+            "pitch": 7.5,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 900,
+            "level": 0.775,
+            "decay": 175,
+            "curve": 4
+          },
+          "stereo": false,
+          "drive": 0.27,
+          "drive_mix": 0.195
+        },
+        {
+          "name": "Sub Hat",
+          "role": "Hat",
+          "osc1": {
+            "wave": "pulse",
+            "hz": 1275,
+            "level": 0.075,
+            "decay": 16,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1800,
+            "level": 0.8,
+            "decay": 72,
+            "curve": 5
+          },
+          "stereo": true,
+          "filter": 3,
+          "source": 2,
+          "cutoff": 4030,
+          "resonance": 0.08,
+          "fm": 0.77,
+          "ring": 0.1,
+          "pan": -0.17
+        },
+        {
+          "osc1": {
+            "wave": "sine",
+            "hz": 107,
+            "level": 0.85,
+            "decay": 250,
+            "pitch": 13.5,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "triangle2",
+            "hz": 194,
+            "level": 0.17,
+            "decay": 70,
+            "curve": 6
+          },
+          "drive": 0.13,
+          "drive_mix": 0.12,
+          "name": "Sub Tom",
+          "role": "Tom",
+          "pan": 0.19
+        }
+      ]
+    },
+    {
+      "name": "Tight Circuit",
+      "character": "Short club punch / compact snare",
+      "voices": [
+        {
+          "name": "Tight Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "sine",
+            "hz": 60,
+            "level": 0.94,
+            "decay": 240,
+            "pitch": 13.5,
+            "curve": 7
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 970,
+            "level": 0.075,
+            "decay": 11,
+            "curve": 6
+          },
+          "drive": 0.2,
+          "drive_mix": 0.19,
+          "fuzz": false
+        },
+        {
+          "name": "Tight Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "triangle",
+            "hz": 215,
+            "level": 0.52,
+            "decay": 63,
+            "pitch": 9.0,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 900,
+            "level": 0.8,
+            "decay": 110,
+            "curve": 5
+          },
+          "stereo": false,
+          "drive": 0.3,
+          "drive_mix": 0.22000000000000003
+        },
+        {
+          "name": "Tight Hat",
+          "role": "Hat",
+          "osc1": {
+            "wave": "vowel",
+            "hz": 1300,
+            "level": 0.075,
+            "decay": 18,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1800,
+            "level": 0.8,
+            "decay": 79,
+            "curve": 6
+          },
+          "stereo": true,
+          "filter": 3,
+          "source": 2,
+          "cutoff": 4160,
+          "resonance": 0.08,
+          "fm": 0.89,
+          "ring": 0.12,
+          "pan": 0.17
+        },
+        {
+          "osc1": {
+            "wave": "triangle",
+            "hz": 462,
+            "level": 0.7,
+            "decay": 27,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "pulse25",
+            "hz": 1044,
+            "level": 0.31,
+            "decay": 15,
+            "curve": 7
+          },
+          "fm": 1.7,
+          "ring": 0.27,
+          "drive": 0.18,
+          "drive_mix": 0.17,
+          "name": "Tight Rim",
+          "role": "Rim",
+          "pan": -0.19
+        }
+      ]
+    },
+    {
+      "name": "Steel Crack",
+      "character": "Hard low end / metallic attack",
+      "voices": [
+        {
+          "name": "Steel Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "sine",
+            "hz": 57,
+            "level": 0.94,
+            "decay": 330,
+            "pitch": 21,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1005,
+            "level": 0.08499999999999999,
+            "decay": 13,
+            "curve": 6
+          },
+          "drive": 0.22,
+          "drive_mix": 0.225,
+          "fuzz": false
+        },
+        {
+          "name": "Steel Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "sine",
+            "hz": 230,
+            "level": 0.48,
+            "decay": 67,
+            "pitch": 6.0,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 900,
+            "level": 0.825,
+            "decay": 130,
+            "curve": 3
+          },
+          "stereo": false,
+          "drive": 0.32999999999999996,
+          "drive_mix": 0.24500000000000002
+        },
+        {
+          "name": "Steel Hat",
+          "role": "Hat",
+          "osc1": {
+            "wave": "pulse25",
+            "hz": 1325,
+            "level": 0.075,
+            "decay": 20,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1800,
+            "level": 0.8,
+            "decay": 86,
+            "curve": 4
+          },
+          "stereo": true,
+          "filter": 3,
+          "source": 2,
+          "cutoff": 4290,
+          "resonance": 0.08,
+          "fm": 1.01,
+          "ring": 0.14,
+          "pan": -0.17
+        },
+        {
+          "osc1": {
+            "wave": "pulse25",
+            "hz": 697,
+            "level": 0.4,
+            "decay": 180,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "vowel",
+            "hz": 1116,
+            "level": 0.3,
+            "decay": 210,
+            "curve": 4
+          },
+          "fm": 1.8,
+          "ring": 0.32,
+          "sync": 0.2,
+          "filter": 3,
+          "cutoff": 850,
+          "drive": 0.17,
+          "drive_mix": 0.18,
+          "name": "Steel Metal",
+          "role": "Metal",
+          "pan": 0.19
+        }
+      ]
+    },
+    {
+      "name": "Analog Snap",
+      "character": "Round analogue kick / clean snap",
+      "voices": [
+        {
+          "name": "Analog Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "sine",
+            "hz": 50,
+            "level": 0.94,
+            "decay": 410,
+            "pitch": 18,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 1040,
+            "level": 0.095,
+            "decay": 15,
+            "curve": 6
+          },
+          "drive": 0.24,
+          "drive_mix": 0.26,
+          "fuzz": false
+        },
+        {
+          "name": "Analog Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "triangle2",
+            "hz": 180,
+            "level": 0.5,
+            "decay": 71,
+            "pitch": 7.5,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 900,
+            "level": 0.85,
+            "decay": 155,
+            "curve": 4
+          },
+          "stereo": false,
+          "drive": 0.36,
+          "drive_mix": 0.27
+        },
+        {
+          "name": "Analog Hat",
+          "role": "Hat",
+          "osc1": {
+            "wave": "pulse",
+            "hz": 1350,
+            "level": 0.075,
+            "decay": 14,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1800,
+            "level": 0.8,
+            "decay": 93,
+            "curve": 5
+          },
+          "stereo": true,
+          "filter": 3,
+          "source": 2,
+          "cutoff": 4420,
+          "resonance": 0.08,
+          "fm": 1.13,
+          "ring": 0.08,
+          "pan": 0.17
+        },
+        {
+          "osc1": {
+            "wave": "triangle",
+            "hz": 420,
+            "level": 0.06,
+            "decay": 25
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 800,
+            "level": 0.91,
+            "decay": 201,
+            "attack": 12,
+            "linear": true
+          },
+          "stereo": true,
+          "filter": 3,
+          "cutoff": 850,
+          "drive": 0.2,
+          "drive_mix": 0.15,
+          "name": "Analog Clap",
+          "role": "Clap",
+          "pan": -0.19
+        }
+      ]
+    },
+    {
+      "name": "Dry Concrete",
+      "character": "Very short kick / close dry snare",
+      "voices": [
+        {
+          "name": "Dry Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "sine",
+            "hz": 62,
+            "level": 0.94,
+            "decay": 200,
+            "pitch": 15,
+            "curve": 7
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 1075,
+            "level": 0.055,
+            "decay": 7,
+            "curve": 6
+          },
+          "drive": 0.16,
+          "drive_mix": 0.12,
+          "fuzz": false
+        },
+        {
+          "name": "Dry Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "triangle",
+            "hz": 225,
+            "level": 0.52,
+            "decay": 75,
+            "pitch": 9.0,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 900,
+            "level": 0.75,
+            "decay": 95,
+            "curve": 5
+          },
+          "stereo": false,
+          "drive": 0.24,
+          "drive_mix": 0.17
+        },
+        {
+          "name": "Dry Hat",
+          "role": "Hat",
+          "osc1": {
+            "wave": "vowel",
+            "hz": 1375,
+            "level": 0.075,
+            "decay": 16,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1800,
+            "level": 0.8,
+            "decay": 100,
+            "curve": 6
+          },
+          "stereo": true,
+          "filter": 3,
+          "source": 2,
+          "cutoff": 4550,
+          "resonance": 0.08,
+          "fm": 0.65,
+          "ring": 0.1,
+          "pan": -0.17
+        },
+        {
+          "osc1": {
+            "wave": "triangle",
+            "hz": 495,
+            "level": 0.7,
+            "decay": 27,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "pulse25",
+            "hz": 1095,
+            "level": 0.31,
+            "decay": 15,
+            "curve": 7
+          },
+          "fm": 1.7,
+          "ring": 0.27,
+          "drive": 0.18,
+          "drive_mix": 0.17,
+          "name": "Dry Rim",
+          "role": "Rim",
+          "pan": 0.19
+        }
+      ]
+    },
+    {
+      "name": "Club Voltage",
+      "character": "Driven kick / assertive snare",
+      "voices": [
+        {
+          "name": "Club Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "sine",
+            "hz": 48,
+            "level": 0.94,
+            "decay": 450,
+            "pitch": 13.5,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 1110,
+            "level": 0.065,
+            "decay": 9,
+            "curve": 6
+          },
+          "drive": 0.18,
+          "drive_mix": 0.155,
+          "fuzz": false
+        },
+        {
+          "name": "Club Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "sine",
+            "hz": 205,
+            "level": 0.48,
+            "decay": 55,
+            "pitch": 6.0,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 900,
+            "level": 0.775,
+            "decay": 165,
+            "curve": 3
+          },
+          "stereo": false,
+          "drive": 0.27,
+          "drive_mix": 0.195
+        },
+        {
+          "name": "Club Hat",
+          "role": "Hat",
+          "osc1": {
+            "wave": "pulse25",
+            "hz": 1400,
+            "level": 0.075,
+            "decay": 18,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1800,
+            "level": 0.8,
+            "decay": 107,
+            "curve": 4
+          },
+          "stereo": true,
+          "filter": 3,
+          "source": 2,
+          "cutoff": 4680,
+          "resonance": 0.08,
+          "fm": 0.77,
+          "ring": 0.12,
+          "pan": 0.17
+        },
+        {
+          "osc1": {
+            "wave": "pulse25",
+            "hz": 568,
+            "level": 0.5,
+            "decay": 150,
+            "curve": 4
+          },
+          "osc2": {
+            "wave": "pulse",
+            "hz": 839,
+            "level": 0.32,
+            "decay": 125,
+            "curve": 5
+          },
+          "ring": 0.3,
+          "filter": 2,
+          "cutoff": 1650,
+          "resonance": 0.23,
+          "drive": 0.15,
+          "drive_mix": 0.15,
+          "name": "Club Cowbell",
+          "role": "Cowbell",
+          "pan": -0.19
+        }
+      ]
+    },
+    {
+      "name": "Warehouse Core",
+      "character": "Long bass weight / wide snare tail",
+      "voices": [
+        {
+          "name": "Warehouse Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "sine",
+            "hz": 44,
+            "level": 0.94,
+            "decay": 620,
+            "pitch": 21,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1145,
+            "level": 0.075,
+            "decay": 11,
+            "curve": 6
+          },
+          "drive": 0.2,
+          "drive_mix": 0.19,
+          "fuzz": false
+        },
+        {
+          "name": "Warehouse Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "triangle2",
+            "hz": 170,
+            "level": 0.5,
+            "decay": 59,
+            "pitch": 7.5,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 900,
+            "level": 0.8,
+            "decay": 240,
+            "curve": 4
+          },
+          "stereo": true,
+          "drive": 0.3,
+          "drive_mix": 0.22000000000000003
+        },
+        {
+          "name": "Warehouse Hat",
+          "role": "Hat",
+          "osc1": {
+            "wave": "pulse",
+            "hz": 1425,
+            "level": 0.075,
+            "decay": 20,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1800,
+            "level": 0.8,
+            "decay": 210,
+            "curve": 5
+          },
+          "stereo": true,
+          "filter": 3,
+          "source": 2,
+          "cutoff": 4810,
+          "resonance": 0.08,
+          "fm": 0.89,
+          "ring": 0.14,
+          "pan": -0.17
+        },
+        {
+          "osc1": {
+            "wave": "sine",
+            "hz": 125,
+            "level": 0.85,
+            "decay": 280,
+            "pitch": 13.5,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "triangle2",
+            "hz": 218,
+            "level": 0.17,
+            "decay": 70,
+            "curve": 6
+          },
+          "drive": 0.13,
+          "drive_mix": 0.12,
+          "name": "Warehouse Tom",
+          "role": "Tom",
+          "pan": 0.19
+        }
+      ]
+    },
+    {
+      "name": "Electro Punch",
+      "character": "Electro classic / bright noise snap",
+      "voices": [
+        {
+          "name": "Electro Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "sine",
+            "hz": 53,
+            "level": 0.94,
+            "decay": 380,
+            "pitch": 18,
+            "curve": 7
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 1180,
+            "level": 0.08499999999999999,
+            "decay": 13,
+            "curve": 6
+          },
+          "drive": 0.22,
+          "drive_mix": 0.225,
+          "fuzz": false
+        },
+        {
+          "name": "Electro Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "triangle",
+            "hz": 195,
+            "level": 0.52,
+            "decay": 63,
+            "pitch": 9.0,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 900,
+            "level": 0.825,
+            "decay": 150,
+            "curve": 5
+          },
+          "stereo": false,
+          "drive": 0.32999999999999996,
+          "drive_mix": 0.24500000000000002
+        },
+        {
+          "name": "Electro Hat",
+          "role": "Hat",
+          "osc1": {
+            "wave": "vowel",
+            "hz": 1450,
+            "level": 0.075,
+            "decay": 14,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1800,
+            "level": 0.8,
+            "decay": 72,
+            "curve": 6
+          },
+          "stereo": true,
+          "filter": 3,
+          "source": 2,
+          "cutoff": 3900,
+          "resonance": 0.08,
+          "fm": 1.01,
+          "ring": 0.08,
+          "pan": 0.17
+        },
+        {
+          "osc1": {
+            "wave": "triangle",
+            "hz": 420,
+            "level": 0.06,
+            "decay": 25
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 800,
+            "level": 0.91,
+            "decay": 217,
+            "attack": 12,
+            "linear": true
+          },
+          "stereo": true,
+          "filter": 3,
+          "cutoff": 850,
+          "drive": 0.2,
+          "drive_mix": 0.15,
+          "name": "Electro Clap",
+          "role": "Clap",
+          "pan": -0.19
+        }
+      ]
+    },
+    {
+      "name": "Dust Runner",
+      "character": "Rounded kick / dusty sampled hat",
+      "voices": [
+        {
+          "name": "Dust Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "sine",
+            "hz": 55,
+            "level": 0.94,
+            "decay": 300,
+            "pitch": 15,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 1215,
+            "level": 0.095,
+            "decay": 15,
+            "curve": 6
+          },
+          "drive": 0.24,
+          "drive_mix": 0.26,
+          "fuzz": false
+        },
+        {
+          "name": "Dust Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "sine",
+            "hz": 175,
+            "level": 0.48,
+            "decay": 67,
+            "pitch": 6.0,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 900,
+            "level": 0.85,
+            "decay": 140,
+            "curve": 3
+          },
+          "stereo": false,
+          "drive": 0.36,
+          "drive_mix": 0.27
+        },
+        {
+          "name": "Dust Hat",
+          "role": "Hat",
+          "osc1": {
+            "wave": "pulse25",
+            "hz": 1475,
+            "level": 0.075,
+            "decay": 16,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "sh",
+            "hz": 1800,
+            "level": 0.8,
+            "decay": 79,
+            "curve": 4
+          },
+          "stereo": true,
+          "filter": 3,
+          "source": 2,
+          "cutoff": 4030,
+          "resonance": 0.08,
+          "fm": 1.13,
+          "ring": 0.1,
+          "pan": -0.17,
+          "bits": 10,
+          "khz": 12,
+          "crush_mix": 0.18
+        },
+        {
+          "osc1": {
+            "wave": "triangle2",
+            "hz": 1460,
+            "level": 0.04,
+            "decay": 18
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1700,
+            "level": 0.87,
+            "decay": 115,
+            "attack": 8,
+            "linear": true
+          },
+          "stereo": true,
+          "filter": 3,
+          "cutoff": 2600,
+          "name": "Dust Shaker",
+          "role": "Shaker",
+          "pan": 0.19
+        }
+      ]
+    },
+    {
+      "name": "Acid Knuckle",
+      "character": "Edgy triangle kick / resonant snare",
+      "voices": [
+        {
+          "name": "Acid Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "triangle2",
+            "hz": 58,
+            "level": 0.94,
+            "decay": 325,
+            "pitch": 13.5,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 1250,
+            "level": 0.055,
+            "decay": 7,
+            "curve": 6
+          },
+          "drive": 0.16,
+          "drive_mix": 0.12,
+          "fuzz": false
+        },
+        {
+          "name": "Acid Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "triangle2",
+            "hz": 210,
+            "level": 0.5,
+            "decay": 71,
+            "pitch": 7.5,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 900,
+            "level": 0.75,
+            "decay": 155,
+            "curve": 4
+          },
+          "stereo": false,
+          "drive": 0.24,
+          "drive_mix": 0.17
+        },
+        {
+          "name": "Acid Hat",
+          "role": "Hat",
+          "osc1": {
+            "wave": "pulse",
+            "hz": 1500,
+            "level": 0.075,
+            "decay": 18,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1800,
+            "level": 0.8,
+            "decay": 86,
+            "curve": 5
+          },
+          "stereo": true,
+          "filter": 3,
+          "source": 2,
+          "cutoff": 4160,
+          "resonance": 0.08,
+          "fm": 0.65,
+          "ring": 0.12,
+          "pan": 0.17
+        },
+        {
+          "osc1": {
+            "wave": "vowel",
+            "hz": 420,
+            "level": 0.55,
+            "decay": 170,
+            "pitch": 36,
+            "curve": 7
+          },
+          "osc2": {
+            "wave": "saw",
+            "hz": 850,
+            "level": 0.17,
+            "decay": 80,
+            "pitch": -12,
+            "curve": 5
+          },
+          "fm": 2.2,
+          "fm_env": 3.5,
+          "sync": 0.5,
+          "drive": 0.21,
+          "drive_mix": 0.2,
+          "name": "Acid Zap",
+          "role": "Zap",
+          "pan": -0.19
+        }
+      ]
+    },
+    {
+      "name": "Broken Steel",
+      "character": "Breakbeat punch / sharp upper end",
+      "voices": [
+        {
+          "name": "Broken Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "sine",
+            "hz": 56,
+            "level": 0.94,
+            "decay": 270,
+            "pitch": 21,
+            "curve": 7
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1285,
+            "level": 0.065,
+            "decay": 9,
+            "curve": 6
+          },
+          "drive": 0.18,
+          "drive_mix": 0.155,
+          "fuzz": false
+        },
+        {
+          "name": "Broken Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "triangle",
+            "hz": 200,
+            "level": 0.52,
+            "decay": 75,
+            "pitch": 9.0,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 900,
+            "level": 0.775,
+            "decay": 120,
+            "curve": 5
+          },
+          "stereo": false,
+          "drive": 0.27,
+          "drive_mix": 0.195
+        },
+        {
+          "name": "Broken Hat",
+          "role": "Hat",
+          "osc1": {
+            "wave": "vowel",
+            "hz": 1525,
+            "level": 0.075,
+            "decay": 20,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1800,
+            "level": 0.8,
+            "decay": 93,
+            "curve": 6
+          },
+          "stereo": true,
+          "filter": 3,
+          "source": 2,
+          "cutoff": 4290,
+          "resonance": 0.08,
+          "fm": 0.77,
+          "ring": 0.14,
+          "pan": -0.17
+        },
+        {
+          "osc1": {
+            "wave": "pulse25",
+            "hz": 769,
+            "level": 0.4,
+            "decay": 180,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "vowel",
+            "hz": 1212,
+            "level": 0.3,
+            "decay": 210,
+            "curve": 4
+          },
+          "fm": 1.8,
+          "ring": 0.32,
+          "sync": 0.2,
+          "filter": 3,
+          "cutoff": 850,
+          "drive": 0.17,
+          "drive_mix": 0.18,
+          "name": "Broken Metal",
+          "role": "Metal",
+          "pan": 0.19
+        }
+      ]
+    },
+    {
+      "name": "Warm Knock",
+      "character": "Soft edge / solid midrange body",
+      "voices": [
+        {
+          "name": "Warm Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "sine",
+            "hz": 49,
+            "level": 0.94,
+            "decay": 460,
+            "pitch": 18,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 1320,
+            "level": 0.075,
+            "decay": 11,
+            "curve": 6
+          },
+          "drive": 0.2,
+          "drive_mix": 0.19,
+          "fuzz": false
+        },
+        {
+          "name": "Warm Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "sine",
+            "hz": 165,
+            "level": 0.48,
+            "decay": 55,
+            "pitch": 6.0,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 900,
+            "level": 0.8,
+            "decay": 180,
+            "curve": 3
+          },
+          "stereo": false,
+          "drive": 0.3,
+          "drive_mix": 0.22000000000000003
+        },
+        {
+          "name": "Warm Hat",
+          "role": "Hat",
+          "osc1": {
+            "wave": "pulse25",
+            "hz": 1550,
+            "level": 0.075,
+            "decay": 14,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1800,
+            "level": 0.8,
+            "decay": 100,
+            "curve": 4
+          },
+          "stereo": true,
+          "filter": 3,
+          "source": 2,
+          "cutoff": 4420,
+          "resonance": 0.08,
+          "fm": 0.89,
+          "ring": 0.08,
+          "pan": 0.17
+        },
+        {
+          "osc1": {
+            "wave": "sine",
+            "hz": 140,
+            "level": 0.85,
+            "decay": 305,
+            "pitch": 13.5,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "triangle2",
+            "hz": 238,
+            "level": 0.17,
+            "decay": 70,
+            "curve": 6
+          },
+          "drive": 0.13,
+          "drive_mix": 0.12,
+          "name": "Warm Tom",
+          "role": "Tom",
+          "pan": -0.19
+        }
+      ]
+    },
+    {
+      "name": "Hard Pocket",
+      "character": "Fuzz-edged punch / tight snare",
+      "voices": [
+        {
+          "name": "Hard Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "triangle2",
+            "hz": 52,
+            "level": 0.94,
+            "decay": 310,
+            "pitch": 15,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 1355,
+            "level": 0.08499999999999999,
+            "decay": 13,
+            "curve": 6
+          },
+          "drive": 0.22,
+          "drive_mix": 0.225,
+          "fuzz": true
+        },
+        {
+          "name": "Hard Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "triangle2",
+            "hz": 220,
+            "level": 0.5,
+            "decay": 59,
+            "pitch": 7.5,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 900,
+            "level": 0.825,
+            "decay": 130,
+            "curve": 4
+          },
+          "stereo": false,
+          "drive": 0.32999999999999996,
+          "drive_mix": 0.24500000000000002
+        },
+        {
+          "name": "Hard Hat",
+          "role": "Hat",
+          "osc1": {
+            "wave": "pulse",
+            "hz": 1575,
+            "level": 0.075,
+            "decay": 16,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1800,
+            "level": 0.8,
+            "decay": 107,
+            "curve": 5
+          },
+          "stereo": true,
+          "filter": 3,
+          "source": 2,
+          "cutoff": 4550,
+          "resonance": 0.08,
+          "fm": 1.01,
+          "ring": 0.1,
+          "pan": -0.17
+        },
+        {
+          "osc1": {
+            "wave": "triangle",
+            "hz": 583,
+            "level": 0.7,
+            "decay": 27,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "pulse25",
+            "hz": 1231,
+            "level": 0.31,
+            "decay": 15,
+            "curve": 7
+          },
+          "fm": 1.7,
+          "ring": 0.27,
+          "drive": 0.18,
+          "drive_mix": 0.17,
+          "name": "Hard Rim",
+          "role": "Rim",
+          "pan": 0.19
+        }
+      ]
+    },
+    {
+      "name": "Neon Bounce",
+      "character": "Bouncy sweep / synthetic crack",
+      "voices": [
+        {
+          "name": "Neon Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "sine",
+            "hz": 65,
+            "level": 0.94,
+            "decay": 300,
+            "pitch": 27,
+            "curve": 7
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 1390,
+            "level": 0.095,
+            "decay": 15,
+            "curve": 6
+          },
+          "drive": 0.24,
+          "drive_mix": 0.26,
+          "fuzz": false
+        },
+        {
+          "name": "Neon Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "triangle",
+            "hz": 235,
+            "level": 0.52,
+            "decay": 63,
+            "pitch": 9.0,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 900,
+            "level": 0.85,
+            "decay": 115,
+            "curve": 5
+          },
+          "stereo": false,
+          "drive": 0.36,
+          "drive_mix": 0.27
+        },
+        {
+          "name": "Neon Hat",
+          "role": "Hat",
+          "osc1": {
+            "wave": "vowel",
+            "hz": 1600,
+            "level": 0.075,
+            "decay": 18,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1800,
+            "level": 0.8,
+            "decay": 65,
+            "curve": 6
+          },
+          "stereo": true,
+          "filter": 3,
+          "source": 2,
+          "cutoff": 4680,
+          "resonance": 0.08,
+          "fm": 1.13,
+          "ring": 0.12,
+          "pan": 0.17
+        },
+        {
+          "osc1": {
+            "wave": "pulse25",
+            "hz": 592,
+            "level": 0.5,
+            "decay": 150,
+            "curve": 4
+          },
+          "osc2": {
+            "wave": "pulse",
+            "hz": 871,
+            "level": 0.32,
+            "decay": 125,
+            "curve": 5
+          },
+          "ring": 0.3,
+          "filter": 2,
+          "cutoff": 1650,
+          "resonance": 0.23,
+          "drive": 0.15,
+          "drive_mix": 0.15,
+          "name": "Neon Cowbell",
+          "role": "Cowbell",
+          "pan": -0.19
+        }
+      ]
+    },
+    {
+      "name": "Low Orbit",
+      "character": "Sub-heavy kick / deep noise tail",
+      "voices": [
+        {
+          "name": "Low Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "sine",
+            "hz": 41,
+            "level": 0.94,
+            "decay": 690,
+            "pitch": 21,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1425,
+            "level": 0.055,
+            "decay": 7,
+            "curve": 6
+          },
+          "drive": 0.16,
+          "drive_mix": 0.12,
+          "fuzz": false
+        },
+        {
+          "name": "Low Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "sine",
+            "hz": 155,
+            "level": 0.48,
+            "decay": 67,
+            "pitch": 6.0,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 900,
+            "level": 0.75,
+            "decay": 260,
+            "curve": 3
+          },
+          "stereo": false,
+          "drive": 0.24,
+          "drive_mix": 0.17
+        },
+        {
+          "name": "Low Hat",
+          "role": "Hat",
+          "osc1": {
+            "wave": "pulse25",
+            "hz": 1625,
+            "level": 0.075,
+            "decay": 20,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1800,
+            "level": 0.8,
+            "decay": 72,
+            "curve": 4
+          },
+          "stereo": true,
+          "filter": 3,
+          "source": 2,
+          "cutoff": 4810,
+          "resonance": 0.08,
+          "fm": 0.65,
+          "ring": 0.14,
+          "pan": -0.17
+        },
+        {
+          "osc1": {
+            "wave": "sine",
+            "hz": 149,
+            "level": 0.85,
+            "decay": 320,
+            "pitch": 13.5,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "triangle2",
+            "hz": 250,
+            "level": 0.17,
+            "decay": 70,
+            "curve": 6
+          },
+          "drive": 0.13,
+          "drive_mix": 0.12,
+          "name": "Low Tom",
+          "role": "Tom",
+          "pan": 0.19
+        }
+      ]
+    },
+    {
+      "name": "Copper Rattle",
+      "character": "Bright mechanical kit / sparse grit",
+      "voices": [
+        {
+          "name": "Copper Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "sine",
+            "hz": 59,
+            "level": 0.94,
+            "decay": 280,
+            "pitch": 18,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 1460,
+            "level": 0.065,
+            "decay": 9,
+            "curve": 6
+          },
+          "drive": 0.18,
+          "drive_mix": 0.155,
+          "fuzz": false
+        },
+        {
+          "name": "Copper Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "triangle2",
+            "hz": 205,
+            "level": 0.5,
+            "decay": 71,
+            "pitch": 7.5,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 900,
+            "level": 0.775,
+            "decay": 135,
+            "curve": 4
+          },
+          "stereo": false,
+          "drive": 0.27,
+          "drive_mix": 0.195
+        },
+        {
+          "name": "Copper Hat",
+          "role": "Hat",
+          "osc1": {
+            "wave": "pulse",
+            "hz": 1650,
+            "level": 0.075,
+            "decay": 14,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "sh",
+            "hz": 1800,
+            "level": 0.8,
+            "decay": 79,
+            "curve": 5
+          },
+          "stereo": true,
+          "filter": 3,
+          "source": 2,
+          "cutoff": 3900,
+          "resonance": 0.08,
+          "fm": 0.77,
+          "ring": 0.08,
+          "pan": 0.17,
+          "bits": 10,
+          "khz": 12,
+          "crush_mix": 0.18
+        },
+        {
+          "osc1": {
+            "wave": "pulse25",
+            "hz": 814,
+            "level": 0.4,
+            "decay": 180,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "vowel",
+            "hz": 1272,
+            "level": 0.3,
+            "decay": 210,
+            "curve": 4
+          },
+          "fm": 1.8,
+          "ring": 0.32,
+          "sync": 0.2,
+          "filter": 3,
+          "cutoff": 850,
+          "drive": 0.17,
+          "drive_mix": 0.18,
+          "name": "Copper Metal",
+          "role": "Metal",
+          "pan": -0.19
+        }
+      ]
+    },
+    {
+      "name": "Glass Strike",
+      "character": "Clean kick / glassy snare and FX",
+      "voices": [
+        {
+          "name": "Glass Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "sine",
+            "hz": 54,
+            "level": 0.94,
+            "decay": 345,
+            "pitch": 15,
+            "curve": 7
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 1495,
+            "level": 0.075,
+            "decay": 11,
+            "curve": 6
+          },
+          "drive": 0.2,
+          "drive_mix": 0.19,
+          "fuzz": false
+        },
+        {
+          "name": "Glass Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "triangle",
+            "hz": 225,
+            "level": 0.52,
+            "decay": 75,
+            "pitch": 9.0,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 900,
+            "level": 0.8,
+            "decay": 125,
+            "curve": 5
+          },
+          "stereo": false,
+          "drive": 0.3,
+          "drive_mix": 0.22000000000000003
+        },
+        {
+          "name": "Glass Hat",
+          "role": "Hat",
+          "osc1": {
+            "wave": "vowel",
+            "hz": 1675,
+            "level": 0.075,
+            "decay": 16,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1800,
+            "level": 0.8,
+            "decay": 86,
+            "curve": 6
+          },
+          "stereo": true,
+          "filter": 3,
+          "source": 2,
+          "cutoff": 4030,
+          "resonance": 0.08,
+          "fm": 0.89,
+          "ring": 0.1,
+          "pan": -0.17
+        },
+        {
+          "osc1": {
+            "wave": "vowel",
+            "hz": 469,
+            "level": 0.55,
+            "decay": 170,
+            "pitch": 36,
+            "curve": 7
+          },
+          "osc2": {
+            "wave": "saw",
+            "hz": 913,
+            "level": 0.17,
+            "decay": 80,
+            "pitch": -12,
+            "curve": 5
+          },
+          "fm": 2.2,
+          "fm_env": 3.5,
+          "sync": 0.5,
+          "drive": 0.21,
+          "drive_mix": 0.2,
+          "name": "Glass Zap",
+          "role": "Zap",
+          "pan": 0.19
+        }
+      ]
+    },
+    {
+      "name": "Byte Knock",
+      "character": "Punch with coarse digital upper voices",
+      "voices": [
+        {
+          "name": "Byte Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "sine",
+            "hz": 51,
+            "level": 0.94,
+            "decay": 400,
+            "pitch": 13.5,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 1530,
+            "level": 0.08499999999999999,
+            "decay": 13,
+            "curve": 6
+          },
+          "drive": 0.22,
+          "drive_mix": 0.225,
+          "fuzz": false
+        },
+        {
+          "name": "Byte Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "sine",
+            "hz": 190,
+            "level": 0.48,
+            "decay": 55,
+            "pitch": 6.0,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 900,
+            "level": 0.825,
+            "decay": 160,
+            "curve": 3
+          },
+          "stereo": false,
+          "drive": 0.32999999999999996,
+          "drive_mix": 0.24500000000000002
+        },
+        {
+          "name": "Byte Hat",
+          "role": "Hat",
+          "osc1": {
+            "wave": "pulse25",
+            "hz": 1700,
+            "level": 0.075,
+            "decay": 18,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1800,
+            "level": 0.8,
+            "decay": 93,
+            "curve": 4
+          },
+          "stereo": true,
+          "filter": 3,
+          "source": 2,
+          "cutoff": 4160,
+          "resonance": 0.08,
+          "fm": 1.01,
+          "ring": 0.12,
+          "pan": 0.17,
+          "bits": 7,
+          "khz": 7,
+          "crush_mix": 0.32
+        },
+        {
+          "osc1": {
+            "wave": "triangle",
+            "hz": 420,
+            "level": 0.06,
+            "decay": 25
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 800,
+            "level": 0.91,
+            "decay": 257,
+            "attack": 12,
+            "linear": true
+          },
+          "stereo": true,
+          "filter": 3,
+          "cutoff": 850,
+          "drive": 0.2,
+          "drive_mix": 0.15,
+          "bits": 8,
+          "khz": 9,
+          "crush_mix": 0.38,
+          "name": "Byte Clap",
+          "role": "Clap",
+          "pan": -0.19
+        }
+      ]
+    },
+    {
+      "name": "Midnight Drive",
+      "character": "Dark kick / wide restrained noise",
+      "voices": [
+        {
+          "name": "Midnight Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "sine",
+            "hz": 46,
+            "level": 0.94,
+            "decay": 530,
+            "pitch": 21,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1565,
+            "level": 0.095,
+            "decay": 15,
+            "curve": 6
+          },
+          "drive": 0.24,
+          "drive_mix": 0.26,
+          "fuzz": false
+        },
+        {
+          "name": "Midnight Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "triangle2",
+            "hz": 175,
+            "level": 0.5,
+            "decay": 59,
+            "pitch": 7.5,
+            "curve": 5
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 900,
+            "level": 0.85,
+            "decay": 215,
+            "curve": 4
+          },
+          "stereo": true,
+          "drive": 0.36,
+          "drive_mix": 0.27
+        },
+        {
+          "name": "Midnight Hat",
+          "role": "Hat",
+          "osc1": {
+            "wave": "pulse",
+            "hz": 1725,
+            "level": 0.075,
+            "decay": 20,
+            "curve": 6
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1800,
+            "level": 0.8,
+            "decay": 210,
+            "curve": 5
+          },
+          "stereo": true,
+          "filter": 3,
+          "source": 2,
+          "cutoff": 4290,
+          "resonance": 0.08,
+          "fm": 1.13,
+          "ring": 0.14,
+          "pan": -0.17
+        },
+        {
+          "osc1": {
+            "wave": "triangle2",
+            "hz": 610,
+            "level": 0.04,
+            "decay": 18
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1310,
+            "level": 0.87,
+            "decay": 92,
+            "attack": 8,
+            "linear": true
+          },
+          "stereo": true,
+          "filter": 3,
+          "cutoff": 2600,
+          "name": "Midnight Shaker",
+          "role": "Shaker",
+          "pan": 0.19,
+          "fm": 2.7
+        }
+      ]
+    }
+  ]
+}

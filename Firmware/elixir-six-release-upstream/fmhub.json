@@ -1,0 +1,8 @@
+{
+  "what": "A super powerful drum synth and sequencer that started as a port of the Erica Synths LXR-02 and kept going. Make a beat in two minutes, then dig into 29 sound engines, deep effects, generative sequencing, live performance tricks, MIDI control and 8-channel USB audio.",
+  "author": "Dan Majka",
+  "kinds": ["drums"],
+  "play": "https://dmajka.github.io/elixir/try/",
+  "cheat": "https://dmajka.github.io/elixir/cheatsheet.pdf",
+  "image": "docs/card.png"
+}

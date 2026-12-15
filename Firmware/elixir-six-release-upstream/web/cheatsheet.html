@@ -1,0 +1,695 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     Elixir's cheat sheet: six landscape pages (5 and 6: MIDI), printed to web/cheatsheet.pdf by tools/cheatsheet.sh (headless
+     Chrome, with the splash's potion put in for the POTION marks); web/make_site.py puts the PDF at the site's root.
+     Everything here is from MANUAL.md: regenerate it when a release adds or changes keys, pages or knobs. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elixir Cheat Sheet</title>
+<style>
+  @page { size: letter landscape; margin: 0.32in; }
+  :root { --fg: #1d1b18; --dim: #6a645a; --line: #e5dfd3; --well: #f4f0e8; --accent: #a85f00; --fill: #f0a43a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: var(--fg); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font: 8.3pt/1.36 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  .page { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 16px; grid-template-rows: auto 1fr;
+          height: 7.75in; overflow: hidden; }
+  .page + .page { break-before: page; }
+  .col { min-width: 0; }
+  header { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 10px; border-bottom: 2px solid var(--fill);
+           padding-bottom: 3px; margin-bottom: 6px; }
+  header h1 { font-size: 15pt; margin: 0; letter-spacing: -0.01em; display: flex; align-items: center; gap: 7px; }
+  header h1 svg { width: 15px; height: auto; align-self: flex-end; margin-bottom: 1px; }
+  .px-c { fill: #96603a; } .px-o { fill: var(--fg); } .px-g { fill: rgba(29, 27, 24, .07); } .px-h { fill: #fff; }
+  .px-l { fill: #f0a43a; } .px-L { fill: #f8d394; } .px-d { fill: #a8640f; } .px-s { fill: #e9a640; }
+  svg.pixel { shape-rendering: crispEdges; display: block; }
+  .tip b { color: var(--accent); }
+  .knobs.spells td:first-child { width: 0.95in; }
+  .knobs.sk td:first-child { width: 0.62in; }
+  header h1 span span { color: var(--accent); }
+  header p { margin: 0; color: var(--dim); }
+  header .right { margin-left: auto; }
+  h2 { font-size: 9.2pt; margin: 9px 0 2px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
+  h2:first-child { margin-top: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 2px; }
+  td, th { padding: 1.3px 4px 1.3px 0; vertical-align: top; text-align: left; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; color: var(--dim); }
+  td:first-child { font-weight: 650; white-space: nowrap; }
+  .knobs td:first-child { white-space: normal; }
+  .knobs td { font-size: 7.7pt; }
+  .k { display: inline-block; background: var(--well); border: 1px solid var(--line); border-radius: 3px; padding: 0 3px;
+       font-weight: 650; }
+  p { margin: 2px 0 4px; }
+  .note { color: var(--dim); }
+  .shot { float: right; width: 1.45in; margin: 0 0 4px 8px; image-rendering: pixelated; border-radius: 4px; }
+  .page.midi2 { grid-template-columns: 1fr 1.6fr; }
+  table.grid td, table.grid th { text-align: center; padding: 1.2px 2px; font-size: 7.4pt; }
+  table.grid td:first-child, table.grid th:first-child { text-align: left; white-space: nowrap; }
+  table.cells td { font-size: 6.9pt; text-align: left; padding: 1.4px 2px; line-height: 1.2; }
+  table.cells td b { display: block; color: var(--accent); font-size: 7.4pt; }
+  table.cells td:first-child { font-size: 7.4pt; }
+  .big { font-size: 9pt; }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <header>
+    <h1><!--POTION--><span><span>Elixir</span> cheat sheet</span></h1>
+    <p>drum machine firmware for the M-VAVE FM-1 · 1 of 6</p>
+    <p class="right">Black keys numbered 1–11 and white keys 1–16, left to right</p>
+  </header>
+
+  <div class="col">
+    <h2>A beat in a minute</h2>
+    <p><span class="k">HOME</span> grid · black <span class="k">1</span> (D1) · white 1 5 9 13 · black
+      <span class="k">4</span> (SN) · white 5 13 · black <span class="k">6</span> (CH) · white 1 3 5 … 15 ·
+      <span class="k">PLAY</span>. Turn <span class="k">PRESETS</span> for kits, <span class="k">OCT+</span> loads one.</p>
+
+    <h2>Keys and knobs</h2>
+    <table>
+      <tr><td>White 1–16</td><td>Steps of the bar on screen · patterns (pattern page) · rolls and effects (PERF)</td></tr>
+      <tr><td>Black 1–7</td><td>Track: D1 D2 D3 SN CY CH OH (CH and OH share a voice)</td></tr>
+      <tr><td>Black 8–11</td><td>Bar 1–4 · banks on pattern, song, save and load pages · repeat length in PERF</td></tr>
+      <tr><td>OCT−</td><td><b>SHIFT</b> (hold): the screen shows what SHIFT (OCT−) + each key does</td></tr>
+      <tr><td>OCT+</td><td><b>COPY</b> (hold) · OK in dialogs · casts a spell</td></tr>
+      <tr><td>ALGORITHM</td><td>Select the track</td></tr>
+      <tr><td>SELECT</td><td>The page; in lists, the row</td></tr>
+      <tr><td>PRESETS</td><td>Kit browser; on a sound page, the sound browser</td></tr>
+      <tr><td>KNOB 1–4</td><td>The four cards at the bottom of the screen</td></tr>
+      <tr><td>MASTER</td><td>Output volume</td></tr>
+    </table>
+
+    <h2>Buttons (press again for the next page)</h2>
+    <table>
+      <tr><td>HOME</td><td>Grid → patterns → song</td></tr>
+      <tr><td>EDIT</td><td>Model → oscillator → FM → transient</td></tr>
+      <tr><td>ENV</td><td>Amp EG → gate → mod EG / velocity</td></tr>
+      <tr><td>SCL</td><td>Filter → shape → insert FX</td></tr>
+      <tr><td>LFO</td><td>LFO 1 → LFO 2 → random per hit → cross mod / choke</td></tr>
+      <tr><td>GLO</td><td>Mixer → config</td></tr>
+      <tr><td>FX</td><td>FX bus → reverb (SELECT for the pages)</td></tr>
+      <tr><td>SEQ</td><td>Track pages (track, generator, action, melody, scale, groove, bounce) → step edit</td></tr>
+      <tr><td>ARP</td><td>PERF: PERFORM → SPELLS → WANDER → GLOBAL MOD</td></tr>
+      <tr><td>SAVE</td><td>Save → load</td></tr>
+      <tr><td>PLAY · REC</td><td>Start / stop · record on / off</td></tr>
+    </table>
+  </div>
+
+  <div class="col">
+    <h2>SHIFT (OCT−) + …</h2>
+    <table>
+      <tr><td>white 1–7</td><td>Play that track's voice</td></tr>
+      <tr><td>white 8 · 9</td><td>KIT: load a kit · MORPH: load the morph target</td></tr>
+      <tr><td>white 10 · 16</td><td>SONG page · PATTERN page</td></tr>
+      <tr><td>white 11 · 12</td><td>PROJECT: load a project · CONFIG</td></tr>
+      <tr><td>white 13</td><td>RELOAD the kit and pattern as saved</td></tr>
+      <tr><td>white 14</td><td>LAST: tap the track's last step (again: all tracks)</td></tr>
+      <tr><td>white 15</td><td>FX</td></tr>
+      <tr><td>track key</td><td>Mute / unmute</td></tr>
+      <tr><td>bar key</td><td>Track length 16 / 32 / 48 / 64</td></tr>
+      <tr><td>OCT+</td><td><b>CLEAR</b>: SELECT a choice, SHIFT (OCT−) + OCT+ again to confirm</td></tr>
+      <tr><td>GLO</td><td>Solo / unsolo the selected track</td></tr>
+      <tr><td>HOME</td><td>PERF RESET: every performance effect off</td></tr>
+      <tr><td>EDIT</td><td>KEYS: the keys play the track's voice</td></tr>
+      <tr><td>SEQ</td><td>The links</td></tr>
+      <tr><td>PLAY</td><td>Play the song from its start</td></tr>
+      <tr><td>REC · SAVE</td><td>Record options · load page</td></tr>
+    </table>
+
+    <h2>COPY (OCT+) + …</h2>
+    <table>
+      <tr><td>bar key</td><td>Copy the shown bar there (on the grid: every track)</td></tr>
+      <tr><td>track, track</td><td>Copy a track</td></tr>
+      <tr><td>pattern, pattern</td><td>Copy a pattern (pattern page)</td></tr>
+      <tr><td>held + knob</td><td>Control All (sound page): the knob on every track; let go, then OCT+ reverts, OCT− keeps</td></tr>
+    </table>
+
+    <h2>Locks</h2>
+    <p>On a sound page, <b>hold a step key and turn a knob</b>: that value for that step only. Turning knobs while
+      recording writes locks too.</p>
+
+    <h2>The grid</h2>
+    <p>Bar height: velocity · outline: chance under 100% · notch: flam · tick below: shift · dot top right: lock ·
+      dot top left: condition · bar below: ratchet. Knobs: tempo (down to MIDI: follow clock), shuffle, length,
+      volume.</p>
+  </div>
+
+  <div class="col">
+    <img class="shot" src="../web/shots/track.png" alt="">
+    <h2>Step edit (SEQ twice)</h2>
+    <p>Tap a white key to select a step (again: on / off). SELECT for the pages.</p>
+    <table class="knobs">
+      <tr><th>Page</th><th>K1</th><th>K2</th><th>K3</th><th>K4</th></tr>
+      <tr><td>STEP</td><td>Note</td><td>Length</td><td>Velocity</td><td>–</td></tr>
+      <tr><td>TRIG</td><td>Chance</td><td>Condition</td><td>Shift</td><td>Flam</td></tr>
+      <tr><td>LOCKS</td><td>Lock 1</td><td>value</td><td>Lock 2</td><td>value</td></tr>
+      <tr><td>RATCHET</td><td>Hits</td><td>Shape</td><td>Rate</td><td>Fade</td></tr>
+    </table>
+    <p class="note">Length: AUTO, 1/32 … 1/2, 3/4 … 64 BARS, INF (a drone), TIE (slides into the next note). Shape: even or BOUNCE.</p>
+
+    <h2>Sound pages</h2>
+    <p>Each page has two rows of four knobs: the button again (or SELECT) gives the other row. MODEL picks LXR,
+      Rings, Plaits, CLOUD (a granular voice) or RAIN (its grains on tuned bells) (D1–D3; two Rings or Plaits at
+      once, CLOUD and RAIN not counted), or a MICRO
+      type, NOISE or ENSEMBLE (any track). The title flashes CPU OVERLOAD (and what) if the sound breaks up.</p>
+
+    <h2>Saving (SAVE · SHIFT (OCT−) + SAVE loads)</h2>
+    <table>
+      <tr><td>KIT</td><td>64 slots or the library's 128 · OCT+, name, OCT+</td></tr>
+      <tr><td>PATTERN</td><td>32 · a white key saves to that pattern</td></tr>
+      <tr><td>SONG</td><td>64 · OCT+</td></tr>
+      <tr><td>MORPH</td><td>Saves the mixture you hear; loads as the morph target</td></tr>
+      <tr><td>SOUND</td><td>The library's 128: one track's sound</td></tr>
+      <tr><td>PROJECT</td><td>4 · everything</td></tr>
+      <tr><td>FACTORY</td><td>The 85 factory kits (load only)</td></tr>
+    </table>
+    <p class="note">Naming: K1 position, K2 letter, K3 case; OCT+ saves, OCT− alone goes back.</p>
+
+    <h2>Patterns and songs (HOME)</h2>
+    <p>Pattern page: white key queues a pattern, bar keys pick the bank. Song page: K1 song, K2 row, K3 the
+      row's pattern (END, LOOP), K4 repeats (x1 … x16).</p>
+
+    <h2>MIDI</h2>
+    <p>CC <i>n</i> sets parameter <i>n</i> − 1 (as the LXR), NRPN the rest; program change 0–31 (global
+      channel) queues a pattern. Every channel, CC and the remote map: <b>pages 5–6</b>.</p>
+  </div>
+</section>
+
+<section class="page">
+  <header>
+    <h1><!--POTION--><span><span>Elixir</span> cheat sheet</span></h1>
+    <p>sequencing and performance · 2 of 6</p>
+    <p class="right">Full manual: dmajka.github.io/elixir/manual</p>
+  </header>
+
+  <div class="col">
+    <h2>Track pages (SEQ once, SELECT)</h2>
+    <table class="knobs">
+      <tr><th>Page</th><th>K1</th><th>K2</th><th>K3</th><th>K4</th></tr>
+      <tr><td>TRACK</td><td>Length</td><td>Clock</td><td>Direction</td><td>Follow</td></tr>
+      <tr><td>GENERATOR</td><td>Generator</td><td colspan="3">its settings</td></tr>
+      <tr><td>ACTION</td><td>Action</td><td colspan="3">Grids map X / Y, chaos · Euclid's second pulse</td></tr>
+      <tr><td>MELODY 1</td><td>Shape</td><td>Spread</td><td>Bias</td><td>Steps</td></tr>
+      <tr><td>MELODY 2</td><td>Deja vu</td><td>Loop</td><td>Length</td><td>Len var</td></tr>
+      <tr><td>SCALE</td><td>Root</td><td>Scale</td><td>Follow</td><td>Base</td></tr>
+      <tr><td>GROOVE</td><td>Groove</td><td>Amount</td><td>Humanize</td><td>Follow</td></tr>
+      <tr><td>BOUNCE</td><td>Bounce</td><td>Bnc pitch</td><td>–</td><td>–</td></tr>
+    </table>
+
+    <h2>Each track on its own clock</h2>
+    <p><b>Clock:</b> /4 · /3 · /2 · 2/3 · 3/4 · <b>1x</b> · 4/3 · 3/2 · x2 · x3 · x4. A hat at x2 plays 32nds;
+      3/4 fits 12 steps in a bar. Add a length of its own (1–64) for polymeters.</p>
+    <table>
+      <tr><td>FWD · REV</td><td>1 2 3 4 1 … · 4 3 2 1 4 …</td></tr>
+      <tr><td>PING</td><td>1 2 3 4 3 2 1 2 … (the ends once)</td></tr>
+      <tr><td>PING2</td><td>1 2 3 4 4 3 2 1 1 2 … (the ends twice)</td></tr>
+      <tr><td>RAND · WALK</td><td>Any step · one step either way</td></tr>
+    </table>
+
+    <h2>Generators</h2>
+    <table>
+      <tr><td>EUCLID</td><td>Length, Hits, Rotate; a second pulse on ACTION (OR, XOR, AND, SUB)</td></tr>
+      <tr><td>MUTATE</td><td>Small changes each time round · Freeze stops it</td></tr>
+      <tr><td>TURING</td><td>Shift register: Length, Lock (127 repeats), Density</td></tr>
+      <tr><td>CELLULAR</td><td>Each time round the next row of rule 0–255</td></tr>
+      <tr><td>GRIDS</td><td>The Grids drum map: Part, Density, Accent</td></tr>
+    </table>
+    <p class="note">All but EUCLID play a live copy; COMMIT (ACTION page, OCT+) writes it into the pattern.</p>
+  </div>
+
+  <div class="col">
+    <h2>PERF (ARP): white keys act while held</h2>
+    <p>SHIFT (OCT−) + key latches it. Black keys mute. Bar keys: repeat length 1/4 … 1/32. ALGORITHM picks the
+      throw track.</p>
+    <table>
+      <tr><th>Key</th><th>PERFORM</th><th>PERFORM 2</th></tr>
+      <tr><td>1–7</td><td>Roll the track</td><td>DRILL: random fast ratchets</td></tr>
+      <tr><td>8</td><td>FILL</td><td>HLF: half time</td></tr>
+      <tr><td>9</td><td>RPT: repeat</td><td>JIT: jitter</td></tr>
+      <tr><td>10</td><td>FRZ: freeze the delay</td><td>CUT: random cuts</td></tr>
+      <tr><td>11</td><td>T.RV: throw to reverb</td><td>SHT: decays short</td></tr>
+      <tr><td>12</td><td>T.FX: throw to FX bus</td><td>PMP: pump off D1</td></tr>
+      <tr><td>13</td><td>FB+: feedback push</td><td>RES: comb resonator</td></tr>
+      <tr><td>14</td><td>STP: tape stop</td><td>SPC: reverb pad</td></tr>
+      <tr><td>15</td><td>LP~: low-pass sweep</td><td>CRS: crush</td></tr>
+      <tr><td>16</td><td>HP~: high-pass sweep</td><td>REV: reverse</td></tr>
+    </table>
+
+    <h2>PERF pages (SELECT)</h2>
+    <table class="knobs">
+      <tr><th>Page</th><th>K1</th><th>K2</th><th>K3</th><th>K4</th></tr>
+      <tr><td>PERFORM</td><td>Tempo</td><td>Roll rate</td><td>Morph</td><td>SRate</td></tr>
+      <tr><td>MORE</td><td>Master filter</td><td>Repeat</td><td>Shuffle</td><td>Tape time</td></tr>
+      <tr><td>DENSITY</td><td>Density</td><td>Ghost vel</td><td>Build</td><td>Vary</td></tr>
+      <tr><td>STUTTER</td><td>Chance</td><td>Size</td><td>Length</td><td>Vary</td></tr>
+      <tr><td>RUSH</td><td>Rush</td><td>Top</td><td>Filter</td><td>Glide</td></tr>
+      <tr><td>RUSH SETUP</td><td>Roll at</td><td>Free at</td><td>Flam</td><td>Pitch</td></tr>
+      <tr><td>TRANSPOSE</td><td>Degrees</td><td>When</td><td>Keys</td><td>–</td></tr>
+      <tr><td>2: SETUP 1</td><td>Drill</td><td>Jitter</td><td>Cuts</td><td>Pump</td></tr>
+      <tr><td>2: SETUP 2</td><td>Comb</td><td>Comb fb</td><td>Crush</td><td>Reverse</td></tr>
+    </table>
+    <p class="note">Hold a roll key and turn K2 on PERFORM: a sweep from 1/4 to 1/192.</p>
+
+    <h2>Global mod (ARP four times)</h2>
+    <table class="knobs">
+      <tr><td>LFO 1–3</td><td>Dest, Depth, Speed (1/16 … 256 bars), Wave · Mode, Trig, Phase</td></tr>
+      <tr><td>MACROS</td><td>Four knobs, each a parameter between Min and Max (MACRO SETUP)</td></tr>
+      <tr><td>LINKS</td><td>Eight couplings between tracks: When, Target, Effect, Window</td></tr>
+    </table>
+  </div>
+
+  <div class="col">
+    <h2>Density (PERFORM: DENSITY)</h2>
+    <table>
+      <tr><td>Density</td><td>−100% thins the groove, weakest steps first (off-beat 16ths, then 8ths, quiet before
+        loud); +100% raises chances, then adds</td></tr>
+      <tr><td>Ghost vel</td><td>Velocity of the added notes</td></tr>
+      <tr><td>Build</td><td>What + adds: CHANCE, GHOSTS, RATCH (ratchets)</td></tr>
+      <tr><td>Vary</td><td>OFF the same steps go first; up, a new order each time round</td></tr>
+    </table>
+    <p class="note">Black keys leave a track out. OCT+ commits it into the pattern.</p>
+
+    <h2>Stutter (PERFORM: STUTTER)</h2>
+    <table>
+      <tr><td>Chance</td><td>Chance of a burst at each Length (0%: only OCT+ and LFOs)</td></tr>
+      <tr><td>Size</td><td>The slice: 1/8 … 1/64, triplets, RANDOM</td></tr>
+      <tr><td>Length</td><td>How long a burst lasts: 1/16 … 1 bar</td></tr>
+      <tr><td>Vary</td><td>OFF, SHRINK, PITCH DN / UP, REVERSE, RANDOM</td></tr>
+    </table>
+    <p class="note">OCT+ held on the page stutters now. It repeats the sound itself, tails and reverb included.</p>
+
+    <h2>Links (SHIFT (OCT−) + SEQ)</h2>
+    <p>Up to 8 per pattern, read as a sentence: <i>When D1 hits, CH chance −60%, on the next step.</i></p>
+    <table>
+      <tr><td>When</td><td>A track that hits, accents (vel. over 100) or rests</td></tr>
+      <tr><td>Effect</td><td>DUCK, ONLY, TRIG, RATCH, VEL, PITCH, SHIFT, DECAY</td></tr>
+      <tr><td>Window</td><td>SAME step, NEXT, NEXT 2, the rest of the BAR</td></tr>
+    </table>
+
+    <h2>Morph</h2>
+    <p>SHIFT (OCT−) + white 9 loads a second kit as the target; PERFORM's K3 crossfades every sound parameter to it
+      (switches flip halfway). M in the header while it's above 0.</p>
+
+    <h2>Mixer and FX</h2>
+    <table>
+      <tr><td>GLO</td><td>Volume, pan, FX send, reverb send (2 pages each)</td></tr>
+      <tr><td>FX send</td><td>How much of the voice goes through the FX bus</td></tr>
+      <tr><td>Reverb send</td><td>Feeds the reverb on top of the output</td></tr>
+      <tr><td>FX</td><td>FX bus (delay with TAPE and GRAIN modes, dirt, compressor) → reverb</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="page">
+  <header>
+    <h1><!--POTION--><span><span>Elixir</span> cheat sheet</span></h1>
+    <p>spells, and what's not obvious · 3 of 6</p>
+    <p class="right">Full manual: dmajka.github.io/elixir/manual</p>
+  </header>
+
+  <div class="col">
+    <h2>Spells (ARP twice)</h2>
+    <p>Changes the sound and pattern of the tracks you pick, at random but in a direction.</p>
+    <table>
+      <tr><td>1 Targets</td><td>Black keys (bar key 1: all / none)</td></tr>
+      <tr><td>2 Parts</td><td>White keys: what may change (below)</td></tr>
+      <tr><td>3 Spell</td><td>K1 on GRIMOIRE</td></tr>
+      <tr><td>4 Cast</td><td>COPY (OCT+); again: a new roll from before the first</td></tr>
+      <tr><td>5 Undo</td><td>SHIFT (OCT−) alone: the pattern and kit as before</td></tr>
+      <tr><td>Bar keys</td><td>1 all / none · 2 keep · 3 save a recipe · 4 knobs reset</td></tr>
+    </table>
+
+    <h2>The knobs, page by page</h2>
+    <table class="knobs sk">
+      <tr><th colspan="2">GRIMOIRE: which spell</th></tr>
+      <tr><td>Spell</td><td>NONE, the eleven spells, then your recipes U1–U8</td></tr>
+      <tr><td>Variation</td><td>EXACT casts the knobs as set; higher nudges them a little each cast</td></tr>
+      <tr><td>Scope</td><td>White-key presets: ALL, SOUND, PATTERN, VOICE, SHAPE, SPACE …</td></tr>
+      <tr><td>Roll</td><td>NEW each time; SAME repeats the last roll elsewhere</td></tr>
+      <tr><th colspan="2">CAST: how much</th></tr>
+      <tr><td>Sound</td><td>How far the voices move; 100% (FREE) frees the kick and toms</td></tr>
+      <tr><td>Pattern</td><td>How much the steps change (OFF: none)</td></tr>
+      <tr><td>Density</td><td>Fewer hits (left) or more (right); AS IS in the middle</td></tr>
+      <tr><td>Chaos</td><td>Low follows the beats; high anything goes</td></tr>
+      <tr><th colspan="2">CHARACTER: which way (names: next column)</th></tr>
+      <tr><td>K1</td><td>The sound's character</td></tr>
+      <tr><td>K2</td><td>The rhythm's character</td></tr>
+      <tr><td>K3</td><td>Evolution: how much keeps changing after the cast</td></tr>
+      <tr><td>K4</td><td>Protection: keeps kick, snare, key, main pulse</td></tr>
+      <tr><th colspan="2">LIMITS: the most any spell sets (shared, saved)</th></tr>
+      <tr><td>Sends</td><td>Rev Send, FX Send: cap each target's sends</td></tr>
+      <tr><td>Levels</td><td>Rev Level, FX Mix: cap the shared FX</td></tr>
+      <tr><th colspan="2">MOTION: how far the tracks part (needs 15 LEN)</th></tr>
+      <tr><td>Motion</td><td>SAME · ONE track at its own speed or direction · FEW · MANY · FREE</td></tr>
+      <tr><td>Lengths</td><td>BARS 16/32/64 · EVEN +12, 24 · ODD +7, 14, 15, 20</td></tr>
+    </table>
+  </div>
+
+  <div class="col">
+    <h2>The spells and their CHARACTER knobs</h2>
+    <table class="knobs spells">
+      <tr><td>None</td><td>Plain chance: Sound from a nudge to anything</td><td>Spread, Detail, Motion, Protect</td></tr>
+      <tr><td>Poltergeist</td><td>Metallic, unstable hits and rattles</td><td>Metal, Rattle, Haunting, Preserve</td></tr>
+      <tr><td>Skeleton</td><td>The groove stripped to its bones (pattern only)</td><td>Emphasis, Syncope, Variety, Anchors</td></tr>
+      <tr><td>Glitch Storm</td><td>Digital errors, bursts, cuts, fills</td><td>Corrupt, Fragment, Unstable, Groove</td></tr>
+      <tr><td>Haunted Dub</td><td>Dark filters, echoes, space; kick dry</td><td>Darkness, Echo, Drift, Dry Kick</td></tr>
+      <tr><td>Forbidden Ritual</td><td>All at once: models, steps, links, FX</td><td>Alchemy, Disorder, Possess, Protect</td></tr>
+      <tr><td>Raster Séance</td><td>Microsound clicks, grains, silences</td><td>Grain, Fragment, Jitter, Backbone</td></tr>
+      <tr><td>Concrete Drift</td><td>Minimal changes over many bars</td><td>Texture, Motion, Drift, Stability</td></tr>
+      <tr><td>Rust Circuit</td><td>Industrial metal, drive, cycles</td><td>Corrode, Machine, Malfunct, Pulse</td></tr>
+      <tr><td>Glass Cathedral</td><td>Resonant, tuned, glassy, in one key</td><td>Brilliance, Harmony, Shimmer, Tuning</td></tr>
+      <tr><td>Biofeedback</td><td>Tracks answering each other</td><td>Coupling, Response, Adapt, Freedom</td></tr>
+      <tr><td>Whispering Motes</td><td>Soft microsound dust and chirps</td><td>Grain, Scatter, Whisper, Anchors</td></tr>
+    </table>
+    <p class="note">The screen says what a CHARACTER knob does as you turn it. D1 stays a kick and D2, D3 toms
+      unless Sound is 100%. SHIFT (OCT−) + a white key: only that part.</p>
+
+    <h2>Parts (white keys)</h2>
+    <table class="knobs">
+      <tr><th colspan="2">Sound (white 1–8)</th><th colspan="2">Pattern (white 9–16)</th></tr>
+      <tr><td>1 PIT</td><td>pitch</td><td>9 HIT</td><td>which steps play</td></tr>
+      <tr><td>2 OSC</td><td>osc, FM, models</td><td>10 ACC</td><td>accents</td></tr>
+      <tr><td>3 TRN</td><td>transient</td><td>11 PRB</td><td>chance, conditions</td></tr>
+      <tr><td>4 ENV</td><td>envelopes, level</td><td>12 TIM</td><td>timing, flams</td></tr>
+      <tr><td>5 FLT</td><td>filter</td><td>13 RAT</td><td>ratchets</td></tr>
+      <tr><td>6 DRV</td><td>drive, shaper, bits</td><td>14 NOT</td><td>notes</td></tr>
+      <tr><td>7 FX</td><td>sends, pan, insert</td><td>15 LEN</td><td>length, clock, direction</td></tr>
+      <tr><td>8 MOD</td><td>random, LFO 2, xmod</td><td>16 LNK</td><td>links, generators</td></tr>
+    </table>
+
+  </div>
+
+  <div class="col">
+    <h2>Worth knowing</h2>
+    <p class="tip"><b>Lost?</b> SHIFT (OCT−) + HOME (PERF RESET) turns every held, latched or running performance
+      effect off. The LFOs, morph and macros stay.</p>
+    <p class="tip"><b>Control All lets you back out.</b> Hold OCT+ on a sound page and turn: every track moves.
+      Let go and it asks: OCT+ reverts the whole kit, OCT− keeps it.</p>
+    <p class="tip"><b>Generators don't touch your pattern</b> (but EUCLID does): MUTATE, TURING, CELLULAR and GRIDS
+      play a live copy. COMMIT keeps what you hear; RESET starts over.</p>
+    <p class="tip"><b>Clocks change time, not steps.</b> A track at 3/4 still has 16 steps; they just take 4/3 of
+      a bar. Give it 12 steps to fit a bar.</p>
+    <p class="tip"><b>KEYS stays on</b> as you change pages: play the voice while you turn knobs. The header shows
+      KEYS. SHIFT (OCT−) + a key plays at the accent velocity.</p>
+    <p class="tip"><b>Recording:</b> REC, then PLAY. Knob moves on sound pages become locks on the steps that are
+      on; SHIFT (OCT−) + CLEAR erases the track's steps as they pass.</p>
+    <p class="tip"><b>Morph and edits:</b> with morph up, a knob moves the target too, so you hear the edit at any
+      amount (CONFIG → MORPH to change it).</p>
+    <p class="tip"><b>Solo isn't saved</b> and the mutes come back as they were when the last solo goes.</p>
+    <p class="tip"><b>Kits:</b> PRESETS lists the 85 factory kits, then the library, then the project's 64 slots.
+      The library stays whatever project is loaded.</p>
+
+    <h2>Voices (on MOTION's page, white 1–5)</h2>
+    <p>The engines a cast may use: <b>1 LXR</b> · <b>2 RNG</b> Rings · <b>3 PLT</b> Plaits · <b>4 MIC</b> MICRO, NOISE ·
+      <b>5 KCK</b> D1 the LXR's kick. All lit: the spell picks; none: engines kept.</p>
+
+  </div>
+</section>
+
+<section class="page">
+  <header>
+    <h1><!--POTION--><span><span>Elixir</span> cheat sheet</span></h1>
+    <p>wander, rush, transpose, roads · 4 of 6</p>
+    <p class="right">Full manual: dmajka.github.io/elixir/manual</p>
+  </header>
+
+  <div class="col">
+    <h2>Wander (ARP three times)</h2>
+    <p>The pattern changes slowly, over minutes, until you are somewhere else. Patterns are never changed for good:
+      the one you leave gets its steps back.</p>
+    <table>
+      <tr><td>1 Tracks</td><td>Black keys (bar key 1: all / none)</td></tr>
+      <tr><td>2 Parts</td><td>White keys: what may change (SHIFT (OCT−) + white: only that one)</td></tr>
+      <tr><td>3 Quest</td><td>K1 on QUEST, how long with Journey</td></tr>
+      <tr><td>4 Set out</td><td>COPY (OCT+): here is home (the pattern, the voices, the morph kit)</td></tr>
+      <tr><td>5 Home</td><td>SHIFT (OCT−): back over Return bars; again: at once</td></tr>
+    </table>
+    <table class="knobs">
+      <tr><th>Page</th><th>K1</th><th>K2</th><th>K3</th><th>K4</th></tr>
+      <tr><td>QUEST</td><td>Quest</td><td>Journey</td><td>Fate</td><td>Goal</td></tr>
+      <tr><td>PACE</td><td>Sound</td><td>Rhythm</td><td>Range</td><td>Stride</td></tr>
+      <tr><td>HOME</td><td>Return</td><td>Memory</td><td>Order</td><td>Sway</td></tr>
+    </table>
+    <table class="knobs sk">
+      <tr><td>Sound</td><td>Bars a voice moves a notch (OFF: rhythm only)</td></tr>
+      <tr><td>Rhythm</td><td>Bars an Energy / rhythm step, at the pattern's start</td></tr>
+      <tr><td>Range</td><td>How far Energy swings (thin to twice as busy)</td></tr>
+      <tr><td>Stride</td><td>Step size, threads at once (1–3)</td></tr>
+      <tr><td>Goal</td><td>NONE (open road: the steps change), P01–P32 (walk there), SONG (the song's rows)</td></tr>
+      <tr><td>Fate</td><td>HOME · TREASURE (one change kept) · WOUND · LOST (here is home) · DICE</td></tr>
+      <tr><td>Memory</td><td>How often the road returns to a version you heard</td></tr>
+      <tr><td>Order, Sway</td><td>Goal SONG: the next row (IN ORDER, ROADS, ANY); how much the time varies</td></tr>
+    </table>
+  </div>
+
+  <div class="col">
+    <h2>Wander's bar keys (black 8–11)</h2>
+    <table>
+      <tr><td>black 8</td><td>Every track, or none</td></tr>
+      <tr><td>black 9</td><td><b>KEEP</b>: here is home now</td></tr>
+      <tr><td>black 10</td><td><b>REST</b>: the road waits; again, on</td></tr>
+      <tr><td>SHIFT + black 10</td><td><b>POSTCARD</b>: where you are into the first empty pattern, its voices
+        LOCKED (SAVE to keep it)</td></tr>
+      <tr><td>black 11</td><td>Wander's knobs and keys as at first</td></tr>
+    </table>
+    <h2>The quests</h2>
+    <p><b>ROAD</b> one steady walk · <b>ROUND</b> out and back · <b>SPIRE</b> climb, summit, down · <b>HOLLOW</b>
+      into the cave, to a pulse, out · <b>TIDE</b> ebb and flood · <b>DETOUR</b> side quests · <b>ASTRAY</b>
+      anywhere, never home · <b>MAZE</b> by rule · <b>ROSARY</b> hits leave one by one, then return · <b>POND</b>
+      the slowest · <b>WHEEL</b> an endless, rhythm-only beat</p>
+    <p class="tip"><b>Rhythm under a morph:</b> Sound OFF (or WHEEL), OSC/MODELS out, and a global LFO on MORPH
+      sweeps between two kits while the road changes the steps.</p>
+    <p class="note">A spell cast on the road is a side journey: reverse it and the road goes on. Coming home, each
+      melody starts again from its top.</p>
+
+    <h2>Rush (PERFORM: RUSH)</h2>
+    <p>Black key: the rush track. Turn <b>Rush</b>: the other drums go over to it (hats first, kick last), it
+      rolls on the grid (16ths, 32nds), then free up to Top (1/64–1/256); the high-pass opens at the top. Slow turns
+      1% a detent, fast spins 10%.</p>
+    <p><b>REC</b> + turn: RUSH locks in the steps. On RUSH pages the white keys are the steps: hold one and turn to
+      lock it.</p>
+  </div>
+
+  <div class="col">
+    <h2>Transpose (PERFORM: TRANSPOSE)</h2>
+    <p>White keys: −7 … +8 degrees of the scale (the 8th, breathing, is 0). Black keys: which tracks move. When:
+      NOW, BEAT, BAR. Keys: LATCH or HOLD. Not saved.</p>
+    <h2>Base and note locks</h2>
+    <p><b>Base</b> (SCALE, K4): the track's base note, ±2 octaves; every note follows it, but a step whose
+      <b>Note</b> you turned on STEP (it reads Locked).</p>
+    <h2>Long notes</h2>
+    <p>STEP's <b>Length</b>: AUTO, 1/32 … 1/2, 3/4, 1 BAR … 64 BARS, <b>INF</b> (a drone till the track's next note),
+      TIE. Holds a voice with Gate ON (amp EG's next page).</p>
+    <h2>Arps (MELODY: Shape)</h2>
+    <p>ARP UP, DN, U/D, then CONVERGE 1-4-2-3 · DIVERGE 2-3-1-4 · CON/DIV · LEAPFROG 1-3-2-4 · SPIRAL 1-2-4-3 ·
+      ALTERNATE · PAIRS 2-1-4-3 · ROTATE 1234 2341 · INVERT 1234 4321 · PEDAL 1-2-1-3-1-4. Over the chord tones,
+      Spread wide.</p>
+    <h2>Roads (SONG, third page)</h2>
+    <table class="knobs">
+      <tr><th>K1</th><th>K2</th><th>K3</th><th>K4</th></tr>
+      <tr><td>Song</td><td>Way: PLAY / ROADS</td><td>Surprise</td><td>Home</td></tr>
+    </table>
+    <p>ROADS plays the song by its own chances: after a row, the row after another with the same pattern. Surprise
+      lets in the rarer turns; Home brings it back to row 1 every so many bars.</p>
+  </div>
+</section>
+
+<section class="page">
+  <header>
+    <h1><!--POTION--><span><span>Elixir</span> cheat sheet</span></h1>
+    <p>MIDI: channels, launching, channel 10, the sound by CC · 5 of 6</p>
+    <p class="right">Set the channels in CONFIG → MIDI CHANNELS and REMOTE</p>
+  </header>
+
+  <div class="col">
+    <h2>Channels</h2>
+    <table>
+      <tr><th>Channel</th><th>Default</th><th>Takes</th></tr>
+      <tr><td>Tracks D1 … OH</td><td>1–7</td><td>notes play the track · the LXR's CCs for its voice</td></tr>
+      <tr><td>Global</td><td>10</td><td><b>patterns (program change), kits (CC 102 / 126, 103 / 127)</b>, a keyboard (notes, mod wheel): Global in (right)</td></tr>
+      <tr><td>Remote TRACKS</td><td>15</td><td>the remote map (page 6): per-track knobs, mute, solo · <b>patterns, kits (PC, CC 126, 127)</b></td></tr>
+      <tr><td>Remote GLOBAL</td><td>16</td><td>the remote map (page 6): transport, effects, patterns · <b>patterns, kits (PC, CC 126, 127)</b></td></tr>
+    </table>
+    <p class="note">Keep the remote channels apart from the track and global ones. A CC for a voice is taken on its
+      track's channel; one with no voice (FX bus, SRate) on any track's.</p>
+
+    <h2>Launching patterns and kits</h2>
+    <table>
+      <tr><td>Program change 0–31</td><td><b>Channel 10, 15, 16: pattern 1–32</b>, at the pattern's end (stopped: at once)</td></tr>
+      <tr><td>CC 102, value 0–63</td><td><b>Channel 10: slot kit 1–64</b>, at once</td></tr>
+      <tr><td>CC 103, value 0–84</td><td><b>Channel 10: factory kit 1–85</b>, at once</td></tr>
+      <tr><td>CC 126 · CC 127</td><td><b>Channel 10, 15, 16: slot · factory kit</b>, as 102 · 103</td></tr>
+      <tr><td>CC 125, value 0–63</td><td><b>Channel 10, 15, 16: the morph kit</b> (slot 1–64), as LOAD → MORPH</td></tr>
+      <tr><td>CC 124</td><td><b>Channel 10, 15, 16: master volume</b> (127 full), saved in the settings</td></tr>
+      <tr><td>CC 0, value 0–63</td><td>A track's channel (10 at ALL): slot kit, as the LXR</td></tr>
+      <tr><td>GLOBAL 60 / 61</td><td>Remote channel 16, CC or note: the previous / next pattern</td></tr>
+    </table>
+
+    <h2>The rest</h2>
+    <table>
+      <tr><td>One channel</td><td>Every track on one channel (MIDI CHANNELS) + a note each (MIDI NOTES): as a TR-8S</td></tr>
+      <tr><td>Notes out</td><td>CONFIG → MIDI OUT: a track's hits out on its channel (all OFF by default; TX N too)</td></tr>
+      <tr><td>Clock</td><td>Out always (24 PPQ, start, stop). In: turn the tempo down to MIDI</td></tr>
+      <tr><td>Filters</td><td>CONFIG → MIDI: N notes, R clock, C CC + NRPN, P program change</td></tr>
+      <tr><td>Route</td><td>TRS&gt;USB: the jack's input on to USB</td></tr>
+      <tr><td>Your own CCs</td><td>The library page's CC map: any CC to any parameter (by name), or off; CSV in and out</td></tr>
+    </table>
+    <p class="note">USB is the only MIDI out, so the remote's lights need both on a USB host.</p>
+  </div>
+
+  <div class="col">
+    <h2>The sound by CC (track channels; 10 at ALL)</h2>
+    <table class="grid">
+      <tr><th></th><th>D1</th><th>D2</th><th>D3</th><th>SN</th><th>CY</th><th>HH</th></tr>
+      <tr><td>Volume</td><td>89</td><td>90</td><td>91</td><td>92</td><td>93</td><td>94</td></tr>
+      <tr><td>Pan</td><td>95</td><td>96</td><td>97</td><td>100</td><td>101</td><td>102</td></tr>
+      <tr><td>Drive</td><td>103</td><td>104</td><td>105</td><td>106</td><td>107</td><td>108</td></tr>
+      <tr><td>Sample rate</td><td>109</td><td>110</td><td>111</td><td>112</td><td>113</td><td>114</td></tr>
+      <tr><td>Coarse</td><td>9</td><td>11</td><td>13</td><td>15</td><td>17</td><td>19</td></tr>
+      <tr><td>Fine</td><td>10</td><td>12</td><td>14</td><td>16</td><td>18</td><td>20</td></tr>
+      <tr><td>Waveform</td><td>2</td><td>3</td><td>4</td><td>5</td><td>7</td><td>8</td></tr>
+      <tr><td>FM / mod wave</td><td>21</td><td>22</td><td>23</td><td>–</td><td>24 25</td><td>26 27</td></tr>
+      <tr><td>Filter freq</td><td>38</td><td>39</td><td>40</td><td>41</td><td>42</td><td>43</td></tr>
+      <tr><td>Resonance</td><td>44</td><td>45</td><td>46</td><td>47</td><td>48</td><td>49</td></tr>
+      <tr><td>Attack</td><td>50</td><td>52</td><td>54</td><td>56</td><td>58</td><td>60</td></tr>
+      <tr><td>Decay</td><td>51</td><td>53</td><td>55</td><td>57</td><td>59</td><td>61 CH 62 OH</td></tr>
+      <tr><td>Amp slope</td><td>63</td><td>64</td><td>65</td><td>66</td><td>67</td><td>68</td></tr>
+      <tr><td>Repeat</td><td>–</td><td>–</td><td>–</td><td>69</td><td>70</td><td>–</td></tr>
+      <tr><td>Pitch EG decay</td><td>71</td><td>72</td><td>73</td><td>74</td><td>–</td><td>–</td></tr>
+      <tr><td>Pitch EG amt</td><td>75</td><td>76</td><td>77</td><td>78</td><td>–</td><td>–</td></tr>
+      <tr><td>Pitch EG slope</td><td>79</td><td>80</td><td>81</td><td>82</td><td>–</td><td>–</td></tr>
+      <tr><td>FM amount</td><td>83</td><td>85</td><td>87</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>FM freq</td><td>84</td><td>86</td><td>88</td><td>–</td><td>–</td><td>–</td></tr>
+      <tr><td>LFO freq</td><td>116</td><td>117</td><td>118</td><td>119</td><td>120</td><td>121</td></tr>
+      <tr><td>LFO amount</td><td>122</td><td>123</td><td>124</td><td>125</td><td>126</td><td>127</td></tr>
+    </table>
+    <p class="note">Values go in as they are: lists (waveforms 0–5) take their small numbers, pans 63/64 center.
+      HH CCs act on CH and OH, but for the decays.</p>
+
+    <h2>More CCs</h2>
+    <table>
+      <tr><td>28, 29</td><td>SN noise frequency, noise / osc mix</td></tr>
+      <tr><td>30–33 · 34–37</td><td>CY · HH: mod 1 freq, mod 2 freq, mod 1 gain, mod 2 gain</td></tr>
+      <tr><td>115</td><td>Global sample rate</td></tr>
+    </table>
+  </div>
+
+  <div class="col">
+    <h2>Channel 10 (global): Global in</h2>
+    <p>CONFIG → MIDI CHANNELS, page 2, KNOB 4. OFF: nothing.</p>
+    <table>
+      <tr><th>Message on 10</th><th>KEYS (default)</th><th>PAT+KIT</th><th>ALL</th></tr>
+      <tr><td>Program change 0–31</td><td>pattern</td><td>pattern</td><td>pattern</td></tr>
+      <tr><td>CC 102 / 126 · 103 / 127</td><td>slot · factory kit</td><td>slot · factory kit</td><td>the sound</td></tr>
+      <tr><td>CC 125 · 124</td><td>morph kit · volume</td><td>morph kit · volume</td><td>the sound</td></tr>
+      <tr><td>Notes</td><td>selected track</td><td>–</td><td>selected track</td></tr>
+      <tr><td>CC 1 mod wheel</td><td>MACRO 1</td><td>–</td><td>–</td></tr>
+      <tr><td>CC 0 / 32 bank</td><td>–</td><td>–</td><td>CC 0: slot kit</td></tr>
+      <tr><td>Bend, other CCs</td><td>–</td><td>–</td><td>CCs: the sound, NRPN</td></tr>
+    </table>
+    <p class="note">Elixir sends a program change on 10 when its pattern changes (TX filter P). Clock and start/stop
+      have no channel: followed with the tempo at MIDI. Send a kit after the pattern: a pattern can bring its own.</p>
+
+    <h2>The same control on 10 (at ALL) and the remote</h2>
+    <table>
+      <tr><th>Remote</th><th>Channel 10 CC (D1 … HH)</th></tr>
+      <tr><td>15: Volume</td><td>89–94</td></tr>
+      <tr><td>15: Pan</td><td>95 96 97 100 101 102</td></tr>
+      <tr><td>15: Filter · Reso</td><td>38–43 · 44–49</td></tr>
+      <tr><td>15: Decay</td><td>51 53 55 57 59 · 61 CH, 62 OH</td></tr>
+      <tr><td>15: Pitch</td><td>9 11 13 15 17 19</td></tr>
+      <tr><td>15: Sample rate</td><td>109–114</td></tr>
+      <tr><td>15: LFO amount</td><td>122–127</td></tr>
+      <tr><td>16: SRate (11)</td><td>115</td></tr>
+      <tr><td>16: 60 / 61</td><td>program change (any pattern)</td></tr>
+    </table>
+    <p class="note">Whichever arrives last wins. The remote's sends, shuffle, morph, roll, FX and
+      reverb knobs match NRPNs on 10. Remote 16's transport, mutes, solo, select, rolls and effects have no
+      channel 10 twin.</p>
+
+  </div>
+</section>
+
+<section class="page midi2">
+  <header>
+    <h1><!--POTION--><span><span>Elixir</span> cheat sheet</span></h1>
+    <p>MIDI: the remote map · 6 of 6</p>
+    <p class="right">For an 8-column controller (Launch Control XL) · ⇄ toggles</p>
+  </header>
+
+  <div class="col">
+    <h2>TRACKS (channel 15)</h2>
+    <table class="grid">
+      <tr><th></th><th>D1</th><th>D2</th><th>D3</th><th>SN</th><th>CY</th><th>CH</th><th>OH</th><th>sel</th></tr>
+      <tr><td>Volume</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td></tr>
+      <tr><td>Pan</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td></tr>
+      <tr><td>Filter freq</td><td>24</td><td>25</td><td>26</td><td>27</td><td>28</td><td>29</td><td>30</td><td>31</td></tr>
+      <tr><td>Resonance</td><td>32</td><td>33</td><td>34</td><td>35</td><td>36</td><td>37</td><td>38</td><td>39</td></tr>
+      <tr><td>Decay</td><td>40</td><td>41</td><td>42</td><td>43</td><td>44</td><td>45</td><td>46</td><td>47</td></tr>
+      <tr><td>Pitch</td><td>48</td><td>49</td><td>50</td><td>51</td><td>52</td><td>53</td><td>54</td><td>55</td></tr>
+      <tr><td>Delay send</td><td>56</td><td>57</td><td>58</td><td>59</td><td>60</td><td>61</td><td>62</td><td>63</td></tr>
+      <tr><td>FX send</td><td>64</td><td>65</td><td>66</td><td>67</td><td>68</td><td>69</td><td>70</td><td>71</td></tr>
+      <tr><td>Reverb send</td><td>72</td><td>73</td><td>74</td><td>75</td><td>76</td><td>77</td><td>78</td><td>79</td></tr>
+      <tr><td>Sample rate</td><td>80</td><td>81</td><td>82</td><td>83</td><td>84</td><td>85</td><td>86</td><td>87</td></tr>
+      <tr><td>LFO amount</td><td>88</td><td>89</td><td>90</td><td>91</td><td>92</td><td>93</td><td>94</td><td>95</td></tr>
+      <tr><td>DENSITY</td><td>96</td><td>97</td><td>98</td><td>99</td><td>100</td><td>101</td><td>102</td><td>103</td></tr>
+      <tr><td>Mute ⇄</td><td>104</td><td>105</td><td>106</td><td>107</td><td>108</td><td>109</td><td>110</td><td>111</td></tr>
+      <tr><td>Solo ⇄</td><td>112</td><td>113</td><td>114</td><td>115</td><td>116</td><td>117</td><td>118</td><td>119</td></tr>
+    </table>
+    <p class="note">Knobs are CCs (8–103); buttons (104–119) a CC or a note. Column 8: the selected track. CH and OH
+      share the hat voice, but for their decays. DENSITY: the track's own, centered at 64, on top of 16's CC 28.</p>
+
+    <h2>How it behaves</h2>
+    <table>
+      <tr><td>Buttons</td><td>A CC above 0 or a note on presses, CC 0 or a note off lets go</td></tr>
+      <tr><td>Mute/solo</td><td>PRESS: a press flips it · TOGGLE: the button's state is the mute (toggle pads)</td></tr>
+      <tr><td>PICKUP</td><td>(default) a knob acts once it passes the value: nothing jumps</td></tr>
+      <tr><td>ABS · REL</td><td>Straight to the position · endless encoders (64 ± n, or 1 / 127)</td></tr>
+      <tr><td>Recording</td><td>Under REC, a TRACKS knob records locks on its track</td></tr>
+      <tr><td>Feedback</td><td>Values and button states go back out on USB, so rings and lights follow</td></tr>
+      <tr><td>Patterns</td><td>60 / 61 step them; to launch one, send <b>program change 0–31 on the global channel</b> (page 5)</td></tr>
+    </table>
+    <p class="note">CONFIG → REMOTE: Tracks, Global (channels), Knobs (PICKUP / ABS / REL), Mute/solo (PRESS / TOGGLE).</p>
+  </div>
+
+  <div class="col">
+    <h2>GLOBAL (channel 16): knobs and faders</h2>
+    <table class="grid cells">
+      <tr><td>8–15</td><td><b>8</b>Tempo</td><td><b>9</b>Shuffle</td><td><b>10</b>Morph</td><td><b>11</b>SRate</td><td><b>12</b>Master filter</td><td><b>13</b>Roll rate</td><td><b>14</b>Repeat</td><td><b>15</b>Tape time</td></tr>
+      <tr><td>16–23</td><td><b>16</b>FX wet</td><td><b>17</b>P1</td><td><b>18</b>P2</td><td><b>19</b>P3</td><td><b>20</b>P4</td><td><b>21</b>Bus dirt</td><td><b>22</b>Echo>rev</td><td><b>23</b>Saturate</td></tr>
+      <tr><td>24–31</td><td><b>24</b>Rev level</td><td><b>25</b>Rev size</td><td><b>26</b>Rev damp</td><td><b>27</b>Mstr dirt</td><td><b>28</b>DENSITY</td><td><b>29</b>Ghost vel</td><td><b>30</b>Build</td><td><b>31</b>Vary</td></tr>
+      <tr><td>32–39</td><td><b>32</b>Macro 1</td><td><b>33</b>Macro 2</td><td><b>34</b>Macro 3</td><td><b>35</b>Macro 4</td><td><b>36</b>DRILL</td><td><b>37</b>JITTER</td><td><b>38</b>CUTS</td><td><b>39</b>PUMP</td></tr>
+      <tr><td>40–47</td><td><b>40</b>COMB note</td><td><b>41</b>COMB fb</td><td><b>42</b>CRUSH</td><td><b>43</b>REV len</td><td><b>44</b>LFO1 dep</td><td><b>45</b>LFO2 dep</td><td><b>46</b>LFO3 dep</td><td><b>47</b>Filter reso</td></tr>
+    </table>
+    <h2>GLOBAL (channel 16): knobs off the grid</h2>
+    <table class="grid cells">
+      <tr><td>Delay</td><td><b>96</b>Time</td><td><b>97</b>Feedback</td><td><b>98</b>Tone</td><td><b>99</b>Band</td><td><b>100</b>Wow</td><td><b>101</b>Glitch</td><td><b>102</b>Route</td><td><b>103</b>Rev>FX</td></tr>
+      <tr><td>RING · LFO 4</td><td><b>3</b>Wet</td><td><b>4</b>Slope</td><td><b>5</b>Tone</td><td><b>7</b>Tune</td><td><b>63</b>Spread</td><td><b>2</b>LFO4 dep</td><td></td><td></td></tr>
+    </table>
+    <p class="note">GRAIN: Time is Position, Wow Size, Glitch Density (Saturate, 23, Scatter). Band 0: off. RING's root
+      is the master filter (12), its Decay Filter reso (47).</p>
+    <h2>GLOBAL (channel 16): buttons, CC or note</h2>
+    <table class="grid cells">
+      <tr><td>Transport · held</td><td><b>48</b>PLAY/STOP</td><td><b>49</b>REC</td><td><b>50</b>FILL</td><td><b>51</b>REPEAT</td><td><b>52</b>FREEZE</td><td><b>53</b>THROW REV</td><td><b>54</b>THROW FX</td><td><b>55</b>FB PUSH</td></tr>
+      <tr><td>Held · patterns</td><td><b>56</b>TAPE STOP</td><td><b>57</b>LP sweep</td><td><b>58</b>HP sweep</td><td><b>59</b>REVERSE</td><td><b>60</b><b>◀ pattern</b></td><td><b>61</b><b>pattern ▶</b></td><td><b>62</b>CTRL ALL tap/hold</td><td><b>63</b><i>knob</i></td></tr>
+      <tr><td>Select</td><td><b>64</b>D1</td><td><b>65</b>D2</td><td><b>66</b>D3</td><td><b>67</b>SN</td><td><b>68</b>CY</td><td><b>69</b>CH</td><td><b>70</b>OH</td><td><b>71</b>CA revert</td></tr>
+      <tr><td>Roll (held)</td><td><b>72</b>D1</td><td><b>73</b>D2</td><td><b>74</b>D3</td><td><b>75</b>SN</td><td><b>76</b>CY</td><td><b>77</b>CH</td><td><b>78</b>OH</td><td><b>79</b>sel</td></tr>
+      <tr><td>DRILL (held)</td><td><b>80</b>D1</td><td><b>81</b>D2</td><td><b>82</b>D3</td><td><b>83</b>SN</td><td><b>84</b>CY</td><td><b>85</b>CH</td><td><b>86</b>OH</td><td><b>87</b>sel</td></tr>
+      <tr><td>Effects: tap latches, hold holds</td><td><b>88</b>HALF</td><td><b>89</b>JITTER</td><td><b>90</b>CUTS</td><td><b>91</b>SHORT</td><td><b>92</b>PUMP</td><td><b>93</b>COMB</td><td><b>94</b>SPACE</td><td><b>95</b>CRUSH</td></tr>
+      <tr><td>DENSITY out ⇄</td><td><b>104</b>D1</td><td><b>105</b>D2</td><td><b>106</b>D3</td><td><b>107</b>SN</td><td><b>108</b>CY</td><td><b>109</b>CH</td><td><b>110</b>OH</td><td><b>111</b>all in</td></tr>
+      <tr><td>Roll (fader)</td><td><b>112</b>D1</td><td><b>113</b>D2</td><td><b>114</b>D3</td><td><b>115</b>SN</td><td><b>116</b>CY</td><td><b>117</b>CH</td><td><b>118</b>OH</td><td><b>119</b>sel</td></tr>
+    </table>
+    <p class="note">The effects are PERF's and work from any page. DENSITY out: 104–110 leave a track out of DENSITY
+      (again: back in), 111 puts them all back. Roll faders: the value is the rate, 1–32 on the grid (1/4 … 1/32),
+      33–127 free (1/32 … 1/256), 0 off; several at once, while playing. Effects and CONTROL ALL: a tap (under ¼ s) latches, again off; a longer press holds (TOGGLE pads: the
+      button's state). CONTROL ALL (62): a voice's
+      CC / NRPN / TRACKS knob moves every track in it by its step, the panel's knobs too; 64–70 leave a track out (again:
+      in); off keeps; 71 reverts.</p>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,11 @@
+# generated: ./build.sh, web/emu/build.sh, web/make_site.py (the site goes to the gh-pages branch:
+# tools/publish_site.sh)
+/build/
+# the local Python environment (build.sh: PYTHON=.venv/bin/python)
+/.venv/
+__pycache__/
+*.pyc
+.DS_Store
+# private notes, kept out of the repo and the source package (web/make_site.py skips them too)
+/docs/TO_DO*.md
+/docs/TECHNICAL_DOCUMENTATION.md
