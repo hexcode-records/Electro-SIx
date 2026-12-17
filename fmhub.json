@@ -2,7 +2,10 @@
   "displayname": "Electro Six",
   "author": "dbcl Music",
   "what": "A six-voice drum synthesizer and step sequencer for the M-VAVE FM-1. Program independent track lengths and record the stereo mix and all six tracks over USB.",
-  "kinds": ["drums"],
+  "kinds": [
+    "drums"
+  ],
   "image": "docs/card.png",
-  "sounds": "own"
+  "sounds": "own",
+  "verify": "hub-74e0d3d1"
 }
