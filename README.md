@@ -2,7 +2,7 @@
 
 Electro Six is firmware for the M-VAVE FM-1 by dbcl Music. It has six independent drum synth voices, a 64-step sequencer with per-track lengths, and USB audio for the stereo mix and six individual tracks.
 
-![Electro Six startup screen](docs/card.png)
+![Electro Six cover showing two people at a vintage computer terminal](docs/card.png)
 
 ## Install
 
