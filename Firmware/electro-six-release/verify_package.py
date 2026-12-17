@@ -1,6 +1,7 @@
 """Offline package checks only. Never opens a device or writes flash."""
 import binascii
 from pathlib import Path
+import re
 import struct
 import sys
 
@@ -14,6 +15,7 @@ from build import product_for
 def verify(path, app_path, version=None):
     version=version or (here/'VERSION').read_text().strip()
     product,logical=load_package(str(path),False)
+    assert re.fullmatch(r'FM-1_[0-9]{8}',product),product
     assert product==product_for(version),product
     header=bytearray(logical[:64]);pack.enc(header,0,64)
     crc=lambda data: binascii.crc_hqx(data,0)

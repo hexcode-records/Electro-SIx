@@ -1,4 +1,8 @@
-# Electro Six 0.19
+# Electro Six 0.19.1
+
+- Achtstellige USB-Kennung `FM-1_35801901` für den Firmware Hub.
+
+## Seit 0.19.0 enthalten
 
 - Erste GitHub-Version mit eigener USB-Kennung `FM-1_358001900`. Der Build enthält die Electro-Six-Factory-Bank mit 20 Kits und zwölf Patterns.
 - Die Firmware wurde im Host und als Flash-Paket geprüft. Der vollständige Installations- und Rückwechseltest mit genau dieser Datei auf dem FM-1 steht noch aus.

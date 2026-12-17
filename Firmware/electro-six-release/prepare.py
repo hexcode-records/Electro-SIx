@@ -23,6 +23,7 @@ def edit(path, old, new):
     p.write_text(s.replace(old,new,1))
 
 for path, old, new in [
+    ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.19.0"',version_define),
     ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.18.0-leveltest"',version_define),
     ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.18.0-encodertest"',version_define),
     ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.18.0-laddertest"',version_define),

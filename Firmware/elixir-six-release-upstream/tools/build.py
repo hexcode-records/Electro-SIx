@@ -50,19 +50,18 @@ SDK_SHA256 = {
     "cfg/eq_cfg_hw.bin": "41167491bffed4651750719c973d2758adeb9021a5670d02d6a53c85ed80ea7d",
 }
 
-PRODUCT = None                      # package identity: FM-1_358XXYYZZ (product_for)
+PRODUCT = None                      # package identity: FM-1_358XYYZZ (product_for)
 ID_PREFIX = "358"                   # Electro Six (ELT on a phone keypad).
 VERSION = None                      # ELIXIR_VERSION for release builds (default: firmware/src/elixir.c)
 CPU2 = True                         # 0.15 (Phase 17): the second core is built in (firmware/src/elixir.c FELUCCA_CPU2 1)
 
 
 def product_for(version):
-    """the package identity for a version string: v0.19 -> FM-1_358001900 (X, Y, Z two digits each; a -testN or
-    -rcN build shares its release's)"""
+    """Encode v0.19.1 as FM-1_35801901. Test and RC builds share the release's identity."""
     m = re.fullmatch(r"v?(\d+)\.(\d+)(?:\.(\d+))?(?:\.\d+)?(?:-[A-Za-z0-9]+)?", version)
-    if not m or max(int(m[1]), int(m[2]), int(m[3] or 0)) > 99:
-        raise SystemExit(f"version {version!r}: no identity for it (X.Y or X.Y.Z, up to 99 each)")
-    return f"FM-1_{ID_PREFIX}{int(m[1]):02d}{int(m[2]):02d}{int(m[3] or 0):02d}"
+    if not m or int(m[1]) > 9 or max(int(m[2]), int(m[3] or 0)) > 99:
+        raise SystemExit(f"version {version!r}: no eight-digit identity (major 0–9, minor and patch 0–99)")
+    return f"FM-1_{ID_PREFIX}{int(m[1])}{int(m[2]):02d}{int(m[3] or 0):02d}"
 
 
 def source_version():

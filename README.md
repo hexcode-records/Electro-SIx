@@ -6,7 +6,7 @@ Electro Six is firmware for the M-VAVE FM-1 by dbcl Music. It has six independen
 
 ## Install
 
-Download the `.fwsc` from [Electro Six 0.19](https://github.com/hexcode-records/Electro-SIx/releases/tag/v0.19.0) and install it with an FM-1 updater. Back up your user kits before changing firmware. Electro Six 0.19 uses USB identity `FM-1_358001900`. [German user guide](Firmware/electro-six-release/INSTALL.md) · [Return to stock firmware](https://thefirmwarehub.com/kb/)
+Download the `.fwsc` and install it with an FM-1 updater. Back up your user kits before changing firmware. Electro Six 0.19.1 uses USB identity `FM-1_35801901`. [Electro Six 0.19.1](https://github.com/hexcode-records/Electro-SIx/releases/tag/v0.19.1) · [German user guide](Firmware/electro-six-release/INSTALL.md) · [Return to stock firmware](https://thefirmwarehub.com/kb/)
 
 ## Source and credits
 

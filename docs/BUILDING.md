@@ -21,4 +21,4 @@ Place the toolchain archive at `Firmware/build-tools/downloads/jieli-toolchain.t
 python3 Firmware/electro-six-release/build_firmware.py
 ```
 
-The packaged firmware, checksums and test results are written under `Firmware/Releases/0.19.0`.
+The packaged firmware, checksums and test results are written under `Firmware/Releases/<version>`.
