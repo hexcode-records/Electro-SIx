@@ -1,6 +1,7 @@
-# Electro Six 0.19.1
+# Electro Six 0.19.2
 
-Electro Six 0.19.1 verwendet die achtstellige FM‑1-Kennung `FM-1_35801901`.
+Electro Six 0.19.2 verwendet die achtstellige FM‑1-Kennung `FM-1_35801902`.
+Firmware und Update-Loader erkennen den Puya P25Q80 und den UCUN UC25HQ80.
 
 Der Ladder-Ausgang ist für Lowpass, Bandpass und Highpass an den Pegel von Classic angenähert.
 Die Korrektur setzt hinter der Sättigungsstufe an. Beim Lowpass hebt sie den Bass bei hoher Resonanz an.
@@ -48,6 +49,6 @@ nicht in `check.py` aufgerufene Vier-Track-Tests sind historische Quellen.
 [Grooves](FACTORY-PATTERNS.md), [Pegel](CALIBRATION.md), [Prüfungen](PERFORMANCE.md).
 
 Build von diesem Ordner: `../build-tools/python-env/bin/python build_firmware.py`.
-Das Release unter `../Releases/0.19.1` enthält FWSC, Quellarchiv, Lizenzen,
+Das Release unter `../Releases/0.19.2` enthält FWSC, Quellarchiv, Lizenzen,
 Kataloge, Screenshots und WAV-Vorschauen. Die Paketierung prüft Speicher, UI und Audio
 sowie die FWSC-Struktur einschließlich des entschlüsselten App-Abbilds.

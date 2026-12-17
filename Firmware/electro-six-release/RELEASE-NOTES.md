@@ -1,6 +1,11 @@
-# Electro Six 0.19.1
+# Electro Six 0.19.2
 
-- Achtstellige USB-Kennung `FM-1_35801901` für den Firmware Hub.
+- Der mitgelieferte Update-Loader akzeptiert den Puya P25Q80 (`0x856014`) und den UCUN UC25HQ80 (`0xB36014`) über dieselbe Prüfung wie die Firmware.
+- Die Firmware liest die JEDEC-ID beim Start einmal und verwendet das Ergebnis für ihre Flash-Freigabe.
+
+## Seit 0.19.1 enthalten
+
+- Achtstellige USB-Kennung für den Firmware Hub, in dieser Version `FM-1_35801902`.
 
 ## Seit 0.19.0 enthalten
 

@@ -75,6 +75,13 @@ static void ldr_record_clear(void)
 static void ldr_progress(uint32_t done, uint32_t total) { (void)done; (void)total; ldr_poll(); }
 #include "ldr_core.c"
 
+/* Keep the JEDEC comparisons together for offline inspection of ota.bin. */
+static __attribute__((noinline)) int ldr_flash_known(void)
+{
+    uint32_t jedec = fl_jedec_ram();                 /* loader runs from RAM with interrupts off */
+    return FL_JEDEC_OK(jedec);
+}
+
 extern uint32_t _bss_start[], _bss_end[];
 
 void ldr_main(void)
@@ -93,7 +100,7 @@ void ldr_main(void)
         ota_service();                              /* handshake */
         if (usb.ota_req) {
             usb.ota_req = 0;
-            if (ldr_session() == 0) {
+            if (ldr_flash_known() && ldr_session() == 0) {
                 fm1_delay_ms(200);                  /* the "success" reply leaves */
                 usb_detach();
                 fm1_delay_ms(30);

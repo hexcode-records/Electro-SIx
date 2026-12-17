@@ -9,8 +9,31 @@ here=Path(__file__).resolve().parent
 base=here.parent/'elixir-six-release-upstream'
 sys.path.insert(0,str(base/'tools'))
 import fm1pkg_make as pack
+import lz4blk
 from fm1_install import load_package
-from build import product_for
+from build import LOADER_LOAD, LOADER_NAME, product_for
+
+
+def unpack_loader(ota):
+    """Read the JLFS headers and LZ4 blocks from the packaged ota.bin."""
+    assert len(ota) >= 64, 'Truncated update loader headers'
+    outer_crc, header_size, body_size = struct.unpack_from('<HII', ota, 2)
+    assert header_size == 32 and body_size == len(ota) - 32
+    assert binascii.crc_hqx(ota[32:], 0) == outer_crc
+    image_crc, image_size, load_address = struct.unpack_from('<HII', ota, 34)
+    assert load_address == LOADER_LOAD and ota[48:64].rstrip(b'\0') == LOADER_NAME
+    image = bytearray()
+    offset = 64
+    while offset < len(ota):
+        compressed_size, block_size = struct.unpack_from('<II', ota, offset)
+        offset += 8
+        assert 0 < compressed_size <= min(4096, len(ota) - offset)
+        block = lz4blk.decompress(ota[offset:offset + compressed_size])
+        assert len(block) == block_size and 0 < block_size <= 4096
+        image.extend(block)
+        offset += compressed_size
+    assert len(image) == image_size and binascii.crc_hqx(image, 0) == image_crc
+    return image
 
 def verify(path, app_path, version=None):
     version=version or (here/'VERSION').read_text().strip()
@@ -35,11 +58,15 @@ def verify(path, app_path, version=None):
         files[name]=data
     assert len(files['flash.bin'])==0x93000
     assert b'FELUCCA-LOADER-1' in files['ota.bin']
+    loader=unpack_loader(files['ota.bin'])
     region=bytearray(files['flash.bin'][0x4000:])
     pack.sfc(region,0,len(region),0,pack.KEY)
     app=Path(app_path).read_bytes()
     assert app[:4]==bytes.fromhex('04818000')
     assert region[0x120:0x120+len(app)]==app
+    for label, image in [('firmware app', app), ('update loader', loader)]:
+        for jedec in (0x856014, 0xB36014):
+            assert struct.pack('<I', jedec) in image, f'{label} missing JEDEC ID {jedec:#08x}'
     assert b'OSC2 STEREO' not in app
     assert b'FX / DRIVE' in app and b'FX / CRUSH' in app
     assert b'SEQUENCER' in app and b'FX / EQ + PAN' in app
@@ -48,7 +75,7 @@ def verify(path, app_path, version=None):
     assert product.encode() in app
     assert 'Electro Six'.encode('utf-16-le') in app
     assert bytes.fromhex('0b2402010802100144ac00') in app, 'Missing 8-channel 44.1 kHz / 16-bit USB format'
-    print('PASS: FWSC identity, header/list/payload CRCs, FM-1 flash size, loader marker, decrypted app equality')
+    print('PASS: FWSC identity, CRCs, FM-1 flash size, decrypted app equality, both JEDEC IDs in app and loader')
     return product
 
 if __name__=='__main__':

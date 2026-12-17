@@ -1,7 +1,8 @@
-# Electro Six 0.19.1 für M-VAVE FM-1
+# Electro Six 0.19.2 für M-VAVE FM-1
 
-**electro-six-fm1-0.19.1.fwsc** ist die Installationsdatei für den FM-1-Updater.
-Die `.bin` ist ein Entwicklungsartefakt. Die achtstellige Paketidentität lautet `FM-1_35801901` und das Gerät zeigt `v0.19.1` an.
+**electro-six-fm1-0.19.2.fwsc** ist die Installationsdatei für den FM-1-Updater.
+Die `.bin` ist ein Entwicklungsartefakt. Die achtstellige Paketidentität lautet `FM-1_35801902` und das Gerät zeigt `v0.19.2` an.
+Firmware und Update-Loader erkennen den Puya P25Q80 (`0x856014`) und den UCUN UC25HQ80 (`0xB36014`).
 
 ## USB-Audio
 

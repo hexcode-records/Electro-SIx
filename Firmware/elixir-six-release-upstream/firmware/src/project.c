@@ -1142,9 +1142,10 @@ static int fx_erase(void)                            /* the other apps' records 
 static void persist_boot(void)                      /* power-on: the flash, the settings, the projects, the session */
 {
     uint32_t f = irq_save();
+    uint32_t jedec = FL_FAR(fl_jedec_ram)();
     elixir_settings_t s = kset;
     int n;
-    flash_ok = FL_JEDEC_OK(FL_FAR(fl_jedec_ram)());  /* a known 1 MiB part, else RAM only */
+    flash_ok = FL_JEDEC_OK(jedec);                  /* a known 1 MiB part, else RAM only */
     irq_restore(f);
     pj.loaded = 0xFF;
     if (!flash_ok)
