@@ -18,21 +18,27 @@ int main(void) {
  unsigned t,v,n,writes;int32_t out[2*BLOCK];
  web_nor_erase();web_boot();shot("boot");advance(ED_BOOT_HOLD_MS+100);writes=web_flash_writes;
  assert(ED_NVOICE==6 && ED_GROUP_VOICES==3 && sq.muted==64 && ed_pattern_count==12);
+ assert((const void *)ed_wavetable_audio==(const void *)ed_wavetable_ram);
+ assert(!memcmp(ed_wavetable_audio,ed_wavetable,sizeof ed_wavetable));
+ assert(ed_ladder_eco_requested);
+ for(t=0;t<6;++t)assert(ed_voices[t].ladder_eco);
+ assert(ed_voices[3].ladder_active);
+ assert(ed_voices[3].ladder_config.alpha==ed_ladder_eco_calibration[ed_control[3][ED_CUTOFF]][0]);
  page(ED_EQPAGE);ed_selected=5;ed_control[5][ED_STEREO2]=1;
  ed_control[5][ED_PAN]=61;web_enc(EN_K3,12);advance(30);assert(ed_control[5][ED_STEREO2]==1 && ed_control[5][ED_PAN]==61);
  web_enc(EN_K4,1);advance(30);assert(ed_control[5][ED_PAN]==64);
  ed_control[5][ED_PAN]=67;web_enc(EN_K4,-2);advance(30);assert(ed_control[5][ED_PAN]==60);
  ed_control[5][ED_EQ_GAIN]=38;web_enc(EN_K2,1);advance(30);assert(ed_control[5][ED_EQ_GAIN]==40);
  ed_control[5][ED_STEREO2]=0;
- assert(ED_NPAGE==14);page(ED_SEQPAGE);button(B_FX);assert(ed_page==ED_DRIVEPAGE);button(B_FX);assert(ed_page==ED_CRUSHPAGE);button(B_FX);assert(ed_page==ED_EQPAGE);
- const unsigned sound_pages[]={ED_DRIVEPAGE,ED_CRUSHPAGE,ED_EQPAGE,ED_FILTERPAGE,ED_FILTERMODELPAGE,ED_OSC1PAGE,ED_OSC2PAGE,ED_ENV1PAGE,ED_ENV2PAGE,ED_MODPAGE};
- page(ED_DRIVEPAGE);for(unsigned turn=0;turn<20;++turn) {web_enc(EN_SELECT,1);advance(30);assert(ed_page==sound_pages[(turn+1)%10]);}
+ assert(ED_NPAGE==17);page(ED_SEQPAGE);button(B_FX);assert(ed_page==ED_DRIVEPAGE);button(B_FX);assert(ed_page==ED_CRUSHPAGE);button(B_FX);assert(ed_page==ED_EQPAGE);
+ const unsigned sound_pages[]={ED_DRIVEPAGE,ED_CRUSHPAGE,ED_EQPAGE,ED_FILTERPAGE,ED_FILTERMODELPAGE,ED_OSC1PAGE,ED_OSC2PAGE,ED_MODPAGE};
+ page(ED_DRIVEPAGE);for(unsigned turn=0;turn<16;++turn) {web_enc(EN_SELECT,1);advance(30);assert(ed_page==sound_pages[(turn+1)%8]);}
  button(B_SCL);assert(ed_page==ED_FILTERPAGE);button(B_SCL);assert(ed_page==ED_FILTERMODELPAGE);
  ed_selected=5;web_enc(EN_K2,1);web_enc(EN_K3,16);advance(30);
  assert(ed_control[5][ED_FILTER_SLOPE]==0 && ed_control[5][ED_FILTER_DRIVE]==0);
  web_enc(EN_K1,1);web_enc(EN_K2,1);web_enc(EN_K3,16);advance(30);full_match();
  assert(ed_control[5][ED_FILTER_MODEL]==ED_LADDER && ed_control[5][ED_FILTER_SLOPE]==1 && ed_control[5][ED_FILTER_DRIVE]==64);
- assert(ed_control[0][ED_FILTER_MODEL]==ED_CLASSIC);button(B_SCL);assert(ed_page==ED_FILTERPAGE);
+ assert(ed_control[0][ED_FILTER_MODEL]==ed_factory[0].voice[0][ED_FILTER_MODEL]);button(B_SCL);assert(ed_page==ED_FILTERPAGE);
  ed_control[5][ED_CUTOFF]=0;web_enc(EN_K2,31);advance(30);assert(ed_control[5][ED_CUTOFF]==124);
  web_enc(EN_K2,1);advance(30);assert(ed_control[5][ED_CUTOFF]==127);
  web_enc(EN_K2,-31);advance(30);assert(ed_control[5][ED_CUTOFF]==3);
@@ -45,8 +51,62 @@ int main(void) {
  web_enc(EN_K1,1);web_enc(EN_K2,1);web_enc(EN_K3,1);advance(30);
  assert(ed_control[5][ED_CRUSH_BITS]==11 && ed_control[5][ED_CRUSH_RATE]==64 && ed_control[5][ED_CRUSH_MIX]==64);
  page(ED_OSC1PAGE);
+ ed_control[5][ED_WAVE]=ED_SINE;
+ ed_control[5][ED_WT_POSITION]=ed_control[5][ED_WT_POSITION2]=0;
+ ed_control[5][ED_WT_ATTACK2]=0;ed_control[5][ED_WT_DECAY2]=34;
+ ed_control[5][ED_WT_CURVE2]=3;ed_control[5][ED_WT_DEPTH]=ed_control[5][ED_WT_DEPTH2]=64;
  ed_control[5][ED_VOLUME]=60;web_enc(EN_ALGO,1);advance(30);assert(ed_control[5][ED_VOLUME]==64);
- page(ED_LEVELPAGE);ed_control[5][ED_MIDI_CHANNEL]=9;ed_control[5][ED_TUNE]=12;
+ shot("wavetable-static");
+ ed_control[5][ED_WAVE]=ED_VOWEL;web_enc(EN_K1,1);advance(30);
+ assert(ed_control[5][ED_WAVE]==ED_WAVETABLE);full_match();
+ web_enc(EN_K1,1);advance(30);assert(ed_control[5][ED_WAVE]==ED_WT_SNAP);full_match();
+ memcpy(frame,web_fb,sizeof frame);
+ web_enc(EN_ALGO,11);advance(30);assert(ed_control[5][ED_WT_POSITION]==44 && ed_control[5][ED_VOLUME]==64);
+ assert(memcmp(frame+64*240,web_fb+64*240,17*240*sizeof frame[0]));full_match();shot("wavetable-osc1");
+ button(B_EDIT);assert(ed_page==ED_OSC2PAGE);ed_control[5][ED_WAVE2]=ED_VOWEL;
+ web_enc(EN_K1,3);advance(30);web_enc(EN_ALGO,21);advance(30);
+ assert(ed_control[5][ED_WAVE2]==ED_WT_METAL && ed_control[5][ED_WT_POSITION2]==84);
+ assert(ed_control[5][ED_WAVE]==ED_WT_SNAP);
+ assert(ed_control[5][ED_WT_POSITION]==44 && ed_control[4][ED_WT_POSITION2]==ed_factory[0].voice[4][ED_WT_POSITION2]);
+ full_match();shot("wavetable-osc2");
+ web_enc(EN_K1,1);advance(30);
+ assert(ed_control[5][ED_WAVE2]==ED_WT_LASER && ed_control[5][ED_WT_POSITION2]==84);full_match();
+ web_enc(EN_K1,-4);advance(30);assert(ed_control[5][ED_WAVE2]==ED_VOWEL);full_match();
+
+ button(B_ENV);assert(ed_page==ED_ENV2PAGE);
+ button(B_ENV);assert(ed_page==ED_WTENV2PAGE);
+ web_enc(EN_K1,1);web_enc(EN_K2,1);web_enc(EN_K3,1);web_enc(EN_K4,-16);advance(30);
+ assert(ed_control[5][ED_WT_ATTACK2]==4 && ed_control[5][ED_WT_DECAY2]==38);
+ assert(ed_control[5][ED_WT_CURVE2]==4 && ed_control[5][ED_WT_DEPTH2]==0);
+ assert(ed_control[5][ED_WT_DEPTH]==64 && ed_control[5][ED_ATTACK2]==ed_factory[0].voice[5][ED_ATTACK2]);
+ full_match();shot("wavetable-env2");
+ web_enc(EN_SELECT,-1);advance(30);assert(ed_page==ED_WTENV1PAGE);
+ ed_control[5][ED_WAVE]=ED_WAVETABLE;ed_control[5][ED_WT_POSITION]=0;
+ web_enc(EN_K4,16);advance(30);assert(ed_control[5][ED_WT_DEPTH]==128);
+ full_match();shot("wavetable-env1");
+ button(B_ENV);assert(ed_page==ED_ENV1PAGE);
+ web_enc(EN_SELECT,1);advance(30);assert(ed_page==ED_ENV2PAGE);
+ web_enc(EN_SELECT,-1);advance(30);assert(ed_page==ED_ENV1PAGE);
+ button(B_EDIT);assert(ed_page==ED_OSC1PAGE);
+ advance(50);assert(ed_drawn_wt_morph==0);
+ ed_post(ED_AUDITION,5,0);advance(60);full_match();
+ assert(ed_drawn_wt_morph>0 && ed_drawn_wt_morph<ED_WT_END);
+ advance(200);full_match();assert(ed_drawn_wt_morph==0);
+ button(B_GLO);assert(ed_page==ED_LEVELPAGE && ed_ladder_eco_requested);
+ audio_max_us=3077;fm1_ms+=201;ed_draw(0);assert(ed_meter_values[1]==106);
+ web_enc(EN_K3,1);advance(30);full_match();
+ assert(!ed_ladder_eco_requested && audio_max_us==0 && !ed_meter_values[1] && ed_voices[5].ladder_eco);
+ tap(ED_BLACK[5]);assert(!ed_voices[5].ladder_eco && ed_voices[5].ladder_active);
+ assert(ed_voices[5].ladder_config.alpha==ed_ladder_calibration[ed_control[5][ED_CUTOFF]][0]);
+ web_enc(EN_K3,-1);advance(30);full_match();
+ assert(ed_ladder_eco_requested && !ed_voices[5].ladder_eco);
+ ed_midi(0x90|ed_control[5][ED_MIDI_CHANNEL],ED_NOTES[5],100);
+ assert(ed_voices[5].ladder_eco);
+ assert(ed_voices[5].ladder_config.alpha==ed_ladder_eco_calibration[ed_control[5][ED_CUTOFF]][0]);
+ button(B_GLO);assert(ed_page==ED_RANDOMPAGE);button(B_GLO);assert(ed_page==ED_LEVELPAGE);
+ puts("PASS: Ladder ECO coefficients loaded at boot; GLO K3 switches at retrigger via keys and MIDI, resets CPU PEAK and keeps RANDOM on second press");
+ puts("PASS: the audio engine uses a shared RAM copy of all six wavetable banks");
+ ed_control[5][ED_MIDI_CHANNEL]=9;ed_control[5][ED_TUNE]=12;
  web_enc(EN_K1,1);web_enc(EN_K2,1);advance(30);
  assert(ed_control[5][ED_MIDI_CHANNEL]==10 && ed_control[5][ED_TUNE]==13);
  page(ED_SEQPAGE);ed_bpm=120;ed_swing=0;ed_master=127;
@@ -90,10 +150,27 @@ int main(void) {
  seq_start(1);for(v=0;v<20;++v)ed_render(out);ed_post(ED_PATTERN,0,(sq.active+1)%ed_pattern_count);ed_render(out);assert(sq.pending!=sq.active && sq.running && !out_hush);
  n=sq.pending;for(v=0;v<7000 && sq.active!=n;++v)ed_render(out);assert(sq.active==n && sq.running && !out_hush);seq_stop_now();
  for(t=0;t<6;++t) {memcpy((void *)ed_control[t],ed_factory[3].voice[t],ED_NPARAM);ed_control[t][ED_DECAY]=ed_control[t][ED_DECAY2]=127;ed_control[t][ED_STEREO2]=1;ed_control[t][ED_FILTER_TYPE]=1;ed_control[t][ED_RESONANCE]=110;ed_control[t][ED_EQ_GAIN]=65;ed_control[t][ED_DRIVE]=100;ed_control[t][ED_MIX]=127;ed_control[t][ED_CRUSH_MIX]=64;ed_control[t][ED_FILTER_MODEL]=ED_LADDER;ed_control[t][ED_FILTER_SLOPE]=(uint8_t)(t&1);ed_control[t][ED_FILTER_DRIVE]=127;}
- for(n=0;n<2500;++n) {if(n%80==0)for(t=0;t<6;++t)ed_post(ED_AUDITION,t,0);ed_render(out);for(v=0;v<2*BLOCK;++v)assert(out[v]>=-32767 && out[v]<=32767);}
+ for(n=0;n<2500;++n) {
+  if(n%80==0)for(t=0;t<6;++t) {
+   if(n>=1280) {
+    ed_control[t][ED_WAVE]=(uint8_t)(ED_WAVETABLE+t%ED_WT_BANKS);
+    ed_control[t][ED_WAVE2]=(uint8_t)(ED_WAVETABLE+(t+1)%ED_WT_BANKS);
+    ed_control[t][ED_LEVEL]=ed_control[t][ED_LEVEL2]=100;
+    ed_control[t][ED_WT_POSITION]=(uint8_t)((n/80*7+t*16)%128);
+    ed_control[t][ED_WT_POSITION2]=(uint8_t)(127-ed_control[t][ED_WT_POSITION]);
+    ed_control[t][ED_WT_DEPTH]=128;ed_control[t][ED_WT_DEPTH2]=0;
+    ed_control[t][ED_WT_ATTACK2]=38;
+   }
+   ed_post(ED_AUDITION,t,0);
+  }
+  ed_render(out);
+  for(v=0;v<2*BLOCK;++v)assert(out[v]>=-32767 && out[v]<=32767);
+ }
  page(ED_MIXPAGE);advance(30);shot("six-mixer-active");
  for(unsigned p=0;p<ED_NPAGE;++p) {page(p);for(t=0;t<6;++t) {ed_selected=(uint8_t)t;ed_draw(0);full_match();}char name[32];snprintf(name,sizeof name,"screen-%u",p);shot(name);}
  page(ED_LEVELPAGE);shot("six-glo");ed_pattern_open();ed_draw(1);shot("six-patterns");assert(web_flash_writes==writes);
- puts("PASS: six independent voices/keys/edits, silent PLAY selection, six-channel MIDI splits/full-range, mixer banks/M-S, 64-step playheads/full-partial frames, pattern preview/copy/delete/downbeat, six-voice Ladder/all-FX stress, SCL model controls per voice, ten sound pages and no automatic writes");
+ puts("PASS: independent voices, MIDI split, mixer, pattern navigation, six-voice Ladder stress and sound-page redraws");
  puts("PASS: four-unit sound, mixer and sequencer edits, 32-detent cutoff travel, exact bipolar center, endpoints and one-step discrete controls");
+ puts("PASS: both OSC pages show independent ALGO positions and redraw correctly; six voices render two wavetables each with Ladder and FX active");
+ puts("PASS: SELECT switches envelope oscillators, ENV switches destinations, depth and timing edit independently, preview follows the playing envelope");
 }

@@ -1,29 +1,18 @@
-# ELECTRO DRUM 0.15.1 – Pegelabstimmung
+# Electro Six – Pegelabstimmung
 
-Einzelhits mit Velocity 127, 44,1 kHz, 3 Sekunden je Sound; Stereo-Ausgang nach Pan.
-Die Gain-Werte werden als Voice Volume in den Factory-Kits gespeichert. Audio-Engine unveraendert.
-Hat-Ziel: Peak maximal 5000/32767, Einzelhit-Energie maximal 5 % der Kick und 7 % der Snare.
-Peak-Ziele: Kick 21000, Rim 10500, Snare 18000, Tom 14000, Hat 5000, FX 13500. Kein kuenstliches Anheben schwacher Quellen.
+Einzelhits mit Velocity 127 bei 44,1 kHz. Die Werte stammen vom Stereo-Ausgang nach Panorama.
 
-| Kit | Kick Peak | Snare Peak | Hat Peak | Hat/Kick Energie | Hat/Snare Energie | Hat >80 bis ms |
-|---|---|---|---|---|---|---|
-| Ion Punch | 20898 | 17802 | 4981 | 0.851% | 1.442% | 48.9 |
-| Neon Transit | 20898 | 17802 | 4900 | 0.960% | 1.724% | 44.1 |
-| Sub Assembly | 20898 | 17802 | 4873 | 0.846% | 1.415% | 64.0 |
-| Chrome Grid | 20837 | 17818 | 4897 | 1.046% | 1.376% | 38.5 |
-| Red Vector | 20840 | 17802 | 4978 | 1.282% | 1.833% | 44.6 |
-| Motor Pulse | 20898 | 17802 | 4902 | 0.992% | 1.670% | 57.8 |
-| Orbit Control | 20898 | 17802 | 4993 | 0.627% | 1.272% | 49.7 |
-| Magnetic Tape | 20921 | 17936 | 4866 | 0.935% | 1.322% | 64.0 |
-| Synapse Wire | 20965 | 17802 | 4915 | 0.831% | 1.182% | 35.9 |
-| Concrete Code | 20898 | 17759 | 4953 | 0.632% | 1.405% | 45.8 |
-| Glass Circuit | 20795 | 17802 | 4983 | 0.977% | 1.333% | 35.9 |
-| Night Relay | 20898 | 17822 | 4890 | 0.772% | 1.357% | 68.3 |
-| Servo Room | 20898 | 17802 | 4890 | 0.721% | 1.239% | 41.1 |
-| Bass Reactor | 20898 | 17927 | 4959 | 0.663% | 1.405% | 52.7 |
-| Dust Logic | 20946 | 17802 | 4966 | 1.117% | 1.666% | 48.8 |
-| Steel Habitat | 20898 | 17860 | 4976 | 0.587% | 1.008% | 37.4 |
-| Photon Relay | 20969 | 17802 | 4945 | 1.085% | 1.587% | 40.2 |
-| Transit 82 | 20898 | 17802 | 4986 | 0.901% | 1.627% | 57.8 |
-| Lunar Voltage | 20898 | 17802 | 4974 | 0.599% | 1.318% | 59.0 |
-| Terminal Six | 20998 | 17965 | 4957 | 1.215% | 1.624% | 48.6 |
+| Kit | Kick Peak | Rim Peak | Snare Peak | Perc Peak | Hat Peak | Hat/FX Peak |
+|---|---:|---:|---:|---:|---:|---:|
+| Relay Grid | 22537 | 11495 | 19453 | 14475 | 7218 | 11396 |
+| Sub Carrier | 22894 | 11421 | 19249 | 14332 | 7910 | 11454 |
+| Chrome Cells | 22160 | 11426 | 16707 | 14408 | 4668 | 10430 |
+| Cold Formant | 22670 | 11481 | 19344 | 14341 | 4765 | 11459 |
+| Off Axis | 21631 | 11372 | 19363 | 14361 | 4873 | 11212 |
+| Neon Circuit | 22903 | 11479 | 19364 | 14412 | 5518 | 6412 |
+| Dark Terminal | 20480 | 11432 | 19460 | 14427 | 7914 | 11452 |
+| Bit Relay | 22922 | 11487 | 19418 | 14467 | 6341 | 11397 |
+| Night Shift | 22879 | 11424 | 19361 | 14453 | 7418 | 10284 |
+| Afterimage | 22962 | 11450 | 19338 | 14450 | 5631 | 11436 |
+| Radar Room | 22985 | 11424 | 19379 | 14434 | 5074 | 7452 |
+| Tape Logic | 22915 | 11485 | 19351 | 14307 | 6218 | 11242 |

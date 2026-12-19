@@ -23,7 +23,7 @@ env['PATH']='/opt/homebrew/bin:'+env.get('PATH','')
 env['PYTHON']=sys.executable
 env['ELIXIR_USB_AUDIO']='8'
 
-for program in ['generate_tables.py','generate_factory.py','generate_patterns.py','generate_ui.py','prepare.py']:
+for program in ['generate_tables.py','generate_factory.py','generate_random_levels.py','generate_patterns.py','generate_ui.py','prepare.py']:
     subprocess.run([sys.executable,str(here/program)],check=True,env=env)
 with (release/'build.log').open('w') as log:
     proc=subprocess.Popen(['sh','build.sh','--release',version],cwd=base,env=env,
@@ -40,18 +40,22 @@ name='electro-six-fm1-'+version
 pkg=base/'build'/('elixir-'+version+'.fwsc')
 app=base/'build/elixir.bin'
 disassembly=(base/'build/elixir.dis').read_text()
-for symbol in ['ed_tanh','ed_drive_norm','ed_crush_hz','ed_ladder_calibration','ed_ladder_saturation']:
-    assert ('\n'+symbol+':') in disassembly, 'Effect table missing: '+symbol
+for symbol in ['ed_tanh','ed_drive_norm','ed_crush_hz','ed_ladder_calibration','ed_ladder_eco_calibration','ed_ladder_saturation','ed_wavetable','ed_random_levels']:
+    assert ('\n'+symbol+':') in disassembly, 'DSP table missing: '+symbol
+ram_hot=disassembly.partition('Disassembly of section .ram_hot:')[2].partition('Disassembly of section ')[0]
+for symbol in ['ed_render_group','ed_oscillator','ed_ladder_step','ed_filter','ed_eq_process','ed_drive','ed_crush']:
+    assert ('\n'+symbol+':') in ram_hot, 'Audio routine missing from RAM: '+symbol
+print('PASS: sample rendering, oscillators, wavetable interpolation and Ladder linked to RAM')
 assert 'rng_right' not in (here/'src/ed_voice.h').read_text()
 assert 'v->width' not in (here/'src/ed_voice.h').read_text()
-print('PASS: Drive/Fuzz/Crusher and Ladder tables present, OSC2 stereo state/path absent')
+print('PASS: Drive/Fuzz/Crusher, Ladder and shared wavetable present, OSC2 stereo state/path absent')
 from verify_package import verify
 identity=verify(pkg,app,version)
 shutil.copy2(pkg,release/(name+'.fwsc'))
 shutil.copy2(app,release/(name+'-app.bin'))
 for doc in ['INSTALL.md','FACTORY-KITS.md','FACTORY-KITS.json','FACTORY-PATTERNS.md','FACTORY-PATTERNS.json','CALIBRATION.md','RELEASE-NOTES.md','SOUND-DESIGN.md','PERFORMANCE.md']:
     shutil.copy2(here/doc,release/doc)
-for artifact in ['factory-kits-preview.wav','factory-metrics.txt','effects-test.wav','factory-patterns-preview.wav','sound-design-ab.wav']:
+for artifact in ['factory-kits-preview.wav','factory-metrics.txt','effects-test.wav','factory-patterns-preview.wav','wavetable-compare.wav','random-levels.txt']:
     shutil.copy2(here/'build'/artifact,release/artifact)
 for doc in ['LICENSE','NOTICE.md']:
     shutil.copy2(base/doc,release/doc)
@@ -76,7 +80,7 @@ metadata={
     'sdk_commit':subprocess.check_output(['git','-C',env['AC79_SDK'],'rev-parse','HEAD'],text=True).strip(),
     'toolchain_archive_sha256':digest(firmware/'build-tools/downloads/jieli-toolchain.tar.xz'),
     'usb_audio':{'channels':8,'sample_rate_hz':44100,'bits_per_sample':16,'mix_channels':[1,2],'track_channels':[3,4,5,6,7,8]},
-    'tracks':6,'core_distribution':'3+3','kit_format':9,'dsp_base':'0.14.0-sixtracktest','content_revision':'Space Circuit + Transit 82', 'user_kits':16, 'patterns_per_kit':32,'factory_kits':20,'factory_patterns':12,'voice_roles':['Bassdrum','Rimshot/Percussion','Snaredrum','Tom','Hihat','Laserzap/FX'],'audio_engine_sha256':digest(here/'src/ed_voice.h'),'hardware_audio_baseline':{'version':'0.14.4-monofxtest','reported_peak_percent':89,'reported_audio_late':0},'enabled_effects':['Drive/Fuzz','Bitcrush','Classic filter','Ladder filter','EQ/Pan'],'disabled_effects':['OSC2 stereo'],'pan_retained':True,'hardware_tested':False,'package_identity':identity,
+    'tracks':6,'core_distribution':'3+3','kit_format':11,'dsp_base':'0.20.2','content_revision':f'Electro Six {version}', 'user_kits':16, 'patterns_per_kit':32,'factory_kits':len(json.loads((here/'FACTORY-KITS.json').read_text())),'factory_patterns':len(json.loads((here/'FACTORY-PATTERNS.json').read_text())['patterns']),'voice_roles':['Kick','Rim/Clap','Snare','Tom/FM Percussion','Closed Hat','Open Hat/Zap'],'audio_engine_sha256':digest(here/'src/ed_voice.h'),'enabled_effects':['Drive/Fuzz','Bitcrush','Classic filter','Ladder filter','EQ/Pan'],'disabled_effects':['OSC2 stereo'],'pan_retained':True,'hardware_tested':False,'package_identity':identity,
     'ladder_sha256':digest(here/'src/ed_ladder.h'),'ladder_tables_sha256':digest(here/'src/ed_ladder_tables.h'),
 }
 (release/'build-info.json').write_text(json.dumps(metadata,indent=2)+'\n')

@@ -17,9 +17,9 @@ typedef struct {
 } ed_ladder_config_t;
 
 static ed_ladder_config_t ed_ladder_config(uint8_t cutoff,uint8_t resonance,uint8_t drive,
-                                             uint8_t mode,uint8_t steep)
+                                             uint8_t mode,uint8_t steep,uint8_t eco)
 {
-    const uint16_t *row=ed_ladder_calibration[cutoff];
+    const uint16_t *row=eco ? ed_ladder_eco_calibration[cutoff] : ed_ladder_calibration[cutoff];
     const uint32_t damping=32768u-resonance*31457u/127u; /* 2 - 1.92 R, Q14 */
     /* With gain = 2 / damping, match (gain - 1) / (.4 + gain * loop).
      * The table stores the round-trip magnitude and the corrected DaisySP cap. */
@@ -41,7 +41,7 @@ static ed_ladder_config_t ed_ladder_config(uint8_t cutoff,uint8_t resonance,uint
     return (ed_ladder_config_t){row[0],(int32_t)feedback,(int32_t)input_gain,(int32_t)output_gain};
 }
 
-static int32_t ed_ladder_sat(int32_t x)
+static inline __attribute__((always_inline)) int32_t ed_ladder_sat(int32_t x)
 {
     const uint32_t magnitude=(uint32_t)(x<0 ? -x : x);
     if(magnitude>=3u*32768u)return x<0 ? -32767 : 32767;
@@ -51,7 +51,8 @@ static int32_t ed_ladder_sat(int32_t x)
     return x<0 ? -y : y;
 }
 
-static inline int32_t ed_ladder_pole(ed_ladder_t *state,uint32_t pole,int32_t input,int32_t alpha)
+static inline __attribute__((always_inline)) int32_t ed_ladder_pole(ed_ladder_t *state,uint32_t pole,
+                                                                   int32_t input,int32_t alpha)
 {
     /* Rounded arithmetic shifts keep divisions out of the JieLi sample loop. */
     const int32_t mixed=input+(((state->previous[pole]-input)*7562+16384)>>15);
@@ -61,24 +62,25 @@ static inline int32_t ed_ladder_pole(ed_ladder_t *state,uint32_t pole,int32_t in
     return (state->output[pole]+128)>>8;
 }
 
-static int32_t ed_ladder_step(ed_ladder_t *state,const ed_ladder_config_t *config,
-                              int32_t input,uint8_t mode,uint8_t steep)
+static int32_t ED_DSP_HOT ed_ladder_step(ed_ladder_t *state,const ed_ladder_config_t *config,
+                                        int32_t input,uint8_t mode,uint8_t steep)
 {
     /* Feedback and gain are Q11. The two Q15 sources can sum to ±65534;
      * the bounded gain and fourth pole keep the combined product in int32. */
     const int32_t feedback=((state->output[3]+128)>>8)*config->feedback;
     const int32_t u=ed_ladder_sat((input*config->input_gain-feedback+1024)>>11);
-    const int32_t a=ed_ladder_pole(state,0,u,config->alpha);
-    const int32_t b=ed_ladder_pole(state,1,a,config->alpha);
-    const int32_t c=ed_ladder_pole(state,2,b,config->alpha);
-    const int32_t d=ed_ladder_pole(state,3,c,config->alpha);
+    const int32_t alpha=config->alpha;
+    const int32_t a=ed_ladder_pole(state,0,u,alpha);
+    const int32_t b=ed_ladder_pole(state,1,a,alpha);
+    const int32_t c=ed_ladder_pole(state,2,b,alpha);
+    const int32_t d=ed_ladder_pole(state,3,c,alpha);
     if(mode==ED_LOWPASS)return steep ? d : b;
     if(mode==ED_BANDPASS)return steep ? 4*(b+d-2*c) : 2*(a-b);
     return steep ? u+d-4*(a+c)+6*b : u+b-2*a;
 }
 
-static int32_t ed_ladder_process(ed_ladder_t *state,const ed_ladder_config_t *config,
-                                 int32_t input,uint8_t mode,uint8_t steep)
+static inline __attribute__((always_inline)) int32_t ed_ladder_process(ed_ladder_t *state,const ed_ladder_config_t *config,
+                                                                       int32_t input,uint8_t mode,uint8_t steep)
 {
     const int32_t middle=(state->previous_input+input)>>1;
     state->previous_input=input;
@@ -86,5 +88,12 @@ static int32_t ed_ladder_process(ed_ladder_t *state,const ed_ladder_config_t *co
     const int32_t second=ed_ladder_step(state,config,input,mode,steep);
     /* Apply makeup after the poles, before mixing any unfiltered oscillator. */
     return ((first+second)*config->output_gain)>>9;
+}
+
+static inline __attribute__((always_inline)) int32_t ed_ladder_process_eco(ed_ladder_t *state,const ed_ladder_config_t *config,
+                                                                           int32_t input,uint8_t mode,uint8_t steep)
+{
+    state->previous_input=input;
+    return (ed_ladder_step(state,config,input,mode,steep)*config->output_gain)>>8;
 }
 #endif

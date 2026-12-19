@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "ed_kit.h"
-#include "ed_factory.h"
+#include "reference_0150/ed_factory.h"
 void ref140_reset(const uint8_t*);void ref140_configure(const uint8_t*);void ref140_trigger(uint8_t);void ref140_next(const uint8_t*,int32_t*);
 _Static_assert(sizeof(((ed_voice_t *)0)->channel)==sizeof(ed_channel_t),"one DSP channel per voice");
 static unsigned long samples;
@@ -34,7 +34,7 @@ int main(void) {
  for(unsigned k=0;k<20;++k)for(unsigned t=0;t<6;++t)compare(ed_factory[k].voice[t],k*6+t);
  for(unsigned k=0;k<25;++k) {
   uint8_t p[ED_NPARAM];memcpy(p,ed_defaults,sizeof p);p[ED_TUNE]=(uint8_t)k;
-  p[ED_WAVE]=(uint8_t)(k%ED_NWAVE);p[ED_WAVE2]=(uint8_t)((k+4)%ED_NWAVE);p[ED_FREQ]=p[ED_FREQ2]=127;
+  p[ED_WAVE]=(uint8_t)(k%ED_WAVETABLE);p[ED_WAVE2]=(uint8_t)((k+4)%ED_WAVETABLE);p[ED_FREQ]=p[ED_FREQ2]=127;
   p[ED_FILTER_TYPE]=(uint8_t)(k%4);p[ED_RESONANCE]=127;p[ED_EQ_GAIN]=(uint8_t)(k&1 ? 80 : 0);p[ED_STEREO2]=1;
   p[ED_DRIVE]=p[ED_MIX]=p[ED_CRUSH_MIX]=127;p[ED_CRUSH_BITS]=(uint8_t)(k%16);compare(p,120+k);
  }

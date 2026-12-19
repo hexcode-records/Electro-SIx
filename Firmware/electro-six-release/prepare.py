@@ -23,6 +23,16 @@ def edit(path, old, new):
     p.write_text(s.replace(old,new,1))
 
 for path, old, new in [
+    ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.20.4"',version_define),
+    ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.20.3"',version_define),
+    ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.20.2"',version_define),
+    ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.20.1"',version_define),
+    ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.20.0"',version_define),
+    ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.19.6-morphkit"',version_define),
+    ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.19.5-wtenvtest"',version_define),
+    ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.19.4-wavetabletest"',version_define),
+    ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.19.3-wavetabletest"',version_define),
+    ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.19.2"',version_define),
     ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.19.1"',version_define),
     ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.19.0"',version_define),
     ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.18.0-leveltest"',version_define),

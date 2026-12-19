@@ -7,9 +7,18 @@ def package_gui(here,release):
     for i,name in enumerate(['six-sequencer','six-mixer','six-mixer-active','six-glo','six-patterns','screen-0']):
         gallery.paste(Image.open(here/'build'/(name+'.ppm')).convert('RGB'),(i%3*240,i//3*240))
     gallery.save(release/'six-track-preview.png')
-    pages=Image.new('RGB',(960,960),'#080a0c')
-    for i in range(14):pages.paste(Image.open(here/'build'/('screen-'+str(i)+'.ppm')).convert('RGB'),(i%4*240,i//4*240))
+    pages=Image.new('RGB',(960,1200),'#080a0c')
+    for i in range(17):pages.paste(Image.open(here/'build'/('screen-'+str(i)+'.ppm')).convert('RGB'),(i%4*240,i//4*240))
     pages.save(release/'all-pages.png')
+    Image.open(here/'build/screen-16.ppm').save(release/'random-preview.png')
+    wavetable=Image.new('RGB',(720,240),'#080a0c')
+    for i,name in enumerate(['wavetable-static','wavetable-osc1','wavetable-osc2']):
+        wavetable.paste(Image.open(here/'build'/(name+'.ppm')).convert('RGB'),(i*240,0))
+    wavetable.save(release/'wavetable-preview.png')
+    envelopes=Image.new('RGB',(480,240),'#080a0c')
+    for i,name in enumerate(['wavetable-env1','wavetable-env2']):
+        envelopes.paste(Image.open(here/'build'/(name+'.ppm')).convert('RGB'),(i*240,0))
+    envelopes.save(release/'wavetable-envelope-preview.png')
     navigation=Image.new('RGB',(720,240),'#080a0c')
     for i,name in enumerate(['sequencer-sections','patterns-page-1','patterns-page-2']):
         navigation.paste(Image.open(here/'build'/(name+'.ppm')).convert('RGB'),(i*240,0))

@@ -14,10 +14,83 @@ static double energy(ed_voice_t *v,const uint8_t *p,unsigned n)
     for(i=0;i<n;++i) {double x=ed_next(v,p);e+=x*x;}
     return e;
 }
+static void check_wavetable(void)
+{
+    uint16_t start=ed_wavetable_position(0),end=ed_wavetable_position(127);
+    assert(start==0 && end==(ED_WT_FRAMES-1u)*4096u);
+    for(unsigned bank=0;bank<ED_WT_BANKS;++bank) {
+        unsigned offset=ed_wavetable_layout[bank].offset,first_level=ed_wavetable_layout[bank].first;
+        unsigned count=ED_WT_LEVELS-first_level;
+        for(unsigned other=0;other<bank;++other)
+            assert(memcmp(ed_wavetable[offset],ed_wavetable[ed_wavetable_layout[other].offset],sizeof ed_wavetable[0]));
+        for(unsigned level=0;level<count;++level) {
+            const int16_t (*frames)[ED_WT_LENGTH+1]=ed_wavetable[offset+level];
+            for(unsigned frame=0;frame<ED_WT_FRAMES;++frame)
+                assert(frames[frame][ED_WT_LENGTH]==frames[frame][0]);
+            for(unsigned i=0;i<ED_WT_LENGTH;++i) {
+                uint32_t phase=i<<25;
+                int32_t first=frames[0][i],last=frames[ED_WT_FRAMES-1][i];
+                assert(ed_wavetable_level(frames,start,phase)==first);
+                assert(ed_wavetable_level(frames,end,phase)==last);
+                int32_t next=frames[1][i];
+                assert(ed_wavetable_level(frames,2048,phase)==first+(next-first)/2);
+                if(level+1<count) {
+                    uint32_t cutoff=1u<<(25+first_level+level);
+                    uint16_t morph=ed_wavetable_position(99);
+                    assert(abs(ed_wavetable_sample(bank,morph,phase,cutoff-1)-
+                               ed_wavetable_sample(bank,morph,phase,cutoff))<=2);
+                }
+            }
+        }
+    }
+    for(unsigned osc=0;osc<2;++osc) {
+        ed_voice_t a,b;uint8_t p[ED_NPARAM],q[ED_NPARAM];
+        init(&a,p);p[ED_WAVE+8*osc]=osc ? ED_WT_TOM : ED_WT_RIM;
+        p[ED_LEVEL]=osc ? 0 : 100;p[ED_LEVEL2]=osc ? 100 : 0;
+        p[ED_WT_POSITION]=15;p[ED_WT_POSITION2]=61;
+        memcpy(q,p,sizeof q);q[ED_WT_POSITION+osc]=127;
+        ed_configure(&a,p);b=a;ed_configure(&b,q);
+        assert(a.osc[1-osc].table_position==b.osc[1-osc].table_position);
+        ed_trigger(&a,100);ed_trigger(&b,100);
+        unsigned difference=0;
+        for(unsigned i=0;i<1024;++i)difference+=(unsigned)abs(ed_next(&a,p)-ed_next(&b,q));
+        assert(difference>10000);
+    }
+    puts("PASS: six distinct 128-point banks, wavetable endpoints, frame interpolation, bandwidth transitions and independent audible OSC positions");
+}
+static void check_wavetable_envelopes(void)
+{
+    ed_voice_t moving,steady;
+    uint8_t p[ED_NPARAM],q[ED_NPARAM];
+    init(&moving,p);
+    p[ED_WAVE]=p[ED_WAVE2]=ED_WAVETABLE;
+    p[ED_WT_POSITION2]=127;p[ED_LEVEL2]=0;
+    p[ED_WT_DEPTH]=128;p[ED_WT_DEPTH2]=0;p[ED_WT_ATTACK2]=40;
+    memcpy(q,p,sizeof q);q[ED_WT_DEPTH]=q[ED_WT_DEPTH2]=64;
+    steady=(ed_voice_t){0};
+    ed_configure(&moving,p);ed_configure(&steady,q);
+    ed_trigger(&moving,100);ed_trigger(&steady,100);
+    assert(ed_wavetable_morph(&moving.osc[0])==ED_WT_END); /* Bright immediately. */
+    assert(ed_wavetable_morph(&moving.osc[1])==ED_WT_END); /* Attack starts at base. */
+    unsigned difference=0;
+    for(unsigned i=0;i<1000;++i)difference+=(unsigned)abs(ed_next(&moving,p)-ed_next(&steady,q));
+    assert(difference>10000);
+    assert(ed_wavetable_morph(&moving.osc[0])>0 && ed_wavetable_morph(&moving.osc[0])<ED_WT_END);
+    assert(ed_wavetable_morph(&moving.osc[1])>0 && ed_wavetable_morph(&moving.osc[1])<ED_WT_END);
+    for(unsigned i=0;i<8000;++i)ed_next(&moving,p);
+    assert(ed_wavetable_morph(&moving.osc[0])==0 && ed_wavetable_morph(&moving.osc[1])==ED_WT_END);
+    assert(!moving.osc[0].wt_env.active && !moving.osc[1].wt_env.active);
+    ed_trigger(&moving,100);assert(ed_wavetable_morph(&moving.osc[0])==ED_WT_END);
+    assert(ed_wavetable_modulate(100,ED_WT_END,32767)==ED_WT_END);
+    assert(ed_wavetable_modulate(100,-ED_WT_END,32767)==0);
+    puts("PASS: per-hit rich-to-sine morph, independent positive and negative WT envelopes, muted oscillator attack, endpoint clipping and retrigger");
+}
 int main(void)
 {
     ed_voice_t v={0}; uint8_t p[ED_NPARAM];
     unsigned c,i,j,w; int peak=0;
+    check_wavetable();
+    check_wavetable_envelopes();
     for(c=0;c<8;++c) for(i=0;i<256;++i) {
         double x=i/256.0,curve=c+1;
         double reference=(exp(-curve*x)-exp(-curve))/(1-exp(-curve));
@@ -80,6 +153,7 @@ int main(void)
             p[ED_ATTACK+8*j]=(uint8_t)(127-c);p[ED_WAVE+8*j]=(uint8_t)((c+j)%ED_NWAVE);
             p[ED_CURVE+8*j]=(uint8_t)(c%8);p[ED_SHAPE+8*j]=(uint8_t)(c&1);
             p[ED_LEVEL+8*j]=127;
+            p[ED_WT_POSITION+j]=(uint8_t)(j ? 127-c : c);
         }
         p[ED_FM]=(uint8_t)c;p[ED_FMENV]=(uint8_t)c;p[ED_RING]=(uint8_t)c;
         p[ED_DRIVE]=(uint8_t)c;p[ED_MIX]=(uint8_t)c;
@@ -92,6 +166,6 @@ int main(void)
         assert(!v.active && !v.channel[0].tail && !v.last);
     }
     init(&v,p);ed_trigger(&v,0);assert(!v.active);
-    printf("PASS: two sources, nine waves, independent envelopes, FM/env-FM/ring, noise/S&H, spectral limits, extremes/retrigger (peak %d)\n",peak);
+    printf("PASS: two sources, nine waves and six wavetable banks, independent envelopes, FM/env-FM/ring, spectral limits, extremes/retrigger (peak %d)\n",peak);
     return 0;
 }

@@ -1,11 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Format 9 adds track lengths to the format 8 per-kit copy-on-write journal. */
+/* Format 11 adds two wavetable position envelopes per voice to the kit journal. */
 #include <stddef.h>
 #define ED_OWNER_MAGIC 0x364F4445u
 #define ED_BANK_MAGIC 0x36424445u
 #define ED_STORE_VERSION 1u
 #define ED_BANK_VERSION 7u
-#define ED_JOURNAL_VERSION 9u
+#define ED_JOURNAL_VERSION 11u
+#define ED_V9_NPARAM 40u
+#define ED_V10_NPARAM 42u
 #define ED_V8_PATTERN_BYTES offsetof(ed_patterns_t,track_length)
 #define ED_JOURNAL_OWNER 0x384F4445u
 #define ED_JOURNAL_MAGIC 0x384B4445u
@@ -16,33 +18,43 @@
 #define ED_SIX_BASE (PROJ_BASE+20u*4096u)
 #define ED_OLD_STRIDE (18u*4096u)
 #define ED_PATTERN_BYTES (ED_USER_KITS*sizeof(ed_v7_patterns_t))
-#define ED_PAYLOAD_BYTES (sizeof(ed_bank_t)+ED_PATTERN_BYTES)
+#define ED_PAYLOAD_BYTES (sizeof(ed_v7_bank_t)+ED_PATTERN_BYTES)
 static uint32_t ed_copy_offset(uint32_t copy) {return copy*ED_BANK_STRIDE;}
 typedef struct {uint16_t used;ed_kit_t kit[ED_USER_KITS];} ed_bank_t;
+typedef struct {char name[ED_KIT_NAME];uint8_t voice[ED_NVOICE][ED_V9_NPARAM];uint8_t master;} ed_v9_kit_t;
+typedef struct {char name[ED_KIT_NAME];uint8_t voice[ED_NVOICE][ED_V10_NPARAM];uint8_t master;} ed_v10_kit_t;
+typedef struct {uint16_t used;ed_v9_kit_t kit[ED_USER_KITS];} ed_v7_bank_t;
 typedef struct {uint8_t count;ed_pattern_t pattern[16];} ed_v7_patterns_t;
 typedef struct {uint32_t magic,version,base,copy,board,r0,r1,crc;} ed_owner_t;
 typedef struct {uint32_t magic,version,nparam,len,seq,crc,voices,hcrc;} ed_bank_head_t;
 _Static_assert(ED_PAYLOAD_BYTES+256<=ED_BANK_STRIDE,"six-track A/B capacity");
+_Static_assert(ED_WT_POSITION==ED_V9_NPARAM,"v9 voice prefix");
+_Static_assert(ED_WT_ATTACK==ED_V10_NPARAM,"v10 voice prefix");
 _Static_assert(ED_SIX_BASE+ED_STORE_SPAN<=PROJ_BASE+PROJ_SLOT*PROJ_NPHYS,"flash bounds");
 _Static_assert(sizeof(ed_kit_t)+sizeof(ed_patterns_t)+256<=2u*ED_UNIT,"journal record capacity");
-static ed_bank_t ed_user_bank,ed_candidate_bank;
+static ed_bank_t ed_user_bank;
+static ed_v7_bank_t ed_candidate_bank;
 static uint32_t ed_store_base,ed_store_seq,ed_store_version;
 static int ed_store_active=-1;
 static uint8_t ed_store_scanned;
 static uint32_t ed_old_base,ed_old_version;
 static int ed_old_active=-1;
-typedef struct {char name[ED_KIT_NAME];uint8_t voice[4][ED_NPARAM];uint8_t master;} ed_old_kit_t;
+typedef struct {char name[ED_KIT_NAME];uint8_t voice[4][ED_V9_NPARAM];uint8_t master;} ed_old_kit_t;
 typedef struct {uint16_t used;ed_old_kit_t kit[ED_USER_KITS];} ed_old_bank_t;
 typedef struct {uint8_t length,swing,velocity[4][64];} ed_old_pattern_t;
 typedef struct {uint8_t count;ed_old_pattern_t pattern[16];} ed_old_patterns_t;
 #define ED_OLD_PAYLOAD (sizeof(ed_old_bank_t)+ED_USER_KITS*sizeof(ed_old_patterns_t))
 static uint32_t ed_old_copy_offset(uint32_t copy) {return copy==2 ? 4096u : copy*ED_OLD_STRIDE;}
-static int ed_old_kit_valid(const ed_old_kit_t *old)
+static void ed_import_kit(ed_kit_t *kit,const char *name,uint8_t master,const void *voices,uint32_t count,uint32_t params)
 {
-    ed_kit_t kit;uint32_t t;memset(&kit,0,sizeof kit);
-    memcpy(kit.name,old->name,ED_KIT_NAME);kit.master=old->master;
-    for(t=0;t<ED_NVOICE;++t)memcpy(kit.voice[t],t<4 ? old->voice[t] : ed_factory[0].voice[t],ED_NPARAM);
-    return ed_kit_valid(&kit);
+    uint32_t t;
+    const uint8_t *voice=voices;
+    memcpy(kit->name,name,ED_KIT_NAME);kit->master=master;
+    for(t=0;t<ED_NVOICE;++t) {
+        const uint8_t *source=t<count ? voice+t*params : ed_factory[0].voice[t];
+        memcpy(kit->voice[t],source,params);
+        memcpy(kit->voice[t]+params,ed_defaults+params,ED_NPARAM-params);
+    }
 }
 static int ed_old_owner_read(uint32_t base,uint32_t copy)
 {
@@ -58,8 +70,8 @@ static int ed_old_bank_read(uint32_t base,uint32_t copy,ed_bank_head_t *head,ed_
     if(head->magic!=0x424B4445u || (head->version<1u || head->version>6u) ||
        (head->version>=4u && base+(2u*ED_OLD_STRIDE)>PROJ_BASE+PROJ_SLOT*PROJ_NPHYS) ||
        head->voices!=4u || head->hcrc!=st_crc32(head,sizeof *head-4))return -1;
-    if(!((head->version>=4u && head->nparam==ED_NPARAM && head->len==ED_OLD_PAYLOAD && copy!=2) ||
-         (head->version<4u && head->nparam==ED_NPARAM && head->len==sizeof *bank) ||
+    if(!((head->version>=4u && head->nparam==ED_V9_NPARAM && head->len==ED_OLD_PAYLOAD && copy!=2) ||
+         (head->version<4u && head->nparam==ED_V9_NPARAM && head->len==sizeof *bank) ||
          (head->version<4u && head->nparam==31 && head->len==2386)))return -1;
     memset(bank,0,sizeof *bank);
     {
@@ -80,7 +92,7 @@ static int ed_old_bank_read(uint32_t base,uint32_t copy,ed_bank_head_t *head,ed_
             ed_old_kit_t kit;uint32_t voice;
             memcpy(kit.name,old,ED_KIT_NAME);kit.master=old[148];
             for(voice=0;voice<4u;++voice) {
-                memcpy(kit.voice[voice],ed_defaults,ED_NPARAM);
+                memcpy(kit.voice[voice],ed_defaults,ED_V9_NPARAM);
                 memcpy(kit.voice[voice],old+ED_KIT_NAME+voice*31,31);
             }
             memcpy(&bank->kit[index],&kit,sizeof kit);
@@ -102,7 +114,11 @@ static int ed_old_bank_read(uint32_t base,uint32_t copy,ed_bank_head_t *head,ed_
     if(head->version<6u)for(t=0;t<ED_USER_KITS;++t) {
         uint32_t v;for(v=0;v<4u;++v)bank->kit[t].voice[v][ED_TUNE]=12;
     }
-    for(t=0;t<ED_USER_KITS;++t)if((bank->used&(1u<<t)) && !ed_old_kit_valid(&bank->kit[t]))return -1;
+    for(t=0;t<ED_USER_KITS;++t)if(bank->used&(1u<<t)) {
+        const ed_old_kit_t *old=&bank->kit[t];ed_kit_t kit;
+        ed_import_kit(&kit,old->name,old->master,&old->voice,4,ED_V9_NPARAM);
+        if(!ed_kit_valid(&kit))return -1;
+    }
     return 0;
 }
 
@@ -113,19 +129,23 @@ static int ed_owner_read(uint32_t base,uint32_t copy)
     return h.magic==ED_OWNER_MAGIC && h.version==1 && h.base==base && h.copy==copy &&
         h.board==0x464D3100u && h.crc==st_crc32(&h,sizeof h-4);
 }
-static int ed_bank_read(uint32_t base,uint32_t copy,ed_bank_head_t *head,ed_bank_t *bank)
+static int ed_bank_read(uint32_t base,uint32_t copy,ed_bank_head_t *head,ed_v7_bank_t *bank)
 {
     uint32_t off,c=0xffffffffu,t;uint8_t data[256];
     if(!ed_owner_read(base,copy) || st_read(base+ed_copy_offset(copy)+32,head,sizeof *head))return -1;
     if(head->magic!=ED_BANK_MAGIC || head->version!=ED_BANK_VERSION || head->voices!=ED_NVOICE ||
-       head->nparam!=ED_NPARAM || head->len!=ED_PAYLOAD_BYTES || head->hcrc!=st_crc32(head,sizeof *head-4))return -1;
+       head->nparam!=ED_V9_NPARAM || head->len!=ED_PAYLOAD_BYTES || head->hcrc!=st_crc32(head,sizeof *head-4))return -1;
     for(off=0;off<head->len;off+=sizeof data) {
         uint32_t n=head->len-off;if(n>sizeof data)n=sizeof data;
         if(st_read(base+ed_copy_offset(copy)+256+off,data,n))return -1;
         c=st_crc32_add(c,data,n);
     }
     if(head->crc!=~c || st_read(base+ed_copy_offset(copy)+256,bank,sizeof *bank))return -1;
-    for(t=0;t<ED_USER_KITS;++t)if((bank->used&(1u<<t)) && !ed_kit_valid(&bank->kit[t]))return -1;
+    for(t=0;t<ED_USER_KITS;++t)if(bank->used&(1u<<t)) {
+        const ed_v9_kit_t *old=&bank->kit[t];ed_kit_t kit;
+        ed_import_kit(&kit,old->name,old->master,&old->voice,ED_NVOICE,ED_V9_NPARAM);
+        if(!ed_kit_valid(&kit))return -1;
+    }
     return 0;
 }
 static void ed_legacy_scan(void)
@@ -137,7 +157,12 @@ static void ed_legacy_scan(void)
     if(!flash_ok)return;
     for(copy=0;copy<2;++copy)if(!ed_bank_read(ED_SIX_BASE,copy,&h,&ed_candidate_bank) &&
        (ed_store_active<0 || (h.seq!=ed_store_seq && h.seq-ed_store_seq<0x80000000u))) {
-        ed_user_bank=ed_candidate_bank;ed_store_seq=h.seq;ed_store_active=(int)copy;ed_store_version=h.version;
+        ed_user_bank.used=ed_candidate_bank.used;
+        for(t=0;t<ED_USER_KITS;++t)if(ed_user_bank.used&(1u<<t)) {
+            const ed_v9_kit_t *old=&ed_candidate_bank.kit[t];
+            ed_import_kit(&ed_user_bank.kit[t],old->name,old->master,&old->voice,ED_NVOICE,ED_V9_NPARAM);
+        }
+        ed_store_seq=h.seq;ed_store_active=(int)copy;ed_store_version=h.version;
     }
     if(ed_store_active>=0)return;
     /* Old payloads stay read-only; conversion occurs in RAM, all 16 kits. */
@@ -150,9 +175,8 @@ static void ed_legacy_scan(void)
             ed_old_base=base;ed_old_active=(int)copy;ed_old_version=h.version;ed_store_seq=h.seq;ed_store_version=h.version;
             ed_user_bank.used=old.used;
             for(t=0;t<ED_USER_KITS;++t) {
-                uint32_t v;ed_kit_t *kit=&ed_user_bank.kit[t];
-                memcpy(kit->name,old.kit[t].name,ED_KIT_NAME);kit->master=old.kit[t].master;
-                for(v=0;v<ED_NVOICE;++v)memcpy(kit->voice[v],v<4 ? old.kit[t].voice[v] : ed_factory[0].voice[v],ED_NPARAM);
+                const ed_old_kit_t *stored=&old.kit[t];
+                ed_import_kit(&ed_user_bank.kit[t],stored->name,stored->master,&stored->voice,4,ED_V9_NPARAM);
             }
         }
         if(ed_old_active>=0)return;
@@ -161,7 +185,7 @@ static void ed_legacy_scan(void)
 static int ed_legacy_patterns(uint32_t slot,ed_patterns_t *out)
 {
     memset(out,0,sizeof *out);
-    if(ed_store_active>=0)return st_read(ed_store_base+ed_copy_offset((uint32_t)ed_store_active)+256+sizeof(ed_bank_t)+slot*sizeof(ed_v7_patterns_t),out,sizeof(ed_v7_patterns_t));
+    if(ed_store_active>=0)return st_read(ed_store_base+ed_copy_offset((uint32_t)ed_store_active)+256+sizeof(ed_v7_bank_t)+slot*sizeof(ed_v7_patterns_t),out,sizeof(ed_v7_patterns_t));
     if(ed_old_active>=0 && ed_old_version>=4) {
         uint32_t n;ed_old_patterns_t old;
         if(st_read(ed_old_base+ed_old_copy_offset((uint32_t)ed_old_active)+256+sizeof(ed_old_bank_t)+slot*sizeof old,&old,sizeof old))return -1;
@@ -181,6 +205,7 @@ static int ed_legacy_patterns(uint32_t slot,ed_patterns_t *out)
 typedef struct {uint32_t magic,version,slot,seq,len,crc,complete,hcrc;} ed_record_t;
 static int8_t ed_record_unit[ED_USER_KITS];
 static uint32_t ed_record_seq[ED_USER_KITS],ed_record_len[ED_USER_KITS];
+static uint16_t ed_record_kit_bytes[ED_USER_KITS];
 static uint64_t ed_owned_units,ed_live_units,ed_legacy_units;
 static uint8_t ed_journal_complete,ed_journal_owned;
 static uint32_t ed_unit_address(uint32_t u) {return PROJ_BASE+u*ED_UNIT;}
@@ -196,23 +221,39 @@ static int ed_record_owner(uint32_t u,ed_owner_t *o)
     return o->magic==ED_JOURNAL_OWNER && o->version==8 && o->base==PROJ_BASE && o->copy==u &&
         o->board==0x464D3100u && (o->r0==1 || (o->r0==2 && !(u&1))) && u+o->r0<=ED_UNITS && o->crc==st_crc32(o,sizeof *o-4);
 }
+static uint32_t ed_record_kit_size(uint32_t version)
+{
+    if(version<=9)return sizeof(ed_v9_kit_t);
+    if(version==10)return sizeof(ed_v10_kit_t);
+    return sizeof(ed_kit_t);
+}
 static int ed_record_read(uint32_t u,ed_record_t *h,ed_kit_t *kit)
 {
-    ed_owner_t o;uint8_t data[256];uint32_t off,c=0xffffffffu,pattern_bytes;
+    ed_owner_t o;uint8_t data[256];uint32_t off,c=0xffffffffu,pattern_bytes,kit_bytes;
     if(!ed_record_owner(u,&o) || st_read(ed_unit_address(u)+32,h,sizeof *h))return -1;
     if(h->version==8)pattern_bytes=o.r0==1 ? sizeof(ed_v7_patterns_t) : ED_V8_PATTERN_BYTES;
-    else if(h->version==ED_JOURNAL_VERSION && o.r0==2)pattern_bytes=sizeof(ed_patterns_t);
+    else if(h->version>=9 && h->version<=ED_JOURNAL_VERSION && o.r0==2)pattern_bytes=sizeof(ed_patterns_t);
     else return -1;
+    kit_bytes=ed_record_kit_size(h->version);
     if(h->magic!=ED_JOURNAL_MAGIC || h->slot>=ED_USER_KITS || h->complete>1 ||
-       h->len!=sizeof(ed_kit_t)+pattern_bytes ||
+       h->len!=kit_bytes+pattern_bytes ||
        h->hcrc!=st_crc32(h,sizeof *h-4))return -1;
     for(off=0;off<h->len;off+=sizeof data) {
         uint32_t n=h->len-off;if(n>sizeof data)n=sizeof data;
         if(st_read(ed_unit_address(u)+256+off,data,n))return -1;
         c=st_crc32_add(c,data,n);
     }
-    if(h->crc!=~c || st_read(ed_unit_address(u)+256,kit,sizeof *kit) || !ed_kit_valid(kit))return -1;
-    return 0;
+    if(h->crc!=~c)return -1;
+    if(h->version<=9) {
+        ed_v9_kit_t old;
+        if(st_read(ed_unit_address(u)+256,&old,sizeof old))return -1;
+        ed_import_kit(kit,old.name,old.master,&old.voice,ED_NVOICE,ED_V9_NPARAM);
+    } else if(h->version==10) {
+        ed_v10_kit_t old;
+        if(st_read(ed_unit_address(u)+256,&old,sizeof old))return -1;
+        ed_import_kit(kit,old.name,old.master,&old.voice,ED_NVOICE,ED_V10_NPARAM);
+    } else if(st_read(ed_unit_address(u)+256,kit,sizeof *kit))return -1;
+    return ed_kit_valid(kit) ? 0 : -1;
 }
 static void ed_store_scan(void)
 {
@@ -248,6 +289,7 @@ static void ed_store_scan(void)
         k=h.slot;
         if(ed_record_unit[k]>=0 && (h.seq==ed_record_seq[k] || h.seq-ed_record_seq[k]>=0x80000000u))continue;
         ed_record_unit[k]=(int8_t)u;ed_record_seq[k]=h.seq;ed_record_len[k]=h.len;
+        ed_record_kit_bytes[k]=(uint16_t)ed_record_kit_size(h.version);
         ed_user_bank.kit[k]=kit;ed_user_bank.used|=(uint16_t)(1u<<k);
     }
     for(k=0;k<ED_USER_KITS;++k)if(ed_record_unit[k]>=0)ed_live_units|=ed_extent(ed_unit_address((uint32_t)ed_record_unit[k]),ed_record_len[k]+256);
@@ -256,7 +298,8 @@ static int ed_read_patterns(uint32_t slot,ed_patterns_t *out)
 {
     if(ed_record_unit[slot]<0)return ed_legacy_patterns(slot,out);
     memset(out,0,sizeof *out);
-    return st_read(ed_unit_address((uint32_t)ed_record_unit[slot])+256+sizeof(ed_kit_t),out,ed_record_len[slot]-sizeof(ed_kit_t));
+    uint32_t kit_bytes=ed_record_kit_bytes[slot];
+    return st_read(ed_unit_address((uint32_t)ed_record_unit[slot])+256+kit_bytes,out,ed_record_len[slot]-kit_bytes);
 }
 static int ed_store_find_blank(void)
 {
@@ -292,6 +335,14 @@ static int ed_record_write(uint32_t slot,const ed_kit_t *kit,uint32_t compact,ui
     uint32_t u,units=compact ? 1u : 2u,off,base,c=0xffffffffu;
     uint64_t blocked=ed_live_units|(ed_journal_complete ? 0 : ed_legacy_units),mask=0;
     ed_owner_t owner;ed_record_t h,verify;ed_kit_t verify_kit;int rc=0;
+    ed_v9_kit_t old;
+    const uint8_t *kit_data=(const uint8_t *)kit;
+    uint32_t kit_bytes=sizeof *kit;
+    if(compact) {
+        memcpy(old.name,kit->name,sizeof old.name);old.master=kit->master;
+        for(u=0;u<ED_NVOICE;++u)memcpy(old.voice[u],kit->voice[u],ED_V9_NPARAM);
+        kit_data=(const uint8_t *)&old;kit_bytes=sizeof old;
+    }
     for(u=0;u+units<=ED_UNITS;u+=units) {
         mask=ed_extent(ed_unit_address(u),units*ED_UNIT);
         if(!(mask&blocked)) {
@@ -311,7 +362,7 @@ static int ed_record_write(uint32_t slot,const ed_kit_t *kit,uint32_t compact,ui
     memset(&owner,0,sizeof owner);owner.magic=ED_JOURNAL_OWNER;owner.version=8;owner.base=PROJ_BASE;
     owner.copy=u;owner.board=0x464D3100u;owner.r0=units;owner.r1=0x56414C38u;owner.crc=st_crc32(&owner,sizeof owner-4);
     memset(&h,0,sizeof h);h.magic=ED_JOURNAL_MAGIC;h.version=compact ? 8 : ED_JOURNAL_VERSION;h.slot=slot;h.seq=ed_record_seq[slot]+1;
-    h.len=sizeof *kit+(compact ? sizeof(ed_v7_patterns_t) : sizeof(ed_patterns_t));h.complete=complete;
+    h.len=kit_bytes+(compact ? sizeof(ed_v7_patterns_t) : sizeof(ed_patterns_t));h.complete=complete;
     /* Erase the owner sector last so a torn erase remains recognizable. */
     for(off=4096;off<units*ED_UNIT && !rc;off+=4096)rc=st_erase(base+off);
     if(!rc)rc=st_erase(base);
@@ -319,7 +370,7 @@ static int ed_record_write(uint32_t slot,const ed_kit_t *kit,uint32_t compact,ui
     for(off=0;off<h.len && !rc;off+=256) {
         uint8_t data[256];uint32_t j,n=h.len-off;if(n>256)n=256;
         for(j=0;j<n;++j) {uint32_t pos=off+j;
-            data[j]=pos<sizeof *kit ? ((const uint8_t *)kit)[pos] : ((const uint8_t *)&ed_pending_patterns)[pos-sizeof *kit];}
+            data[j]=pos<kit_bytes ? kit_data[pos] : ((const uint8_t *)&ed_pending_patterns)[pos-kit_bytes];}
         rc=st_prog(base+256+off,data,n);c=st_crc32_add(c,data,n);
     }
     h.crc=~c;h.hcrc=st_crc32(&h,sizeof h-4);
@@ -327,6 +378,7 @@ static int ed_record_write(uint32_t slot,const ed_kit_t *kit,uint32_t compact,ui
     if(!rc && (ed_record_read(u,&verify,&verify_kit) || memcmp(&h,&verify,sizeof h) || memcmp(kit,&verify_kit,sizeof *kit)))rc=-8;
     if(!rc) {
         ed_record_unit[slot]=(int8_t)u;ed_record_seq[slot]=h.seq;ed_record_len[slot]=h.len;
+        ed_record_kit_bytes[slot]=(uint16_t)kit_bytes;
         ed_user_bank.kit[slot]=*kit;ed_user_bank.used|=(uint16_t)(1u<<slot);
         ed_owned_units|=mask;ed_live_units=0;
         for(u=0;u<ED_USER_KITS;++u)if(ed_record_unit[u]>=0)ed_live_units|=ed_extent(ed_unit_address((uint32_t)ed_record_unit[u]),ed_record_len[u]+256);

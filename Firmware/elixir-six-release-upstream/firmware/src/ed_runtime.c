@@ -3,6 +3,8 @@
 #include "ed_kit.h"
 #include "ed_factory.h"
 #include "ed_factory_patterns.h"
+#include "ed_random_patch.h"
+#include "ed_random_levels.h"
 #define ED_QUEUE 64u
 #define ED_PATTERNS 32u
 /* The first silent track carries the master pattern length and playhead. */
@@ -22,6 +24,8 @@ static uint8_t ed_pattern_seen;
 static volatile uint16_t ed_voice_peak[ED_NVOICE];
 /* UI requests meters; core 0 snapshots the flag once, before publishing core 1's job. */
 static volatile uint8_t ed_meter_enabled;
+static volatile uint8_t ed_ladder_eco_requested;
+static volatile uint32_t ed_wt_preview_request,ed_wt_preview_sample;
 static uint8_t ed_meter_block;
 static void midi_service(void);
 static volatile uint8_t out_hush;
@@ -37,10 +41,43 @@ static int ed_request_kit(const ed_kit_t *kit)
     RING_PUBLISH();ed_load_pending=1;return 0;
 }
 static ed_voice_t ed_voices[ED_NVOICE];
+static int16_t ed_wavetable_ram[sizeof ed_wavetable/sizeof ed_wavetable[0]][ED_WT_FRAMES][ED_WT_LENGTH+1] POOL;
 static volatile uint8_t ed_control[ED_NVOICE][ED_NPARAM];
 static uint8_t ed_snapshot[ED_NVOICE][ED_NPARAM];
 static volatile uint8_t ed_selected,ed_bar,ed_length=16,ed_swing,ed_master=127;
 static volatile uint16_t ed_bpm=120;
+static uint32_t ed_random_seed=0xb3a04371u;
+
+static void ed_random_voice(uint8_t *p,uint32_t track,int wide)
+{
+    uint32_t variant=ed_random_below(&ed_random_seed,ED_RANDOM_VARIANTS);
+    uint8_t volume=p[ED_VOLUME],pan=p[ED_PAN],tune=p[ED_TUNE],channel=p[ED_MIDI_CHANNEL];
+    ed_random_patch(p,track,wide,variant);
+    p[ED_LEVEL]=ed_random_levels[wide][track][variant][0];
+    p[ED_LEVEL2]=ed_random_levels[wide][track][variant][1];
+    p[ED_VOLUME]=volume;p[ED_PAN]=pan;p[ED_TUNE]=tune;p[ED_MIDI_CHANNEL]=channel;
+}
+
+static int ed_randomize(uint32_t track,int all,int wide)
+{
+    ed_kit_t kit;
+    if(ed_load_pending || track>=ED_NVOICE)return -1;
+    memcpy(kit.name,ed_current_kit_name,sizeof kit.name);
+    if(all) {
+        memset(kit.name,0,sizeof kit.name);
+        memcpy(kit.name,"Random Electro",sizeof "Random Electro");
+    }
+    kit.master=ed_master;
+    /* A roll assembles a complete patch on the UI side. The existing kit handoff
+       applies it at an audio block boundary with a short fade. */
+    ed_random_seed^=fm1_ticks();
+    if(!ed_random_seed)ed_random_seed=0xb3a04371u;
+    for(uint32_t t=0;t<ED_NVOICE;++t) {
+        for(uint32_t p=0;p<ED_NPARAM;++p)kit.voice[t][p]=ed_control[t][p];
+        if(all || t==track)ed_random_voice(kit.voice[t],t,wide);
+    }
+    return ed_request_kit(&kit);
+}
 static volatile uint32_t ed_q[ED_QUEUE];
 static volatile uint8_t ed_qw,ed_qr;
 static uint32_t ed_trigger_count[ED_NVOICE],ed_queue_dropped;
@@ -54,8 +91,6 @@ static int16_t *ed_usb_block;
 static ed_voice_t ed_recovery[ED_GROUP_VOICES];
 #endif
 static uint8_t ed_two_cores;
-/* One writer per group; read only for the decimated GLO diagnostics. */
-static volatile uint32_t ed_group_peak_ticks[2];
 static const uint8_t ED_NOTES[ED_NVOICE]={36,48,60,72,84,96};
 enum { ED_AUDITION=1,ED_TRANSPORT,ED_TOGGLE,ED_MUTE,ED_RECORD,ED_CLEAR,ED_PATTERN,ED_NEW_PATTERN,ED_SOLO,ED_DELETE_PATTERN,ED_MIX_MUTE,ED_MIX_SOLO,ED_PATTERN_TOGGLE,ED_COPY_PATTERN,ED_TRACK_LENGTH,ED_PATTERN_LENGTH };
 static void ed_post(uint32_t command,uint32_t track,uint32_t step)
@@ -68,19 +103,24 @@ static void ed_post(uint32_t command,uint32_t track,uint32_t step)
 static void ed_seq_trigger(uint32_t track,uint32_t velocity)
 {
     if (track>=ED_NVOICE || !velocity || (seq_mutes()&(1u<<track)))return;
+    /* A rate change is applied at retrigger, where the ladder state is reset. */
+    ed_ladder_quality(&ed_voices[track],ed_ladder_eco_requested);
     ed_trigger(&ed_voices[track],(uint8_t)velocity);
     ++ed_trigger_count[track];
 }
 static void ed_seed_voice(uint32_t t)
 {
+    /* Independent random streams for simultaneous identical patches. */
     ed_voices[t].osc[0].rng^=t*0x45d9f3bu;
     ed_voices[t].osc[1].rng^=t*0x27d4eb2du;
 }
 static void ed_silence(void)
 {
     uint32_t t;
+    uint8_t eco=ed_ladder_eco_requested;
     for(t=0;t<ED_NVOICE;++t) {
         memset(&ed_voices[t],0,sizeof ed_voices[t]);
+        ed_voices[t].ladder_eco=eco;
         ed_configure(&ed_voices[t],ed_snapshot[t]);
         ed_seed_voice(t);
     }
@@ -90,19 +130,17 @@ static void ed_init(void)
     uint32_t t,i;
     ed_selected=ed_bar=ed_swing=ed_qw=ed_qr=0;
     ed_length=16;ed_bpm=120;ed_master=127;ed_two_cores=0;ed_queue_dropped=0;ed_load_pending=0;
-    ed_group_peak_ticks[0]=ed_group_peak_ticks[1]=0;
+    ed_ladder_eco_requested=1;
+    /* Share one immutable RAM copy between the two render cores. */
+    memcpy(ed_wavetable_ram,ed_wavetable,sizeof ed_wavetable_ram);
+    ed_wavetable_audio=ed_wavetable_ram;
     memset((void *)ed_voice_peak,0,sizeof ed_voice_peak);ed_patterns_pending=0;ed_pattern_count=ED_FACTORY_PATTERN_COUNT;ed_pattern_seen=0;ed_meter_enabled=ed_meter_block=0;
     memcpy(ed_current_kit_name,ed_factory[0].name,ED_KIT_NAME);
     for(t=0;t<ED_NVOICE;++t) {
-        uint8_t p[ED_NPARAM];
-        memcpy(p,ed_factory[0].voice[t],sizeof p);
-        for(i=0;i<ED_NPARAM;++i)ed_control[t][i]=ed_snapshot[t][i]=p[i];
-        memset(&ed_voices[t],0,sizeof ed_voices[t]);
-        ed_configure(&ed_voices[t],p);
-        /* Independent random streams for simultaneous identical patches. */
-        ed_seed_voice(t);
+        for(i=0;i<ED_NPARAM;++i)ed_control[t][i]=ed_snapshot[t][i]=ed_factory[0].voice[t][i];
         ed_trigger_count[t]=0;
     }
+    ed_silence();
 }
 /* Factory role order: kick, rim/percussion, snare, tom, short hat, laser/FX. */
 static void ed_factory_patterns(void)
@@ -295,14 +333,15 @@ static void ed_midi(uint32_t st,uint32_t note,uint32_t velocity)
         ed_seq_trigger(t,velocity);seq_add_note(t,velocity,36);
     }
 }
-static int ed_block_idle(const ed_voice_t *v,const uint8_t *p)
+static inline __attribute__((always_inline)) int ed_block_idle(const ed_voice_t *v,const uint8_t *p)
 {
     return !v->active && !v->osc[0].active && !v->osc[1].active &&
         v->drive_weight==(p[ED_DRIVE_TYPE] ? 32767 : 0) && ed_channel_idle(&v->channel[0]);
 }
-static void ed_render_group(uint32_t group)
+/* Keep the sample loop off the XIP bus while both cores stream oscillator tables. */
+static void RAMHOT ed_render_group(uint32_t group)
 {
-    uint32_t i,t,start=fm1_ticks();
+    uint32_t i,t;
     for(t=group*ED_GROUP_VOICES;t<(group+1)*ED_GROUP_VOICES;++t) {
         uint32_t peak=0;
         if(ed_block_idle(&ed_voices[t],ed_snapshot[t])) {
@@ -328,11 +367,9 @@ static void ed_render_group(uint32_t group)
         ed_voice_peak[t]=ed_meter_block ?
             (uint16_t)(peak>ed_voice_peak[t] ? peak : ed_voice_peak[t]-ed_voice_peak[t]/64u-(ed_voice_peak[t]!=0)) : 0;
     }
-    {
-        uint32_t elapsed=fm1_ticks()-start;
-        if(elapsed>ed_group_peak_ticks[group])ed_group_peak_ticks[group]=elapsed;
-    }
 }
+/* The RAM audio code is outside the target's flash-relative call range. */
+static void (*volatile ed_render_group_job)(uint32_t)=ed_render_group;
 static int32_t ed_mix_output(int32_t sum,uint32_t master)
 {
     int32_t sample=sum/2,mag=sample<0 ? -sample : sample;
@@ -382,7 +419,7 @@ static void ed_render(int32_t *out)
             uint8_t value=ed_control[t][i];
             changed|=(uint32_t)(ed_snapshot[t][i]^value);ed_snapshot[t][i]=value;
         }
-        if(changed)ed_configure(&ed_voices[t],ed_snapshot[t]);
+        if(changed && !loaded)ed_configure(&ed_voices[t],ed_snapshot[t]);
     }
     if(loaded)ed_silence();
     if(par[PAR_BPM]!=ed_bpm) {par[PAR_BPM]=ed_bpm;seq_tempo_changed();}
@@ -390,21 +427,30 @@ static void ed_render(int32_t *out)
     ed_commands();midi_service();seq_block();ed_pattern_sync();
     ed_meter_block=ed_meter_enabled;
     ed_two_cores=0;
+    void (*render_group)(uint32_t)=ed_render_group_job;
 #if UAC_STEMS
     ed_usb_block=uac_block();
 #endif
 #if FELUCCA_CPU2
     memcpy(ed_recovery,&ed_voices[ED_GROUP_VOICES],sizeof ed_recovery);
-    if(fm1_cpu1_run(ed_render_group,1)) {
-        ed_render_group(0);
+    if(fm1_cpu1_run(render_group,1)) {
+        render_group(0);
         if(fm1_cpu1_wait()==0)ed_two_cores=1;
         else {
             memcpy(&ed_voices[ED_GROUP_VOICES],ed_recovery,sizeof ed_recovery);
-            ed_render_group(1);
+            render_group(1);
         }
     } else
 #endif
-    {ed_render_group(0);ed_render_group(1);}
+    {render_group(0);render_group(1);}
+    uint32_t preview=ed_wt_preview_request;
+    if(preview) {
+        uint32_t index=preview-1;
+        const ed_voice_t *voice=&ed_voices[index/2];
+        const ed_source_t *osc=&voice->osc[index%2];
+        uint16_t morph=voice->active ? ed_wavetable_morph(osc) : osc->table_position;
+        ed_wt_preview_sample=(preview<<16)|morph;
+    }
     {
     int32_t target=out_hush || ed_load_pending ? 0 : 4096,gain=out_gain;
     uint32_t master=ed_master;

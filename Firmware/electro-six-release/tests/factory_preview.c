@@ -6,7 +6,7 @@
 int main(void)
 {
     unsigned k,i,n,total;
-    web_nor_erase();web_boot();for(i=0;i<ED_BOOT_HOLD_MS+200;++i)web_render(45);
+    web_master(1023);web_nor_erase();web_boot();for(i=0;i<ED_BOOT_HOLD_MS+200;++i)web_render(45);
     for(k=0;k<ED_FACTORY_COUNT;++k) {
         seq_stop_now();assert(!ed_kit_load(k));for(i=0;i<12;++i)web_render(64);
         seq_start(1);total=44100u*4u;

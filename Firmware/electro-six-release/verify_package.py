@@ -71,6 +71,11 @@ def verify(path, app_path, version=None):
     assert b'FX / DRIVE' in app and b'FX / CRUSH' in app
     assert b'SEQUENCER' in app and b'FX / EQ + PAN' in app
     assert b'SCL / MODEL' in app and b'FILTER DRIVE' in app
+    assert b'K3  LADDER ECO' in app and b'K3  LADDER 2X' in app
+    for bank in (b'WT BODY',b'WT SNAP',b'WT METAL',b'WT LASER',b'WT RIM',b'WT TOM'):
+        assert bank in app, f'Missing wavetable bank label: {bank!r}'
+    assert b'OSC 1 / WT ENV' in app and b'OSC 2 / WT ENV' in app
+    assert b'Relay Grid' in app and b'Tape Logic' in app and b'RANDOM' in app
     assert f'v{version}\0'.encode() in app, 'Missing the expected firmware version string'
     assert product.encode() in app
     assert 'Electro Six'.encode('utf-16-le') in app

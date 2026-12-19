@@ -1,4 +1,66 @@
-# Electro Six 0.19.2
+# Electro Six 0.20.5
+
+- Drive/Fuzz berechnet Sättigungsgrenzen beim Einstellen des Gains und nutzt den vorberechneten Pegel für bereits gesättigte Samples.
+- Bitcrush verwendet kürzere Rechenwege bei voller Abtastrate, 16 Bit und vollem Effektmix. Peak-EQ und Classic-Filter ersetzen mehrere Divisionen durch Schiebeoperationen mit gleicher Rundung.
+- Der Audiopfad bestimmt die bandbegrenzte Wavetable-Stufe direkt. Die sechs Tabellenbänke und häufig ausgeführte Audio-Routinen liegen im RAM. Die beiden Audiokerne teilen sich eine Kopie der Tabellen.
+- Der Vergleich mit 0.20.4 liefert bitgleiche Stereo-Frames für ECO und 2X.
+
+## Seit 0.20.4 enthalten
+
+- Ladder startet im ECO-Modus. Auf GLO schaltet K3 rechts für die laufende Sitzung auf 2X und links zurück auf ECO.
+
+## Seit 0.20.3 enthalten
+
+- Kürzere Rechenwege für Drive/Fuzz, Peak-EQ und den Filter-Bypass. Beim Laden eines Kits entfällt eine doppelte Voice-Konfiguration.
+- ECO verwendet einen Filterschritt pro Sample mit eigener Kalibrierung und 12 kHz maximalem Cutoff.
+- Der 2X-Render stimmt im Host-Test mit dem von 0.20.2 überein. Das Speicherformat bleibt Format 11.
+
+## Seit 0.20.2 enthalten
+
+- RANDOM variiert zusätzlich Drive/Fuzz, Bitcrush und den Peak-EQ. TIGHT nutzt kleinere Effektbereiche als WIDE.
+- 96 kalibrierte Varianten je Stimme und Bereich. Die Firmware übernimmt die auf dem Host nach den Effekten berechneten Oszillatorpegel. Die Mixerfader und das Panorama bleiben bei der Einstellung des jeweiligen Tracks.
+- Der Test prüft Anschlags-RMS und Spitzenpegel neutral eingestellter Variationen. Das Speicherformat bleibt Format 11.
+
+## Seit 0.20.1 enthalten
+
+- Zweimal GLO öffnet RANDOM. Die Karten heißen Target und Range mit größerer Schrift. Die Aktion OCT+ Generate erscheint mit heller Fläche und dunkler Schrift.
+- WT RIM und WT TOM ergänzen die Wavetable-Auswahl. Die neuen Bänke haben je acht Formen mit 128 Punkten. RIM wird auf V2, TOM auf V4 der Factory-Kits und für die entsprechenden Random-Sounds eingesetzt.
+- Factory-Pegel von Rim / Clap und Tom / Percussion neu abgestimmt. Das Kit-Speicherformat bleibt Format 11. Die IDs der bisherigen Bänke sind identisch.
+
+## Seit 0.20.0 enthalten
+
+- Komplett neue Factory-Bank mit 72 Sounds in zwölf Kits. Jede Voice nutzt mindestens eine aktive Wavetable-Positionshüllkurve.
+- Zwölf eigenständige 32- und 64-Step-Grooves für die neue Bank. Kit und Groove sind nach Nummer gepaart und lassen sich frei kombinieren.
+- RANDOM erzeugt eine einzelne Voice oder ein ganzes Kit aus rollenspezifischen Ausgangssounds. TIGHT und WIDE variieren Stimmung, Position und die Hüllkurven. Noten, Transport sowie Mixer- und MIDI-Einstellungen bleiben erhalten.
+- Vier Wavetable-Bänke, unabhängige WT-Hüllkurven je Oszillator, räumliche Anzeige, sechs Voices und acht USB-Audiokanäle.
+- Neu beim Start sind **Relay Grid** und **Relay Break**. User-Slots werden nur über SAVE beschrieben.
+- Im Emulator und als Updatepaket geprüft. Die Hardwaremessung für 0.20.0 steht aus.
+
+## Seit 0.19.6 enthalten
+
+- **WT Morph Lab** ergänzt die Factory-Kits als Preset 21. Sechs Voices zeigen zum Sinus abklingende BODY-Kick, kurze und längere SNAP-Snares, negativen LASER-Clap-Morph und zwei METAL-Hats.
+- Die WAV-Hörprobe vergleicht pro Voice einen Hit bei 0 % Wavetable-Tiefe und einen mit aktiver Hüllkurve. Anschließend spielt P1 „Wireframe Funk“ mit dem neuen Kit.
+
+## Seit 0.19.5 enthalten
+
+- Eigene Wavetable-Hüllkurve pro Oszillator mit Attack, Decay, Curve und bipolarer Tiefe. Im ENV-Bereich wechselt SELECT den Oszillator und ENV das Ziel zwischen AMP ENV und WT ENV.
+- Die helle Kurve zeigt beim Spielen die modulierte Wavetable-Position. Vier verblassende Kurven zeigen die benachbarten Positionen.
+- Format 11 speichert die neuen Einstellungen. Bänke und Grundpositionen aus Format 10 werden übernommen, und die neuen Tiefe-Regler starten bei 0 %.
+
+## Seit 0.19.4 enthalten
+
+- Vier gemeinsam gespeicherte Bänke mit je acht Wellenformen, 128 Punkten und sieben Bandbegrenzungsstufen. BODY für Kick und Tom, SNAP für perkussive Attacks, METAL für Hats und Cymbals, LASER für Pitch-Sweeps und FM.
+- K1 wählt auf jeder OSC-Seite Wellenform oder Bank. ALGO regelt bei einer Bank die Position. Die aktuelle Kurve liegt vor vier verblassenden Hintergrundkurven, auch bei statischen Wellenformen.
+- Das frühere TABLE lädt als WT BODY. Format 10 bleibt lesbar. Für den Rückwechsel auf 0.19.3 Kits mit SNAP, METAL oder LASER in einem freien Slot speichern.
+
+## Seit 0.19.3 enthalten
+
+- **TABLE** ergänzt die neun bisherigen Wellenformen. Beide Oszillatoren einer Voice greifen auf dieselbe Bank mit acht bandbegrenzten Wellenformen zu. **ALGO** stellt die Position auf der jeweiligen OSC-Seite ein.
+- Beide OSC-Seiten zeichnen die gewählte Wellenform und zeigen bei TABLE die Position in Prozent.
+- Format 10 speichert beide Positionen pro Voice. Der Build liest ältere Kits einschließlich Format 9. Für den Rückwechsel auf 0.19.2 Test-Kits separat in einem freien Slot speichern.
+- Test am Gerät offen. Für den Lastvergleich auf GLO **CPU PEAK** und **AUDIO LATE** prüfen, mit sechs gleichzeitig klingenden Voices, beiden Oszillatoren in TABLE und laufender USB-Aufnahme.
+
+## Seit 0.19.2 enthalten
 
 - Der mitgelieferte Update-Loader akzeptiert den Puya P25Q80 (`0x856014`) und den UCUN UC25HQ80 (`0xB36014`) über dieselbe Prüfung wie die Firmware.
 - Die Firmware liest die JEDEC-ID beim Start einmal und verwendet das Ergebnis für ihre Flash-Freigabe.

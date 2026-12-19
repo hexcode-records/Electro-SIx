@@ -8,11 +8,15 @@ static uint8_t ed_octdn_pending,ed_octdn_used;
 static uint8_t ed_drawn_pattern=255,ed_drawn_pending=255;
 static uint32_t ed_drawn_page=UINT32_MAX,ed_drawn_voice=UINT32_MAX,ed_drawn_status=UINT32_MAX;
 static uint32_t ed_drawn_values[4],ed_grid_cache[ED_NVOICE];
+static uint8_t ed_drawn_wt_position,ed_drawn_wt_focus;
+static uint16_t ed_drawn_wt_morph;
+static uint32_t ed_wt_curve_ms;
 static uint8_t ed_grid_length_cache[ED_NVOICE],ed_drawn_track_length;
 #define ED_GRID_INACTIVE RGB(32,36,38)
 /* Diagnostic reads are throttled; controls and step input keep their normal response. */
 static uint32_t ed_meter_ms,ed_meter_values[3];
 static uint8_t ed_meter_two,ed_drawn_two;
+static uint8_t ed_drawn_ladder_eco;
 static uint32_t ed_drawn_cpu_avg;
 static void ed_meters_sample(void)
 {
@@ -25,11 +29,11 @@ static const uint8_t ED_WHITE[16]={0,2,4,6,7,9,11,12,14,16,18,19,21,23,24,26};
 static const uint8_t ED_BLACK[11]={1,3,5,8,10,13,15,17,20,22,25};
 enum {ED_OSC1PAGE,ED_OSC2PAGE,ED_MODPAGE,ED_ENV1PAGE,ED_ENV2PAGE,
       ED_DRIVEPAGE,ED_CRUSHPAGE,ED_EQPAGE,ED_FILTERPAGE,ED_SEQPAGE,ED_LEVELPAGE,ED_MIXPAGE,ED_PATTERNPAGE,
-      ED_FILTERMODELPAGE,ED_NPAGE};
+      ED_FILTERMODELPAGE,ED_WTENV1PAGE,ED_WTENV2PAGE,ED_RANDOMPAGE,ED_NPAGE};
 static uint32_t ed_page=ED_SEQPAGE;
 static const char *const ed_titles[]={"EDIT / OSC 1","EDIT / OSC 2","MODULATION",
-    "ENV / ENV 1","ENV / ENV 2","FX / DRIVE","FX / CRUSH","FX / EQ + PAN","SCL / FILTER",
-    "SEQUENCER","MIDI / CPU","MIXER","PATTERNS","SCL / MODEL"};
+    "OSC 1 / AMP ENV","OSC 2 / AMP ENV","FX / DRIVE","FX / CRUSH","FX / EQ + PAN","SCL / FILTER",
+    "SEQUENCER","MIDI / CPU","MIXER","PATTERNS","SCL / MODEL","OSC 1 / WT ENV","OSC 2 / WT ENV","RANDOM"};
 static const int8_t ed_pages[ED_NPAGE][4]={
     {ED_WAVE,ED_FREQ,ED_LEVEL,ED_PITCH},{ED_WAVE2,ED_FREQ2,ED_LEVEL2,ED_PITCH2},
     {ED_FM,ED_FMENV,ED_RING,ED_SYNC},{ED_ATTACK,ED_DECAY,ED_CURVE,ED_SHAPE},
@@ -37,19 +41,36 @@ static const int8_t ed_pages[ED_NPAGE][4]={
     {ED_DRIVE_TYPE,ED_DRIVE,ED_MIX,ED_VOLUME},{ED_CRUSH_BITS,ED_CRUSH_RATE,ED_CRUSH_MIX,-1},
     {ED_EQ_FREQ,ED_EQ_GAIN,-1,ED_PAN},
     {ED_FILTER_TYPE,ED_CUTOFF,ED_RESONANCE,ED_FILTER_SOURCE},{-1,-1,-1,-1},{ED_MIDI_CHANNEL,ED_TUNE,-3,-4},{ED_VOLUME,ED_VOLUME,ED_VOLUME,ED_VOLUME},{-1,-1,-1,-1},
-    {ED_FILTER_MODEL,ED_FILTER_SLOPE,ED_FILTER_DRIVE,-1}
+    {ED_FILTER_MODEL,ED_FILTER_SLOPE,ED_FILTER_DRIVE,-1},
+    {ED_WT_ATTACK,ED_WT_DECAY,ED_WT_CURVE,ED_WT_DEPTH},
+    {ED_WT_ATTACK2,ED_WT_DECAY2,ED_WT_CURVE2,ED_WT_DEPTH2},{-1,-1,-1,-1}
 };
 static const char *const ed_labels[ED_NPARAM]={
     "WAVE","FREQ / RATE","LEVEL","PITCH ENV","ATTACK","DECAY","CURVE","SHAPE",
     "WAVE","FREQ / RATE","LEVEL","PITCH ENV","ATTACK","DECAY","CURVE","SHAPE",
     "FM 2 > 1","ENV 2 > FM","RING MIX","GAIN","DRIVE MIX","VOLUME",
     "FILTER TYPE","CUTOFF Hz","RESONANCE","FILTER SOURCE","","DRIVE TYPE","EQ FREQ Hz","EQ GAIN dB","PAN",
-    "BIT","kHz","CRUSH MIX","MIDI CH","TUNE","MODEL","SLOPE","FILTER DRIVE","SYNC 1 > 2"
+    "BIT","kHz","CRUSH MIX","MIDI CH","TUNE","MODEL","SLOPE","FILTER DRIVE","SYNC 1 > 2",
+    "POSITION","POSITION",
+    "ATTACK","DECAY","CURVE","DEPTH","ATTACK","DECAY","CURVE","DEPTH"
 };
 static uint8_t ed_delete_ask,ed_copy_armed,ed_copy_ask,ed_copy_from;
 static uint8_t ed_pattern_source,ed_pattern_cursor,ed_pattern_page;
+static uint8_t ed_random_all,ed_random_wide,ed_random_result;
 static uint8_t ed_drawn_section=255;
-static const char *const ed_wave_names[]={"SINE","TRI","SAW","PULSE","NOISE","S&H","PULSE25","TRI 2","VOWEL"};
+static const char *const ed_wave_names[ED_NWAVE]={
+    "SINE","TRI","SAW","PULSE","NOISE","S&H","PULSE25","TRI 2","VOWEL",
+    "WT BODY","WT SNAP","WT METAL","WT LASER","WT RIM","WT TOM"
+};
+static int ed_osc_page(void) {return ed_page==ED_OSC1PAGE || ed_page==ED_OSC2PAGE;}
+static uint32_t ed_position_param(void) {return ed_page==ED_OSC1PAGE ? ED_WT_POSITION : ED_WT_POSITION2;}
+static int ed_wt_env_page(void) {return ed_page==ED_WTENV1PAGE || ed_page==ED_WTENV2PAGE;}
+static int ed_env_page(void) {return ed_page==ED_ENV1PAGE || ed_page==ED_ENV2PAGE || ed_wt_env_page();}
+static int ed_second_env(void) {return ed_page==ED_ENV2PAGE || ed_page==ED_WTENV2PAGE;}
+static uint32_t ed_env_target(int wavetable,int second)
+{
+    return (wavetable ? ED_WTENV1PAGE : ED_ENV1PAGE)+(uint32_t)second;
+}
 static uint32_t ed_preview_pattern(void)
 {
     return ed_page==ED_PATTERNPAGE && ed_pattern_cursor<ed_pattern_count ? ed_pattern_cursor : sq.active;
@@ -125,11 +146,15 @@ static void ed_keyboard(uint32_t down,uint32_t shift,int32_t length_delta)
 static void ed_sound_page_step(int32_t step)
 {
     static const uint8_t pages[]={ED_DRIVEPAGE,ED_CRUSHPAGE,ED_EQPAGE,ED_FILTERPAGE,
-        ED_FILTERMODELPAGE,ED_OSC1PAGE,ED_OSC2PAGE,ED_ENV1PAGE,ED_ENV2PAGE,ED_MODPAGE};
+        ED_FILTERMODELPAGE,ED_OSC1PAGE,ED_OSC2PAGE,ED_MODPAGE};
     const int32_t count=(int32_t)sizeof pages;
     int32_t at;uint32_t i;
     if(ed_page==ED_MIXPAGE) {
         at=(int32_t)ed_selected+step;ed_selected=(uint8_t)(((at%(int32_t)ED_NVOICE)+(int32_t)ED_NVOICE)%(int32_t)ED_NVOICE);return;
+    }
+    if(ed_env_page()) {
+        if(step%2)ed_page=ed_env_target(ed_wt_env_page(),!ed_second_env());
+        return;
     }
     at=step>0 ? -1 : 0;
     for(i=0;i<sizeof pages;++i)if(ed_page==pages[i]) {at=(int32_t)i;break;}
@@ -139,12 +164,14 @@ static int ed_ladder_control(int32_t parameter) {return parameter==ED_FILTER_SLO
 enum {ED_ENCODER_STRIDE=4};
 static int ed_bipolar(int32_t p)
 {
-    return p==ED_TUNE || p==ED_PITCH || p==ED_PITCH2 || p==ED_FMENV || p==ED_EQ_GAIN || p==ED_PAN;
+    return p==ED_TUNE || p==ED_PITCH || p==ED_PITCH2 || p==ED_FMENV || p==ED_EQ_GAIN || p==ED_PAN ||
+           p==ED_WT_DEPTH || p==ED_WT_DEPTH2;
 }
 static uint8_t ed_edit_value(int32_t p,int32_t value,int32_t detents)
 {
     int32_t limit=ed_param_max((uint32_t)p);
-    int32_t stride=limit>8 && p!=ED_CRUSH_BITS && p!=ED_MIDI_CHANNEL && p!=ED_TUNE ? ED_ENCODER_STRIDE : 1;
+    int32_t stride=limit>8 && p!=ED_WAVE && p!=ED_WAVE2 && p!=ED_CRUSH_BITS &&
+                   p!=ED_MIDI_CHANNEL && p!=ED_TUNE ? ED_ENCODER_STRIDE : 1;
     int32_t next=value+stride*detents;
     if(stride>1 && ed_bipolar(p)) {
         /* Count the detent across neutral as a stop, then apply any remaining detents. */
@@ -160,8 +187,11 @@ static void ed_input(void)
     uint32_t shift=fm1_in.buttons&(1u<<panel.btn[B_OCTDN]);
     int32_t step=panel_enc(EN_SELECT),preset=panel_enc(EN_PRESET),algorithm=panel_enc(EN_ALGO);
     if(algorithm && ed_page!=ED_PATTERNPAGE && ed_page!=ED_SEQPAGE) {
-        ed_control[ed_selected][ED_VOLUME]=ed_edit_value(ED_VOLUME,ed_control[ed_selected][ED_VOLUME],algorithm);
-        ed_focus_set(ED_VOLUME);
+        uint32_t p=ED_VOLUME;
+        if(ed_osc_page() && ed_control[ed_selected][ed_pages[ed_page][0]]>=ED_WAVETABLE)
+            p=ed_position_param();
+        ed_control[ed_selected][p]=ed_edit_value(p,ed_control[ed_selected][p],algorithm);
+        ed_focus_set(p);
     }
     if(ed_menu_mode) {
         ed_menu_input(press,preset,step);ed_keys=keys;
@@ -224,11 +254,14 @@ static void ed_input(void)
         else ed_sound_page_step(step);
     }
     if(press&(1u<<panel.btn[B_EDIT]))ed_page=ed_page==ED_OSC1PAGE ? ED_OSC2PAGE : ED_OSC1PAGE;
-    if(press&(1u<<panel.btn[B_ENV]))ed_page=ed_page==ED_ENV1PAGE ? ED_ENV2PAGE : ED_ENV1PAGE;
+    if(press&(1u<<panel.btn[B_ENV])) {
+        int second=ed_page==ED_OSC2PAGE || ed_second_env();
+        ed_page=ed_env_target(ed_page==ED_ENV1PAGE || ed_page==ED_ENV2PAGE,second);
+    }
     if(press&(1u<<panel.btn[B_FX]))ed_page=ed_page==ED_DRIVEPAGE ? ED_CRUSHPAGE : ed_page==ED_CRUSHPAGE ? ED_EQPAGE : ED_DRIVEPAGE;
     if(press&(1u<<panel.btn[B_SCL]))ed_page=ed_page==ED_FILTERPAGE ? ED_FILTERMODELPAGE : ED_FILTERPAGE;
     if(press&(1u<<panel.btn[B_LFO]))ed_page=ED_MODPAGE;
-    if(press&(1u<<panel.btn[B_GLO]))ed_page=ED_LEVELPAGE;
+    if(press&(1u<<panel.btn[B_GLO]))ed_page=ed_page==ED_LEVELPAGE ? ED_RANDOMPAGE : ED_LEVELPAGE;
     if(press&(1u<<panel.btn[B_SEQ])) {
         ed_pattern_open();
         ed_keys=keys;for(k=0;k<4;++k)(void)panel_enc(EN_K1+k);return;
@@ -244,18 +277,37 @@ static void ed_input(void)
     if(rel&(1u<<panel.btn[B_OCTDN])) {
         if(ed_octdn_pending && !ed_octdn_used) {
             if(ed_page==ED_SEQPAGE || ed_page==ED_MIXPAGE)ed_post(ed_page==ED_MIXPAGE ? ED_MIX_MUTE : ED_MUTE,ed_selected,0);
-            else if(ed_bar)--ed_bar;
+            else if(ed_page!=ED_RANDOMPAGE && ed_bar)--ed_bar;
         }
         ed_octdn_pending=0;
     }
     if((press&(1u<<panel.btn[B_OCTUP])) && !shift) {
         if(ed_page==ED_SEQPAGE || ed_page==ED_MIXPAGE)ed_post(ed_page==ED_MIXPAGE ? ED_MIX_SOLO : ED_SOLO,ed_selected,0);
-        else if(ed_bar+1u<ed_length/16u)++ed_bar;
+        else if(ed_page!=ED_RANDOMPAGE && ed_bar+1u<ed_length/16u)++ed_bar;
     }
     ed_keyboard(down,shift,ed_page==ED_SEQPAGE ? algorithm : 0);ed_keys=keys;
+    if(ed_page==ED_RANDOMPAGE) {
+        int32_t scope=panel_enc(EN_K1),range=panel_enc(EN_K2);
+        if(scope || range || down)ed_random_result=0;
+        if(scope)ed_random_all=scope>0;
+        if(range)ed_random_wide=range>0;
+        (void)panel_enc(EN_K3);(void)panel_enc(EN_K4);
+        if(!shift && (press&(1u<<panel.btn[B_OCTUP])))
+            ed_random_result=ed_randomize(ed_selected,ed_random_all,ed_random_wide) ? 2 : 1;
+        return;
+    }
     for(k=0;k<4;++k) {
         int32_t n=panel_enc(EN_K1+k),p=ed_pages[ed_page][k];
         if(!n)continue;
+        if(ed_page==ED_LEVELPAGE && k==2) {
+            uint8_t eco=n<0;
+            if(ed_ladder_eco_requested!=eco) {
+                ed_ladder_eco_requested=eco;
+                audio_max_us=0;
+                ed_meter_values[1]=0;
+            }
+            continue;
+        }
         ed_focus_set(ed_page==ED_SEQPAGE ? 100+(int32_t)k : p);
         if(ed_page==ED_SEQPAGE) {
             if(k==0)ed_bpm=(uint16_t)clamp32(ed_bpm+ED_ENCODER_STRIDE*n,20,240);
@@ -285,6 +337,7 @@ static int ed_ok_available(void)
 {
     if(ed_menu_mode==ED_MENU_LOAD)return !ed_load_pending && (ed_load_index<ED_FACTORY_COUNT || ed_user_exists(ed_load_index-ED_FACTORY_COUNT));
     if(ed_menu_mode)return !sq.running && !ed_load_pending && flash_ok && !data_locked;
+    if(ed_page==ED_RANDOMPAGE)return !ed_load_pending;
     return ed_page==ED_PATTERNPAGE && !ed_delete_ask &&
         (ed_copy_ask || ed_pattern_cursor<ed_pattern_count || (ed_pattern_cursor==ed_pattern_count && ed_pattern_count<ED_PATTERNS));
 }
@@ -308,10 +361,10 @@ static void ed_leds(void)
     if(!ed_menu_mode) {
         ed_led_put(panel.btn[B_FX],ed_page==ED_DRIVEPAGE || ed_page==ED_CRUSHPAGE || ed_page==ED_EQPAGE);
         ed_led_put(panel.btn[B_SCL],ed_page==ED_FILTERPAGE || ed_page==ED_FILTERMODELPAGE);
-        ed_led_put(panel.btn[B_ENV],ed_page==ED_ENV1PAGE || ed_page==ED_ENV2PAGE);
+        ed_led_put(panel.btn[B_ENV],ed_env_page());
         ed_led_put(panel.btn[B_LFO],ed_page==ED_MODPAGE);
         ed_led_put(panel.btn[B_EDIT],ed_page==ED_OSC1PAGE || ed_page==ED_OSC2PAGE);
-        ed_led_put(panel.btn[B_GLO],ed_page==ED_LEVELPAGE);
+        ed_led_put(panel.btn[B_GLO],ed_page==ED_LEVELPAGE || ed_page==ED_RANDOMPAGE);
         ed_led_put(panel.btn[B_HOME],ed_page==ED_SEQPAGE || ed_page==ED_MIXPAGE);
         ed_led_put(panel.btn[B_SEQ],ed_page==ED_PATTERNPAGE);
     }
@@ -367,9 +420,14 @@ static void ed_value(char *b, uint32_t size, int32_t p, int32_t v)
     else if (p==ED_FM) ed_decimal(b,(v*120+63)/127);
     else if (p==ED_FMENV) ed_decimal(b,((v-64)*120+(v<64 ? -32 : 32))/64);
     else if (p==ED_FREQ || p==ED_FREQ2) fmt_int(b,(int32_t)(((uint64_t)ed_freq[v]*44100)>>32));
-    else if (p==ED_ATTACK || p==ED_ATTACK2) fmt_int(b,v*v*500/16129);
-    else if (p==ED_DECAY || p==ED_DECAY2) fmt_int(b,5+v*v*1995/16129);
-    else fmt_int(b,(p==ED_CURVE || p==ED_CURVE2) ? v+1 : v);
+    else if (p==ED_ATTACK || p==ED_ATTACK2 || p==ED_WT_ATTACK || p==ED_WT_ATTACK2) fmt_int(b,ed_attack_ms(v));
+    else if (p==ED_DECAY || p==ED_DECAY2 || p==ED_WT_DECAY || p==ED_WT_DECAY2) fmt_int(b,ed_decay_ms(v));
+    else if(p==ED_WT_DEPTH || p==ED_WT_DEPTH2) {
+        int32_t percent=(v-64)*100/64;
+        if(percent>0) {*b++='+';}
+        fmt_int(b,percent);put_str(b+str_len(b),"%",3);
+    }
+    else fmt_int(b,(p==ED_CURVE || p==ED_CURVE2 || p==ED_WT_CURVE || p==ED_WT_CURVE2) ? v+1 : v);
 }
 static uint32_t ed_status(void)
 {
@@ -387,6 +445,8 @@ static void ed_gui_value(char *b,int32_t p,uint32_t value)
     if(p==ED_FREQ || p==ED_FREQ2 || p==ED_CUTOFF || p==ED_EQ_FREQ)put_str(b+str_len(b)," Hz",8);
     if(p==ED_PITCH || p==ED_PITCH2 || p==ED_TUNE)put_str(b+str_len(b)," st",8);
     if(p==ED_EQ_GAIN)put_str(b+str_len(b)," dB",8);
+    if(p==ED_WT_ATTACK || p==ED_WT_ATTACK2 || p==ED_WT_DECAY || p==ED_WT_DECAY2)
+        put_str(b+str_len(b)," ms",8);
 }
 static uint32_t ed_knob_position(int32_t p,uint32_t value)
 {
@@ -400,7 +460,8 @@ static void ed_control_draw(uint32_t k,int32_t p,uint32_t value,int focused,int 
     uint32_t y=envelope ? 151 : k<2 ? 48 : 145,w=envelope ? 52 : 102,h=envelope ? 83 : 90;
     int32_t cx=envelope ? 26 : 51,cy=envelope ? 39 : 43;
     uint16_t ink=disabled ? RGB(100,108,111) : focused ? ED_PINK : ED_TEXT;
-    if(!full && p>=0) {
+    int wt_envelope=envelope && ed_wt_env_page();
+    if(!full && p>=0 && !wt_envelope) {
         /* Labels stay in place. Restore only the opaque knob and numeric field. */
         uint32_t half=envelope ? 20u : 29u,size=2u*half+1u;
         ed_gui_begin(x+cx-half,y+cy-half,size,size);
@@ -417,11 +478,16 @@ static void ed_control_draw(uint32_t k,int32_t p,uint32_t value,int focused,int 
     ed_gui_begin(x,y,w,h);
     if(p>=0) {
         const char *label=ed_labels[p];
-        if(envelope) {const char *labels[]={"A","D","C","S"};label=labels[k];}
+        if(envelope && !wt_envelope) {const char *labels[]={"A","D","C","S"};label=labels[k];}
         if(p==ED_FILTER_SOURCE)label="SOURCE";
-        ed_text(0,envelope ? 9 : 5,w,&AF_EDH,label,ink,ed_plate_color(y));
+        ed_text(0,envelope ? 9 : 5,w,wt_envelope ? &AF_EDS : &AF_EDH,label,ink,ed_plate_color(y));
         ed_gui_knob(cx,cy,ed_knob_position(p,value),ed_bipolar(p),envelope,disabled,k/2);
-        if(!envelope) {
+        if(wt_envelope) {
+            ed_gui_value(b,p,value);
+            cv_rrect(0,65,w,15,2,focused ? ED_PINK : ED_LINE,ed_plate_color(y+72));
+            cv_rect(1,66,w-2,13,ED_DARK);
+            ed_text(0,72,w,&AF_EDS,b,ink,ED_DARK);
+        } else if(!envelope) {
             ed_gui_value(b,p,value);
             cv_rrect(cx-41,75,82,14,1,focused ? ED_PINK : ED_LINE,ed_plate_color(y+h-8));
             cv_rect(cx-40,76,80,12,ED_DARK);
@@ -432,7 +498,9 @@ static void ed_control_draw(uint32_t k,int32_t p,uint32_t value,int focused,int 
         put_str(b,"AVG ",sizeof b);fmt_int(b+4,(int32_t)ed_meter_values[0]);put_str(b+str_len(b)," %",4);
         ed_text(0,33,w,&AF_EDH,b,ED_TEXT,ed_plate_color(y+33));
         put_str(b,"PEAK ",sizeof b);fmt_int(b+5,(int32_t)ed_meter_values[1]);put_str(b+str_len(b)," %",4);
-        ed_text(0,62,w,&AF_EDH,b,ED_TEXT,ed_plate_color(y+62));
+        ed_text(0,57,w,&AF_EDH,b,ED_TEXT,ed_plate_color(y+57));
+        ed_text(0,79,w,&AF_EDS,ed_ladder_eco_requested ? "K3  LADDER ECO" : "K3  LADDER 2X",
+                ed_ladder_eco_requested ? ED_PINK : ED_MID,ed_plate_color(y+79));
     } else if(p==-4) {
         ed_text(0,5,w,&AF_EDH,"AUDIO LATE",ED_MID,ed_plate_color(y));
         fmt_int(b,(int32_t)value);ed_text(0,43,w,&AF_EDH,b,ED_TEXT,ed_plate_color(y+43));
@@ -440,20 +508,90 @@ static void ed_control_draw(uint32_t k,int32_t p,uint32_t value,int focused,int 
     }
     cv_blit(x,y);
 }
-static uint32_t ed_env_window(uint32_t attack,uint32_t decay)
+static void ed_osc_control_draw(uint32_t k,int32_t p,uint32_t value,int focused)
 {
-    uint32_t window=800;while(window<attack+decay)window*=2;return window;
+    uint32_t x=10+55*k,y=135,w=53,h=91;
+    uint16_t ink=focused ? ED_PINK : ED_TEXT;
+    static const char *const labels[]={"WAVE","FREQ","LEVEL","PITCH ENV"};
+    char text[32],fit[32];
+    ed_gui_begin(x,y,w,h);
+    ed_text(0,9,w,&AF_EDS,labels[k],ink,ed_plate_color(y+9));
+    ed_gui_knob(26,42,ed_knob_position(p,value),ed_bipolar(p),1,0,0);
+    cv_rrect(0,70,w,16,2,focused ? ED_PINK : ED_LINE,ed_plate_color(y+78));
+    cv_rect(1,71,w-2,14,ED_DARK);
+    if(p==ED_PITCH || p==ED_PITCH2)ed_value(text,sizeof text,p,(int32_t)value);
+    else ed_gui_value(text,p,value);
+    text_fit(fit,sizeof fit,text,&AF_EDS,w-4);
+    ed_text(0,77,w,&AF_EDS,fit,ink,ED_DARK);
+    cv_blit(x,y);
 }
-static void ed_envelope_draw(const uint32_t *values)
+static void ed_osc_trace(uint8_t wave,uint16_t morph,int32_t depth,uint16_t color)
 {
-    uint32_t a=values[0]*values[0]*500u/16129u,d=5u+values[1]*values[1]*1995u/16129u;
-    uint32_t window=ed_env_window(a,d),x,part;int16_t curve[197];
+    const int16_t *table=ed_periodic_wave(wave);
+    int32_t left=10+9*depth,width=184-5*depth,axis=51-7*depth;
+    int32_t amplitude=16-2*depth,last_x=left,last_y=axis,sample=0;
+    uint32_t rng=0x9e3779b9u;
+    uint32_t step=wave==ED_NOISE ? 4u : depth ? 2u : 1u;
+    for(uint32_t i=0;i<=128;i+=step) {
+        uint32_t phase=i<<25;
+        if(wave>=ED_WAVETABLE)sample=ed_wavetable_level(ed_wavetable[ed_wavetable_layout[wave-ED_WAVETABLE].offset],morph,phase);
+        else if(wave==ED_NOISE)sample=ed_random_word(&rng);
+        else if(wave==ED_SH) {if(i%32==0)sample=ed_random_word(&rng);}
+        else sample=ed_lookup(table,phase);
+        int32_t x=left+(int32_t)i*width/128,y=axis-sample*amplitude/32768;
+        if(i) {
+            if(wave==ED_SH && y!=last_y) {
+                cv_line(last_x,last_y,x,last_y,color);
+                last_x=x;
+            }
+            cv_line(last_x,last_y,x,y,color);
+        }
+        last_x=x;last_y=y;
+    }
+}
+static void ed_osc_curve_draw(uint8_t wave,uint8_t position,uint16_t morph,int focused)
+{
+    const uint32_t w=216,h=70;
+    static const uint16_t colors[]={ED_PINK,RGB(150,63,120),RGB(110,49,94),RGB(75,41,70),RGB(57,36,55)};
+    ed_gui_begin(12,48,w,h);
+    cv_rrect(0,0,w,h,2,ED_LINE,ed_plate_color(82));
+    cv_rect(1,1,w-2,h-2,ED_DARK);
+    cv_line(10,51,46,23,RGB(38,42,49));
+    cv_line(194,51,210,23,RGB(38,42,49));
+    cv_line(10,51,194,51,RGB(50,53,60));
+    /* Sample the region around the current morph. Narrow the window at either edge. */
+    uint32_t lower=morph>8192 ? morph-8192 : 0;
+    uint32_t upper=morph+8192u<ED_WT_END ? morph+8192u : ED_WT_END;
+    for(int32_t depth=4;depth>0;--depth) {
+        uint16_t neighbor=(uint16_t)(lower+(upper-lower)*depth/5u);
+        ed_osc_trace(wave,neighbor,depth,colors[depth]);
+    }
+    ed_osc_trace(wave,morph,0,colors[0]);
+    if(wave>=ED_WAVETABLE) {
+        char text[20]="ALGO ";
+        fmt_int(text+5,(int32_t)((position*100u+63u)/127u));
+        put_str(text+str_len(text),"%",3);
+        ed_text(7,9,83,&AF_EDS,ed_wave_names[wave],ED_TEXT,ED_DARK);
+        ed_text(145,9,65,&AF_EDS,text,focused ? ED_PINK : ED_TEXT,ED_DARK);
+    }
+    cv_blit(12,48);
+}
+static void ed_envelope_draw(const uint32_t *values,int wavetable,uint8_t position)
+{
+    uint32_t a=ed_attack_ms(values[0]),d=ed_decay_ms(values[1]);
+    uint32_t window=wavetable ? 100u : 800u,x,part;
+    uint16_t base=ed_wavetable_position(position);
+    int32_t depth=wavetable ? ed_wavetable_depth(values[3]) : 0;
+    int32_t guide=84-(int32_t)base*63/ED_WT_END;
+    int16_t curve[197];
+    while(window<a+d)window*=2;
     for(x=0;x<=196;++x) {
         uint32_t time=x*window/196u;int32_t level;
         if(a && time<a)level=(int32_t)(time*32767u/a);
         else if(time>=a+d)level=0;
-        else level=ed_envelope((uint32_t)((uint64_t)(time-a)*UINT32_MAX/d),(uint8_t)values[2],(uint8_t)values[3]);
-        curve[x]=(int16_t)(84-level*63/32767);
+        else level=ed_envelope((uint32_t)((uint64_t)(time-a)*UINT32_MAX/d),(uint8_t)values[2],!wavetable && values[3]);
+        if(wavetable)curve[x]=(int16_t)(84-ed_wavetable_modulate(base,depth,level)*63/ED_WT_END);
+        else curve[x]=(int16_t)(84-level*63/32767);
     }
     for(part=0;part<99;part+=50) {
         uint32_t height=99-part;if(height>50)height=50;
@@ -464,8 +602,9 @@ static void ed_envelope_draw(const uint32_t *values)
         for(x=21;x<=84;x+=9)cv_line(10,x-(int32_t)part,206,x-(int32_t)part,RGB(28,37,40));
         for(x=0;x<=196;++x)cv_line(10+x,curve[x]-(int32_t)part,10+x,84-(int32_t)part,RGB(40,21,33));
         cv_line(10,84-(int32_t)part,206,84-(int32_t)part,RGB(72,82,86));
+        if(wavetable && guide!=84)cv_line(10,guide-(int32_t)part,206,guide-(int32_t)part,RGB(72,82,86));
         for(x=1;x<=196;++x)cv_line(9+x,curve[x-1]-(int32_t)part,10+x,curve[x]-(int32_t)part,RGB(255,99,205));
-        ed_text(8,10-(int32_t)part,88,&AF_EDH,"ENVELOPE",ED_MID,ED_DARK);
+        ed_text(8,10-(int32_t)part,88,&AF_EDH,wavetable ? "WT POSITION" : "ENVELOPE",ED_MID,ED_DARK);
         fmt_int(text,(int32_t)window);put_str(text+str_len(text)," ms",8);
         ed_text(128,10-(int32_t)part,80,&AF_EDH,text,ED_MID,ED_DARK);
         cv_blit(12,48+part);
@@ -653,6 +792,33 @@ static void ed_mixer_draw(uint32_t force)
     }
     if(sample)ms=fm1_ms;
 }
+static void ed_random_draw(int force)
+{
+    static uint32_t previous=UINT32_MAX;
+    uint32_t state=ed_random_all|(ed_random_wide<<1)|(ed_random_result<<2)|(ed_load_pending<<4)|(ed_selected<<5);
+    if(!force && state==previous)return;
+    previous=state;
+    const char *roles[]={"KICK","RIM / CLAP","SNARE","PERCUSSION","CLOSED HAT","HAT / ZAP"};
+    const char *labels[]={"Target","Range"};
+    const char *values[]={ed_random_all ? "WHOLE KIT" : roles[ed_selected],ed_random_wide ? "WIDE" : "TIGHT"};
+    for(uint32_t k=0;k<2;++k) {
+        uint32_t x=12+k*110;
+        ed_gui_begin(x,61,106,65);
+        cv_rrect(0,0,106,65,2,ED_LINE,ed_plate_color(90));cv_rect(1,1,104,63,ED_DARK);
+        ed_text(0,17,106,&AF_EDH,labels[k],ED_MID,ED_DARK);
+        ed_text(0,40,106,&AF_EDH,values[k],ED_TEXT,ED_DARK);
+        cv_blit(x,61);
+    }
+    ed_gui_begin(12,154,216,54);
+    cv_rrect(0,0,216,54,2,ED_LINE,ed_plate_color(180));cv_rect(1,1,214,52,ED_DARK);
+    uint16_t button=ed_load_pending ? ED_LINE : ED_PINK;
+    cv_rrect(4,4,208,25,2,button,ED_DARK);
+    cv_rect(6,5,204,23,button);
+    ed_text(4,16,208,&AF_EDH,"OCT+ Generate",ED_DARK,button);
+    const char *status=ed_load_pending ? "APPLYING" : ed_random_result==2 ? "BUSY" :
+                       ed_random_result==1 ? "GENERATED" : "BLACK KEYS SELECT VOICE";
+    ed_text(0,37,216,&AF_EDS,status,ED_MID,ED_DARK);cv_blit(12,154);
+}
 static void ed_draw(uint32_t force)
 {
     ed_meter_enabled=ed_page==ED_MIXPAGE && !ed_menu_mode;
@@ -660,6 +826,7 @@ static void ed_draw(uint32_t force)
     uint32_t k,status=ed_status(),page_changed,voice_changed;
     int32_t focus=(int32_t)(fm1_ms-ed_focus_until)<0 ? ed_focus : -1;
     force|=ed_force_redraw;ed_force_redraw=0;
+    if(ed_menu_mode || !ed_osc_page())ed_wt_preview_request=0;
     if(ed_menu_mode) {ed_menu_draw(force);return;}
     page_changed=force || ed_drawn_page!=ed_page;voice_changed=ed_drawn_voice!=ed_selected;
     if(page_changed)ed_gui_frame();
@@ -670,10 +837,11 @@ static void ed_draw(uint32_t force)
         ed_mixer_draw(page_changed);ed_drawn_page=ed_page;return;
     }
     if(page_changed || voice_changed) {
-        const uint8_t icons[]={0,0,2,1,1,3,3,4,5,6,7,7,6,5};
+        const uint8_t icons[]={0,0,2,1,1,3,3,4,5,6,7,7,6,5,1,1,2};
         char voice[4]={'V',(char)('1'+ed_selected),0,0};ed_gui_header(ed_titles[ed_page],icons[ed_page],voice,0);
     }
-    if(ed_page==ED_SEQPAGE) {
+    if(ed_page==ED_RANDOMPAGE)ed_random_draw(page_changed || voice_changed);
+    else if(ed_page==ED_SEQPAGE) {
         const char *labels[4]={"BPM","SWING","STEPS","MASTER"};
         uint32_t values[4]={ed_bpm,ed_swing,ed_length,ed_master};
         uint32_t section=sq.running && sq.idx[ED_PATTERN_CLOCK]>=0 ? (uint32_t)sq.idx[ED_PATTERN_CLOCK]/16u : ed_bar;
@@ -714,30 +882,61 @@ static void ed_draw(uint32_t force)
                 cv_blit(14+108*(k&1u),180+27*(k/2));ed_drawn_values[k]=values[k];
             }
         }
+    } else if(ed_osc_page()) {
+        uint32_t position_param=ed_position_param();
+        uint8_t wave=ed_control[ed_selected][ed_pages[ed_page][0]];
+        uint8_t position=wave>=ED_WAVETABLE ? ed_control[ed_selected][position_param] : 0;
+        uint8_t position_focus=wave>=ED_WAVETABLE && focus==(int32_t)position_param;
+        uint32_t osc=ed_page==ED_OSC2PAGE;
+        uint32_t request=wave>=ED_WAVETABLE && ed_control[ed_selected][ED_WT_DEPTH+4*osc]!=64 ?
+                         1u+2u*ed_selected+osc : 0;
+        ed_wt_preview_request=request;
+        uint32_t sample=ed_wt_preview_sample;
+        uint16_t morph=request && (sample>>16)==request ? (uint16_t)sample : ed_wavetable_position(position);
+        if(page_changed || voice_changed || wave!=ed_drawn_values[0] ||
+           position!=ed_drawn_wt_position || position_focus!=ed_drawn_wt_focus ||
+           (morph!=ed_drawn_wt_morph && fm1_ms-ed_wt_curve_ms>=50u)) {
+            ed_osc_curve_draw(wave,position,morph,position_focus);
+            ed_drawn_wt_morph=morph;ed_wt_curve_ms=fm1_ms;
+        }
+        ed_drawn_wt_position=position;ed_drawn_wt_focus=position_focus;
+        for(k=0;k<4;++k) {
+            int32_t p=ed_pages[ed_page][k];
+            uint32_t value=ed_control[ed_selected][p];
+            uint8_t focused=focus==p;
+            if(page_changed || voice_changed || value!=ed_drawn_values[k] || focused!=drawn_focus[k])
+                ed_osc_control_draw(k,p,value,focused);
+            drawn_focus[k]=focused;ed_drawn_values[k]=value;
+        }
     } else {
         if(ed_page==ED_LEVELPAGE && (page_changed || fm1_ms-ed_meter_ms>=200u))ed_meters_sample();
-        uint32_t values[4];int envelope=ed_page==ED_ENV1PAGE || ed_page==ED_ENV2PAGE,curve_changed=page_changed || voice_changed;
+        uint32_t values[4];
+        int envelope=ed_env_page(),wt_envelope=ed_wt_env_page(),curve_changed=page_changed || voice_changed;
         for(k=0;k<4;++k) {
             int32_t p=ed_pages[ed_page][k];
             values[k]=p>=0 ? ed_control[ed_selected][p] : p<-1 ? ed_meter_values[-p-2] : 0;
             if(values[k]!=ed_drawn_values[k])curve_changed=1;
         }
-        if(envelope && curve_changed) {
-            ed_envelope_draw(values);
+        if(envelope) {
+            uint8_t position=wt_envelope ? ed_control[ed_selected][ED_WT_POSITION+ed_second_env()] : 0;
+            if(curve_changed || position!=ed_drawn_wt_position)ed_envelope_draw(values,wt_envelope,position);
+            ed_drawn_wt_position=position;
         }
         for(k=0;k<4;++k) {
             int32_t p=ed_pages[ed_page][k];int active=p>=0 && focus==p;
-            int disable=(envelope && k==2 && values[3]) ||
+            int disable=(envelope && !wt_envelope && k==2 && values[3]) ||
                 (ed_ladder_control(p) && ed_control[ed_selected][ED_FILTER_MODEL]==ED_CLASSIC);
             int full=page_changed || voice_changed || drawn_focus[k]!=active || drawn_disabled[k]!=disable;
             if(page_changed || voice_changed || values[k]!=ed_drawn_values[k] || drawn_focus[k]!=active ||
                drawn_disabled[k]!=disable ||
-               (ed_page==ED_LEVELPAGE && ((k==2 && ed_drawn_cpu_avg!=ed_meter_values[0]) || (k==3 && ed_drawn_two!=ed_meter_two))))
+               (ed_page==ED_LEVELPAGE && ((k==2 && (ed_drawn_cpu_avg!=ed_meter_values[0] ||
+                 ed_drawn_ladder_eco!=ed_ladder_eco_requested)) || (k==3 && ed_drawn_two!=ed_meter_two))))
                 ed_control_draw(k,p,values[k],active,envelope,disable,full);
             drawn_focus[k]=(uint8_t)active;drawn_disabled[k]=(uint8_t)disable;ed_drawn_values[k]=values[k];
         }
     }
     ed_drawn_cpu_avg=ed_meter_values[0];ed_drawn_two=ed_meter_two;
+    ed_drawn_ladder_eco=ed_ladder_eco_requested;
     ed_drawn_pattern=sq.active;ed_drawn_pending=sq.pending;
     ed_drawn_page=ed_page;ed_drawn_voice=ed_selected;ed_drawn_status=status;
 }

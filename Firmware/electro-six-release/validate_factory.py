@@ -1,42 +1,46 @@
-"""Validate the authored library, rendered role balance, and original six-track grooves."""
-from pathlib import Path
+"""Check the packed Electro library against the rendered audio and groove recipes."""
 import json
-here=Path(__file__).resolve().parent
-source=json.loads((here/'factory_six.json').read_text());catalog=json.loads((here/'FACTORY-KITS.json').read_text())
-roles=['Bassdrum','Rimshot / Percussion','Snaredrum','Tom','Hihat','Laserzap / FX']
-assert len(catalog)==20 and len({k['name'] for k in catalog})==20
-baseline=json.loads((here/'tests/reference_0150/FACTORY-KITS.json').read_text())
-params=[]
-for kit in catalog:
- assert len(kit['voices'])==6
- for t,v in enumerate(kit['voices']):
-  assert v['role']==roles[t] and v['voice']==t+1
-  p=v['parameters'];assert p['ED_STEREO2']==0 and p['ED_RESERVED34']==9 and p['ED_RESERVED35']==12
-  params.append(tuple(p.items()))
-assert len(set(params))==120
-for k in range(20):
- for t in [1,3,4]:assert catalog[k]['voices'][t]['parameters']==baseline[k]['voices'][t]['parameters'], (k,t)
- for t in [0,2,5]:assert catalog[k]['voices'][t]['parameters']!=baseline[k]['voices'][t]['parameters'], (k,t)
-metrics=[]
-for line in (here/'build/factory-metrics.txt').read_text().splitlines():
- k,t,peak,vol,energy,early,last=line.split();metrics.append((int(k),int(t),int(peak),int(vol),float(energy),float(early),int(last)))
-assert len(metrics)==120
-for k in range(20):
- a=metrics[k*6:k*6+6];kick,snare,hat=a[0],a[2],a[4]
- assert 17500<=kick[2]<=21500 and 14000<=snare[2]<=18500 and 2500<=hat[2]<=5050
- assert hat[4]<=.052*kick[4] and hat[4]<=.073*snare[4] and hat[6]<8820
- assert kick[5]/kick[4]>.18 and snare[5]/snare[4]>.08
-assert sum(k['voices'][0]['osc1']['wave']=='triangle' for k in source['kits'])>=12
-assert sum(k['voices'][0]['osc1']['hz']<=30 and k['voices'][0]['osc1']['pitch']>=66 for k in source['kits'])>=12
-assert all(k['voices'][2]['osc2']['wave']=='noise' and k['voices'][2]['osc2']['decay']>=280 and k['voices'][2]['osc1']['pitch']>=24 for k in source['kits'])
-patterns=json.loads((here/'factory_patterns.json').read_text())['patterns'];signatures=set()
-assert len(patterns)==12
-for p in patterns:
- assert p['length'] in (32,64) and [x['voice'] for x in p['tracks']]==list(range(1,7))
- for t,track in enumerate(p['tracks']):
-  assert track['hits'] and len(set(s for s,v in track['hits']))==len(track['hits'])
-  assert all(1<=s<=p['length'] and 1<=v<=127 for s,v in track['hits'])
-  if t==4:assert max(v for s,v in track['hits'])<=80
-  if t==5:assert 4<=len(track['hits'])<=p['length']//8 and max(v for s,v in track['hits'])>=88
- sig=json.dumps(p['tracks'],sort_keys=True);assert sig not in signatures;signatures.add(sig)
-print('PASS: 20 new six-role kits /120 unique sounds, low-base/high-pitch TRI kicks and long-noise electronic snares, short low-level hats, twelve six-track grooves with quiet hats and prominent laser replies')
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+kits = json.loads((here / 'FACTORY-KITS.json').read_text())
+patterns = json.loads((here / 'FACTORY-PATTERNS.json').read_text())['patterns']
+assert len(kits) == len(patterns) == 12
+assert len({kit['name'] for kit in kits}) == len(kits)
+metrics = [line.split() for line in (here / 'build/factory-metrics.txt').read_text().splitlines()]
+assert len(metrics) == 6 * len(kits)
+patches, banks = set(), set()
+for k,kit in enumerate(kits):
+    assert kit['kit'] == k + 1 and len(kit['voices']) == 6
+    for t,voice in enumerate(kit['voices']):
+        assert voice['voice'] == t + 1
+        patch = voice['parameters']
+        signature = tuple(patch.values())
+        assert signature not in patches
+        patches.add(signature)
+        active = {patch['ED_WAVE'+s] for s in ('','2')
+                  if patch['ED_WAVE'+s] >= 9 and patch['ED_WT_DEPTH'+s] != 64}
+        assert active, (kit['name'],voice['name'])
+        if t in (1,3):
+            assert patch['ED_WAVE']=={1:13,3:14}[t], (kit['name'],voice['name'])
+        banks.update(active)
+        index,track,peak,_,energy,_,last,difference = metrics[6*k+t]
+        assert (int(index),int(track)) == (k,t)
+        assert 800 <= int(peak) <= 27000 and float(energy) > 1e7, (kit['name'],voice['name'],peak)
+        assert float(difference) >= .055, (kit['name'],voice['name'],difference)
+        if t==4:
+            assert int(peak) <= 8800 and int(last) < 9500, (kit['name'],voice['name'],last)
+assert banks == set(range(9,15))
+signatures = set()
+for k,pattern in enumerate(patterns):
+    assert pattern['kit'] == k+1 and pattern['length'] in (32,64)
+    assert 105 <= pattern['suggested_bpm'] <= 140
+    assert [track['voice'] for track in pattern['tracks']] == list(range(1,7))
+    for track in pattern['tracks']:
+        hits = track['hits']
+        assert len(hits) >= 3 and len(hits) == len({step for step,_ in hits})
+        assert all(1 <= step <= pattern['length'] and 1 <= velocity <= 127 for step,velocity in hits)
+    signature = tuple(tuple(tuple(hit) for hit in track['hits']) for track in pattern['tracks'])
+    assert signature not in signatures
+    signatures.add(signature)
+print(f'PASS: {len(kits)} kits, {len(patches)} unique rendered sounds with audible WT modulation and {len(patterns)} paired grooves')

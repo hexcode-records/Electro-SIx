@@ -4,11 +4,12 @@
 #include "../../elixir-six-release-upstream/web/emu/elixir_web.c"
 int main(void)
 {
-    static const uint8_t kits[12]={0,1,8,17,12,5,11,19,3,10,15,18};unsigned p,i,n,total;
-    web_nor_erase();web_boot();for(i=0;i<ED_BOOT_HOLD_MS+100;++i)web_render(45);
-    assert(ed_pattern_count==12);
-    for(p=0;p<12;++p) {
-        seq_stop_now();assert(!ed_kit_load(kits[p]));for(i=0;i<12;++i)web_render(64);
+    unsigned p,i,n,total;
+    web_master(1023);web_nor_erase();web_boot();for(i=0;i<ED_BOOT_HOLD_MS+100;++i)web_render(45);
+    assert(ed_pattern_count==ED_FACTORY_PATTERN_COUNT);
+    for(p=0;p<ED_FACTORY_PATTERN_COUNT;++p) {
+        seq_stop_now();ed_bpm=ed_factory_grooves[p].bpm;
+        assert(!ed_kit_load(ed_factory_grooves[p].kit));for(i=0;i<12;++i)web_render(64);
         ed_post(ED_PATTERN,0,p);for(i=0;i<12;++i)web_render(64);assert(sq.active==p);seq_start(1);
         total=8*FS;
         while(total) {

@@ -14,11 +14,14 @@ int main(void) {
  for(j=0;j<128;++j) {
    ed_voice_t v={0};ed_channel_t c={0};uint8_t p[ED_NPARAM];unsigned ticks=0;
    memcpy(p,ed_defaults,sizeof p);p[ED_CRUSH_RATE]=(uint8_t)j;ed_configure(&v,p);
-   for(i=0;i<100;++i)assert(ed_crush(&c,(int)i-50,p,ed_crush_tick(&v,p))==(int)i-50);
-   p[ED_CRUSH_MIX]=127;
-   for(i=0;i<44101;++i) {int tick=ed_crush_tick(&v,p);ticks+=tick;assert(ed_crush(&c,12345,p,tick)==12345);}
+   for(i=0;i<100;++i)assert(ed_crush(&v,&c,(int)i-50,15,0)==(int)i-50);
+   for(i=0;i<44101;++i) {
+     c.crush_held=12344;
+     ticks+=ed_crush(&v,&c,12345,15,127)==12345;
+   }
    assert(ticks==1u+ed_crush_hz[j]);
-   p[ED_CRUSH_MIX]=0;assert(!ed_crush_tick(&v,p));p[ED_CRUSH_MIX]=127;assert(ed_crush_tick(&v,p));
+   assert(ed_crush(&v,&c,-500,15,0)==-500 && !v.crush_on);
+   assert(ed_crush(&v,&c,1700,15,127)==1700);
  }
     {
         ed_voice_t v={0};v.osc[0].phase=25;v.osc[1].phase=1000000;

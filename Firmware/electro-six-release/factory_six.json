@@ -1,3523 +1,2620 @@
 {
-  "library": "ELECTRO DRUM 0.15.1 - Space Circuit",
-  "roles": [
-    "Bassdrum",
-    "Rimshot / Percussion",
-    "Snaredrum",
-    "Tom",
-    "Hihat",
-    "Laserzap / FX"
-  ],
+  "library": "Electro Six 0.20.1",
   "kits": [
     {
-      "name": "Ion Punch",
-      "character": "TRI-Kick 24 Hz / +84 st, elektronische Snare mit 420 ms Noise und markantem Laser",
+      "name": "Relay Grid",
+      "character": "Trockener Maschinenfunk mit Sinus-Kick, kurzen Klicks und metallischen Antworten",
       "voices": [
         {
-          "name": "Ion Gravity Kick",
-          "role": "Bassdrum",
+          "name": "Relay Drop",
+          "role": "Kick",
           "osc1": {
-            "wave": "triangle",
-            "hz": 24,
-            "level": 0.84,
-            "decay": 205,
-            "pitch": 84,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 46,
-            "level": 0.54,
-            "decay": 340,
-            "pitch": 6,
-            "curve": 4,
-            "attack": 0
-          },
-          "drive": 0.18,
-          "drive_mix": 0.16,
-          "fm": 0,
-          "fm_env": 0
-        },
-        {
-          "name": "Ion Rim",
-          "role": "Rimshot / Percussion",
-          "osc1": {
-            "wave": "sine",
-            "hz": 380,
-            "level": 0.72,
-            "decay": 24,
-            "pitch": 5,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 890,
-            "level": 0.13,
-            "decay": 12,
-            "pitch": 0,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 0.45,
-          "fm_env": 0.4,
-          "ring": 0.06,
-          "pan": -0.16,
-          "drive": 0.22,
-          "drive_mix": 0.1
-        },
-        {
-          "name": "Ion Plasma Snare",
-          "role": "Snaredrum",
-          "osc1": {
-            "wave": "sine",
-            "hz": 118,
-            "level": 0.84,
-            "decay": 112,
-            "pitch": 48,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1100,
-            "level": 0.43,
-            "decay": 420,
-            "pitch": 0,
-            "curve": 2,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 1,
-          "cutoff": 620,
-          "resonance": 0.1,
-          "drive": 0.18,
-          "drive_mix": 0.14,
-          "fm": 0.12,
-          "fm_env": 0.45
-        },
-        {
-          "name": "Ion Hex Tom",
-          "role": "Tom",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 116,
+            "wave": "wt_body",
+            "hz": 57,
             "level": 0.87,
-            "decay": 220,
-            "pitch": 29,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 237.79999999999998,
-            "level": 0.11,
-            "decay": 38,
-            "pitch": 10,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 0.45,
-          "fm_env": 0.7,
-          "pan": 0.1,
-          "drive": 0.12,
-          "drive_mix": 0.08
-        },
-        {
-          "name": "Ion Closed Hat",
-          "role": "Hihat",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 1450,
-            "level": 0.1,
-            "decay": 12,
-            "pitch": 0,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1750,
-            "level": 0.67,
-            "decay": 60,
-            "pitch": 0,
-            "curve": 4,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 2,
-          "cutoff": 6200,
-          "resonance": 0.06,
-          "pan": -0.07,
-          "fm": 0.2,
-          "ring": 0.08
-        },
-        {
-          "name": "Ion Orbit Zap",
-          "role": "Laserzap / FX",
-          "osc1": {
-            "wave": "sine",
-            "hz": 84,
-            "level": 0.79,
-            "decay": 240,
-            "pitch": 84,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 226.8,
-            "level": 0.12,
-            "decay": 55,
-            "pitch": 18,
-            "curve": 4,
-            "attack": 0
-          },
-          "fm": 2.0,
-          "fm_env": 2.4,
-          "ring": 0.08,
-          "pan": 0.18,
-          "drive": 0.2,
-          "drive_mix": 0.15
-        }
-      ]
-    },
-    {
-      "name": "Neon Transit",
-      "character": "TRI-Kick 29 Hz / +66 st, elektronische Snare mit 330 ms Noise und markantem Laser",
-      "voices": [
-        {
-          "name": "Neon Gravity Kick",
-          "role": "Bassdrum",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 29,
-            "level": 0.88,
-            "decay": 235,
-            "pitch": 66,
-            "curve": 5,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 53,
-            "level": 0.47,
-            "decay": 275,
-            "pitch": 9,
-            "curve": 4,
-            "attack": 0
-          },
-          "drive": 0.215,
-          "drive_mix": 0.185,
-          "fm": 0.12,
-          "fm_env": 0.4
-        },
-        {
-          "name": "Neon Clave",
-          "role": "Rimshot / Percussion",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 403,
-            "level": 0.72,
-            "decay": 29,
-            "pitch": 7,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 933,
-            "level": 0.155,
-            "decay": 19,
-            "pitch": 0,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 0.75,
-          "fm_env": 0.75,
-          "ring": 0.13,
-          "pan": 0.14,
-          "drive": 0.22,
-          "drive_mix": 0.1
-        },
-        {
-          "name": "Neon Plasma Snare",
-          "role": "Snaredrum",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 142,
-            "level": 0.87,
-            "decay": 95,
-            "pitch": 36,
-            "curve": 5,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1100,
-            "level": 0.45,
-            "decay": 330,
-            "pitch": 0,
-            "curve": 2,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 1,
-          "cutoff": 760,
-          "resonance": 0.125,
-          "drive": 0.21,
-          "drive_mix": 0.165,
-          "fm": 0.25,
-          "fm_env": 0.8
-        },
-        {
-          "name": "Neon Hex Tom",
-          "role": "Tom",
-          "osc1": {
-            "wave": "sine",
-            "hz": 146,
-            "level": 0.87,
-            "decay": 180,
-            "pitch": 24,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 214.62,
-            "level": 0.11,
-            "decay": 47,
-            "pitch": 10,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 0.8,
-          "fm_env": 1.15,
-          "pan": -0.1,
-          "drive": 0.12,
-          "drive_mix": 0.08
-        },
-        {
-          "name": "Neon Closed Hat",
-          "role": "Hihat",
-          "osc1": {
-            "wave": "pulse25",
-            "hz": 1530,
-            "level": 0.1,
-            "decay": 15,
-            "pitch": 0,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1750,
-            "level": 0.67,
-            "decay": 48,
-            "pitch": 0,
-            "curve": 3,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 2,
-          "cutoff": 7100,
-          "resonance": 0.06,
-          "pan": 0.08,
-          "fm": 0.35,
-          "ring": 0
-        },
-        {
-          "name": "Neon Photon Call",
-          "role": "Laserzap / FX",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 105,
-            "level": 0.79,
-            "decay": 190,
-            "pitch": 72,
-            "curve": 3,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 330.75000000000006,
-            "level": 0.145,
-            "decay": 77,
-            "pitch": 24,
-            "curve": 4,
-            "attack": 0
-          },
-          "fm": 2.65,
-          "fm_env": 3.3,
-          "ring": 0.14,
-          "pan": -0.18,
-          "drive": 0.2,
-          "drive_mix": 0.15
-        }
-      ]
-    },
-    {
-      "name": "Sub Assembly",
-      "character": "SINE-Kick 20 Hz / +90 st, elektronische Snare mit 560 ms Noise und markantem Laser",
-      "voices": [
-        {
-          "name": "Sub Gravity Kick",
-          "role": "Bassdrum",
-          "osc1": {
-            "wave": "sine",
-            "hz": 20,
-            "level": 0.9199999999999999,
-            "decay": 185,
-            "pitch": 90,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 41,
-            "level": 0.62,
-            "decay": 430,
-            "pitch": 12,
-            "curve": 4,
-            "attack": 0
-          },
-          "drive": 0.25,
-          "drive_mix": 0.21000000000000002,
-          "fm": 0,
-          "fm_env": 0
-        },
-        {
-          "name": "Sub Block",
-          "role": "Rimshot / Percussion",
-          "osc1": {
-            "wave": "pulse25",
-            "hz": 426,
-            "level": 0.72,
-            "decay": 34,
-            "pitch": 9,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 976,
-            "level": 0.18,
-            "decay": 26,
-            "pitch": 0,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.05,
-          "fm_env": 1.1,
-          "ring": 0.2,
-          "pan": -0.16,
-          "drive": 0.22,
-          "drive_mix": 0.1
-        },
-        {
-          "name": "Sub Plasma Snare",
-          "role": "Snaredrum",
-          "osc1": {
-            "wave": "sine",
-            "hz": 104,
-            "level": 0.8999999999999999,
-            "decay": 130,
-            "pitch": 60,
-            "curve": 5,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1100,
-            "level": 0.4,
-            "decay": 560,
-            "pitch": 0,
-            "curve": 2,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 1,
-          "cutoff": 900,
-          "resonance": 0.15000000000000002,
-          "drive": 0.24,
-          "drive_mix": 0.19,
-          "fm": 0.38,
-          "fm_env": 1.15
-        },
-        {
-          "name": "Sub Hex Tom",
-          "role": "Tom",
-          "osc1": {
-            "wave": "sine",
-            "hz": 91,
-            "level": 0.87,
-            "decay": 285,
-            "pitch": 33,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 186.54999999999998,
-            "level": 0.11,
-            "decay": 56,
-            "pitch": 10,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.15,
-          "fm_env": 1.6,
-          "pan": 0.1,
-          "drive": 0.12,
-          "drive_mix": 0.08
-        },
-        {
-          "name": "Sub Closed Hat",
-          "role": "Hihat",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 1610,
-            "level": 0.1,
-            "decay": 18,
-            "pitch": 0,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1750,
-            "level": 0.67,
-            "decay": 68,
-            "pitch": 0,
-            "curve": 3,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 2,
-          "cutoff": 5800,
-          "resonance": 0.06,
-          "pan": -0.07,
-          "fm": 0.5,
-          "ring": 0
-        },
-        {
-          "name": "Sub Data Ray",
-          "role": "Laserzap / FX",
-          "osc1": {
-            "wave": "sine",
-            "hz": 130,
-            "level": 0.79,
-            "decay": 285,
-            "pitch": 66,
-            "curve": 3,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sh",
-            "hz": 468.0,
-            "level": 0.16999999999999998,
-            "decay": 99,
-            "pitch": 30,
-            "curve": 4,
-            "attack": 0
-          },
-          "fm": 3.3,
-          "fm_env": 4.2,
-          "ring": 0.2,
-          "pan": 0.18,
-          "drive": 0.2,
-          "drive_mix": 0.15
-        }
-      ]
-    },
-    {
-      "name": "Chrome Grid",
-      "character": "TRI2-Kick 27 Hz / +78 st, elektronische Snare mit 390 ms Noise und markantem Laser",
-      "voices": [
-        {
-          "name": "Chrome Gravity Kick",
-          "role": "Bassdrum",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 27,
-            "level": 0.84,
-            "decay": 250,
-            "pitch": 78,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 49,
-            "level": 0.5,
-            "decay": 320,
-            "pitch": 15,
-            "curve": 4,
-            "attack": 0
-          },
-          "drive": 0.28500000000000003,
-          "drive_mix": 0.16,
-          "fm": 0.35,
-          "fm_env": 0.8
-        },
-        {
-          "name": "Chrome Tick",
-          "role": "Rimshot / Percussion",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 449,
-            "level": 0.72,
-            "decay": 39,
-            "pitch": 11,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1019,
-            "level": 0.20500000000000002,
-            "decay": 12,
-            "pitch": 0,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.3499999999999999,
-          "fm_env": 1.4499999999999997,
-          "ring": 0.06,
-          "pan": 0.14,
-          "drive": 0.22,
-          "drive_mix": 0.1,
-          "bits": 12,
-          "khz": 22,
-          "crush_mix": 0.14
-        },
-        {
-          "name": "Chrome Plasma Snare",
-          "role": "Snaredrum",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 154,
-            "level": 0.84,
-            "decay": 105,
-            "pitch": 42,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1100,
-            "level": 0.47,
-            "decay": 390,
-            "pitch": 0,
-            "curve": 2,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 1,
-          "cutoff": 1040,
-          "resonance": 0.1,
-          "drive": 0.27,
-          "drive_mix": 0.14,
-          "fm": 0.51,
-          "fm_env": 0.45
-        },
-        {
-          "name": "Chrome Hex Tom",
-          "role": "Tom",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 132,
-            "level": 0.87,
-            "decay": 205,
-            "pitch": 36,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 194.04,
-            "level": 0.11,
-            "decay": 65,
-            "pitch": 10,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.4999999999999998,
-          "fm_env": 2.05,
-          "pan": -0.1,
-          "drive": 0.12,
-          "drive_mix": 0.08
-        },
-        {
-          "name": "Chrome Closed Hat",
-          "role": "Hihat",
-          "osc1": {
-            "wave": "pulse25",
-            "hz": 1690,
-            "level": 0.1,
-            "decay": 12,
-            "pitch": 0,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1750,
-            "level": 0.67,
-            "decay": 45,
-            "pitch": 0,
-            "curve": 4,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 2,
-          "cutoff": 8200,
-          "resonance": 0.06,
-          "pan": 0.08,
-          "fm": 0.6499999999999999,
-          "ring": 0.08
-        },
-        {
-          "name": "Chrome Plasma Shot",
-          "role": "Laserzap / FX",
-          "osc1": {
-            "wave": "vowel",
-            "hz": 75,
-            "level": 0.79,
-            "decay": 225,
-            "pitch": 90,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 202.5,
-            "level": 0.12,
-            "decay": 121,
-            "pitch": 36,
-            "curve": 4,
-            "attack": 0
-          },
-          "fm": 3.95,
-          "fm_env": 5.1,
-          "ring": 0.08,
-          "pan": -0.18,
-          "drive": 0.2,
-          "drive_mix": 0.15,
-          "bits": 11,
-          "khz": 25,
-          "crush_mix": 0.14
-        }
-      ]
-    },
-    {
-      "name": "Red Vector",
-      "character": "TRI-Kick 34 Hz / +60 st, elektronische Snare mit 300 ms Noise und markantem Laser",
-      "voices": [
-        {
-          "name": "Red Gravity Kick",
-          "role": "Bassdrum",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 34,
-            "level": 0.88,
-            "decay": 190,
-            "pitch": 60,
-            "curve": 5,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 60,
-            "level": 0.43,
-            "decay": 255,
-            "pitch": 6,
-            "curve": 4,
-            "attack": 0
-          },
-          "drive": 0.18,
-          "drive_mix": 0.185,
-          "fm": 0.15,
-          "fm_env": 0.3
-        },
-        {
-          "name": "Red Rim",
-          "role": "Rimshot / Percussion",
-          "osc1": {
-            "wave": "sine",
-            "hz": 472,
-            "level": 0.72,
-            "decay": 44,
-            "pitch": 5,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 1062,
-            "level": 0.13,
-            "decay": 19,
-            "pitch": 0,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.65,
-          "fm_env": 0.4,
-          "ring": 0.13,
-          "pan": -0.16,
-          "drive": 0.22,
-          "drive_mix": 0.1
-        },
-        {
-          "name": "Red Plasma Snare",
-          "role": "Snaredrum",
-          "osc1": {
-            "wave": "sine",
-            "hz": 166,
-            "level": 0.87,
-            "decay": 88,
-            "pitch": 30,
-            "curve": 5,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1100,
-            "level": 0.46,
-            "decay": 300,
-            "pitch": 0,
-            "curve": 2,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 1,
-          "cutoff": 1180,
-          "resonance": 0.125,
-          "drive": 0.18,
-          "drive_mix": 0.165,
-          "fm": 0.12,
-          "fm_env": 0.8
-        },
-        {
-          "name": "Red Hex Tom",
-          "role": "Tom",
-          "osc1": {
-            "wave": "sine",
-            "hz": 164,
-            "level": 0.87,
-            "decay": 165,
-            "pitch": 39,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 336.2,
-            "level": 0.11,
-            "decay": 74,
-            "pitch": 10,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.8499999999999999,
-          "fm_env": 0.7,
-          "pan": 0.1,
-          "drive": 0.12,
-          "drive_mix": 0.08
-        },
-        {
-          "name": "Red Closed Hat",
-          "role": "Hihat",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 1770,
-            "level": 0.1,
-            "decay": 15,
-            "pitch": 0,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1750,
-            "level": 0.67,
-            "decay": 52,
-            "pitch": 0,
-            "curve": 3,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 2,
-          "cutoff": 6500,
-          "resonance": 0.06,
-          "pan": -0.07,
-          "fm": 0.2,
-          "ring": 0
-        },
-        {
-          "name": "Red Quasar Zap",
-          "role": "Laserzap / FX",
-          "osc1": {
-            "wave": "pulse25",
-            "hz": 180,
-            "level": 0.79,
-            "decay": 165,
-            "pitch": 60,
-            "curve": 3,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 567.0000000000001,
-            "level": 0.145,
-            "decay": 143,
-            "pitch": 18,
-            "curve": 4,
-            "attack": 0
-          },
-          "fm": 4.6,
-          "fm_env": 2.4,
-          "ring": 0.14,
-          "pan": 0.18,
-          "drive": 0.2,
-          "drive_mix": 0.15
-        }
-      ]
-    },
-    {
-      "name": "Motor Pulse",
-      "character": "TRI-Kick 25 Hz / +72 st, elektronische Snare mit 440 ms Noise und markantem Laser",
-      "voices": [
-        {
-          "name": "Motor Gravity Kick",
-          "role": "Bassdrum",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 25,
-            "level": 0.9199999999999999,
-            "decay": 260,
-            "pitch": 72,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 48,
-            "level": 0.52,
-            "decay": 350,
-            "pitch": 9,
-            "curve": 4,
-            "attack": 0
-          },
-          "drive": 0.215,
-          "drive_mix": 0.21000000000000002,
-          "fm": 0,
-          "fm_env": 0
-        },
-        {
-          "name": "Motor Clave",
-          "role": "Rimshot / Percussion",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 495,
-            "level": 0.72,
-            "decay": 24,
-            "pitch": 7,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 1105,
-            "level": 0.155,
-            "decay": 26,
-            "pitch": 0,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 0.45,
-          "fm_env": 0.75,
-          "ring": 0.2,
-          "pan": 0.14,
-          "drive": 0.22,
-          "drive_mix": 0.1
-        },
-        {
-          "name": "Motor Plasma Snare",
-          "role": "Snaredrum",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 126,
-            "level": 0.8999999999999999,
-            "decay": 118,
-            "pitch": 45,
-            "curve": 5,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1100,
-            "level": 0.42,
-            "decay": 440,
-            "pitch": 0,
-            "curve": 2,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 1,
-          "cutoff": 1320,
-          "resonance": 0.15000000000000002,
-          "drive": 0.21,
-          "drive_mix": 0.19,
-          "fm": 0.25,
-          "fm_env": 1.15
-        },
-        {
-          "name": "Motor Hex Tom",
-          "role": "Tom",
-          "osc1": {
-            "wave": "sine",
-            "hz": 126,
-            "level": 0.87,
-            "decay": 240,
-            "pitch": 25,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 185.22,
-            "level": 0.11,
-            "decay": 38,
-            "pitch": 10,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 0.45,
-          "fm_env": 1.15,
-          "pan": -0.1,
-          "drive": 0.12,
-          "drive_mix": 0.08
-        },
-        {
-          "name": "Motor Closed Hat",
-          "role": "Hihat",
-          "osc1": {
-            "wave": "pulse25",
-            "hz": 1850,
-            "level": 0.1,
-            "decay": 18,
-            "pitch": 0,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1750,
-            "level": 0.67,
-            "decay": 65,
-            "pitch": 0,
-            "curve": 3,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 2,
-          "cutoff": 6000,
-          "resonance": 0.06,
-          "pan": 0.08,
-          "fm": 0.35,
-          "ring": 0
-        },
-        {
-          "name": "Motor Orbit Zap",
-          "role": "Laserzap / FX",
-          "osc1": {
-            "wave": "sine",
-            "hz": 96,
-            "level": 0.79,
-            "decay": 260,
-            "pitch": 78,
-            "curve": 3,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 345.6,
-            "level": 0.16999999999999998,
-            "decay": 55,
-            "pitch": 24,
-            "curve": 4,
-            "attack": 0
-          },
-          "fm": 5.25,
-          "fm_env": 3.3,
-          "ring": 0.2,
-          "pan": -0.18,
-          "drive": 0.2,
-          "drive_mix": 0.15
-        }
-      ]
-    },
-    {
-      "name": "Orbit Control",
-      "character": "SINE-Kick 22 Hz / +84 st, elektronische Snare mit 610 ms Noise und markantem Laser",
-      "voices": [
-        {
-          "name": "Orbit Gravity Kick",
-          "role": "Bassdrum",
-          "osc1": {
-            "wave": "sine",
-            "hz": 22,
-            "level": 0.84,
-            "decay": 220,
-            "pitch": 84,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 43,
-            "level": 0.58,
-            "decay": 410,
-            "pitch": 12,
-            "curve": 4,
-            "attack": 0
-          },
-          "drive": 0.25,
-          "drive_mix": 0.16,
-          "fm": 0.12,
-          "fm_env": 0.4
-        },
-        {
-          "name": "Orbit Block",
-          "role": "Rimshot / Percussion",
-          "osc1": {
-            "wave": "pulse25",
-            "hz": 518,
-            "level": 0.72,
-            "decay": 29,
-            "pitch": 9,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1148,
-            "level": 0.18,
-            "decay": 12,
-            "pitch": 0,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 0.75,
-          "fm_env": 1.1,
-          "ring": 0.06,
-          "pan": -0.16,
-          "drive": 0.22,
-          "drive_mix": 0.1
-        },
-        {
-          "name": "Orbit Plasma Snare",
-          "role": "Snaredrum",
-          "osc1": {
-            "wave": "sine",
-            "hz": 110,
-            "level": 0.84,
-            "decay": 140,
-            "pitch": 54,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1100,
-            "level": 0.38,
-            "decay": 610,
-            "pitch": 0,
-            "curve": 2,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 1,
-          "cutoff": 620,
-          "resonance": 0.1,
-          "drive": 0.24,
-          "drive_mix": 0.14,
-          "fm": 0.38,
-          "fm_env": 0.45
-        },
-        {
-          "name": "Orbit Hex Tom",
-          "role": "Tom",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 104,
-            "level": 0.87,
-            "decay": 300,
-            "pitch": 30,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 213.2,
-            "level": 0.11,
-            "decay": 47,
-            "pitch": 10,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 0.8,
-          "fm_env": 1.6,
-          "pan": 0.1,
-          "drive": 0.12,
-          "drive_mix": 0.08
-        },
-        {
-          "name": "Orbit Closed Hat",
-          "role": "Hihat",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 1450,
-            "level": 0.1,
-            "decay": 12,
-            "pitch": 0,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1750,
-            "level": 0.67,
-            "decay": 58,
-            "pitch": 0,
-            "curve": 4,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 2,
-          "cutoff": 7400,
-          "resonance": 0.06,
-          "pan": -0.07,
-          "fm": 0.5,
-          "ring": 0.08
-        },
-        {
-          "name": "Orbit Photon Call",
-          "role": "Laserzap / FX",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 110,
-            "level": 0.79,
-            "decay": 310,
-            "pitch": 72,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 297.0,
-            "level": 0.12,
-            "decay": 77,
-            "pitch": 30,
-            "curve": 4,
-            "attack": 0
-          },
-          "fm": 2.0,
-          "fm_env": 4.2,
-          "ring": 0.08,
-          "pan": 0.18,
-          "drive": 0.2,
-          "drive_mix": 0.15
-        }
-      ]
-    },
-    {
-      "name": "Magnetic Tape",
-      "character": "TRI2-Kick 30 Hz / +54 st, elektronische Snare mit 520 ms Noise und markantem Laser",
-      "voices": [
-        {
-          "name": "Magnetic Gravity Kick",
-          "role": "Bassdrum",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 30,
-            "level": 0.88,
-            "decay": 330,
-            "pitch": 54,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 45,
-            "level": 0.46,
-            "decay": 390,
-            "pitch": 15,
-            "curve": 4,
-            "attack": 0
-          },
-          "drive": 0.28500000000000003,
-          "drive_mix": 0.185,
-          "fm": 0,
-          "fm_env": 0
-        },
-        {
-          "name": "Magnetic Tick",
-          "role": "Rimshot / Percussion",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 541,
-            "level": 0.72,
-            "decay": 34,
-            "pitch": 11,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 1191,
-            "level": 0.20500000000000002,
-            "decay": 19,
-            "pitch": 0,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.05,
-          "fm_env": 1.4499999999999997,
-          "ring": 0.13,
-          "pan": 0.14,
-          "drive": 0.1,
-          "drive_mix": 0.08,
-          "fuzz": true
-        },
-        {
-          "name": "Magnetic Plasma Snare",
-          "role": "Snaredrum",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 134,
-            "level": 0.87,
-            "decay": 145,
-            "pitch": 33,
-            "curve": 5,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1100,
-            "level": 0.38,
-            "decay": 520,
-            "pitch": 0,
-            "curve": 1,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 1,
-          "cutoff": 760,
-          "resonance": 0.125,
-          "drive": 0.27,
-          "drive_mix": 0.165,
-          "fm": 0.51,
-          "fm_env": 0.8
-        },
-        {
-          "name": "Magnetic Hex Tom",
-          "role": "Tom",
-          "osc1": {
-            "wave": "sine",
-            "hz": 120,
-            "level": 0.87,
-            "decay": 255,
-            "pitch": 27,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 176.4,
-            "level": 0.11,
-            "decay": 56,
-            "pitch": 10,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.15,
-          "fm_env": 2.05,
-          "pan": -0.1,
-          "drive": 0.12,
-          "drive_mix": 0.08
-        },
-        {
-          "name": "Magnetic Closed Hat",
-          "role": "Hihat",
-          "osc1": {
-            "wave": "pulse25",
-            "hz": 1530,
-            "level": 0.1,
-            "decay": 15,
-            "pitch": 0,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1750,
-            "level": 0.67,
-            "decay": 72,
-            "pitch": 0,
-            "curve": 3,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 2,
-          "cutoff": 5300,
-          "resonance": 0.06,
-          "pan": 0.08,
-          "fm": 0.6499999999999999,
-          "ring": 0
-        },
-        {
-          "name": "Magnetic Reverse Ping",
-          "role": "Laserzap / FX",
-          "osc1": {
-            "wave": "sine",
-            "hz": 360,
-            "level": 0.79,
-            "decay": 330,
-            "pitch": -24,
-            "curve": 3,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sh",
-            "hz": 1134.0000000000002,
-            "level": 0.145,
-            "decay": 99,
-            "pitch": 36,
-            "curve": 4,
-            "attack": 0
-          },
-          "fm": 2.65,
-          "fm_env": 5.1,
-          "ring": 0.14,
-          "pan": -0.18,
-          "drive": 0.2,
-          "drive_mix": 0.15
-        }
-      ]
-    },
-    {
-      "name": "Synapse Wire",
-      "character": "TRI-Kick 23 Hz / +90 st, elektronische Snare mit 360 ms Noise und markantem Laser",
-      "voices": [
-        {
-          "name": "Synapse Gravity Kick",
-          "role": "Bassdrum",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 23,
-            "level": 0.9199999999999999,
-            "decay": 175,
-            "pitch": 90,
-            "curve": 7,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 50,
-            "level": 0.49,
-            "decay": 290,
-            "pitch": 6,
-            "curve": 4,
-            "attack": 0
-          },
-          "drive": 0.18,
-          "drive_mix": 0.21000000000000002,
-          "fm": 0.35,
-          "fm_env": 0.8,
-          "sync": 0.18,
-          "ring": 0.035
-        },
-        {
-          "name": "Synapse Rim",
-          "role": "Rimshot / Percussion",
-          "osc1": {
-            "wave": "sine",
-            "hz": 564,
-            "level": 0.72,
-            "decay": 39,
-            "pitch": 5,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 1234,
-            "level": 0.13,
-            "decay": 26,
-            "pitch": 0,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.3499999999999999,
-          "fm_env": 0.4,
-          "ring": 0.2,
-          "pan": -0.16,
-          "drive": 0.22,
-          "drive_mix": 0.1,
-          "bits": 12,
-          "khz": 22,
-          "crush_mix": 0.14
-        },
-        {
-          "name": "Synapse Plasma Snare",
-          "role": "Snaredrum",
-          "osc1": {
-            "wave": "sine",
-            "hz": 96,
-            "level": 0.8999999999999999,
-            "decay": 90,
-            "pitch": 66,
-            "curve": 5,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1100,
-            "level": 0.46,
-            "decay": 360,
-            "pitch": 0,
-            "curve": 2,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 1,
-          "cutoff": 900,
-          "resonance": 0.15000000000000002,
-          "drive": 0.18,
-          "drive_mix": 0.19,
-          "fm": 0.12,
-          "fm_env": 1.15
-        },
-        {
-          "name": "Synapse Hex Tom",
-          "role": "Tom",
-          "osc1": {
-            "wave": "sine",
-            "hz": 152,
-            "level": 0.87,
-            "decay": 185,
-            "pitch": 42,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 311.59999999999997,
-            "level": 0.11,
-            "decay": 65,
-            "pitch": 10,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.4999999999999998,
-          "fm_env": 0.7,
-          "pan": 0.1,
-          "drive": 0.12,
-          "drive_mix": 0.08
-        },
-        {
-          "name": "Synapse Closed Hat",
-          "role": "Hihat",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 1610,
-            "level": 0.1,
-            "decay": 18,
-            "pitch": 0,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1750,
-            "level": 0.67,
-            "decay": 42,
-            "pitch": 0,
-            "curve": 3,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 2,
-          "cutoff": 8700,
-          "resonance": 0.06,
-          "pan": -0.07,
-          "fm": 0.2,
-          "ring": 0
-        },
-        {
-          "name": "Synapse Plasma Shot",
-          "role": "Laserzap / FX",
-          "osc1": {
-            "wave": "vowel",
-            "hz": 68,
-            "level": 0.79,
-            "decay": 185,
-            "pitch": 90,
-            "curve": 3,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 244.8,
-            "level": 0.16999999999999998,
-            "decay": 121,
-            "pitch": 18,
-            "curve": 4,
-            "attack": 0
-          },
-          "fm": 3.3,
-          "fm_env": 2.4,
-          "ring": 0.2,
-          "pan": 0.18,
-          "drive": 0.2,
-          "drive_mix": 0.15,
-          "bits": 13,
-          "khz": 16,
-          "crush_mix": 0.14
-        }
-      ]
-    },
-    {
-      "name": "Concrete Code",
-      "character": "TRI-Kick 21 Hz / +84 st, elektronische Snare mit 460 ms Noise und markantem Laser",
-      "voices": [
-        {
-          "name": "Concrete Gravity Kick",
-          "role": "Bassdrum",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 21,
-            "level": 0.84,
-            "decay": 210,
-            "pitch": 84,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 42,
-            "level": 0.61,
-            "decay": 380,
-            "pitch": 9,
-            "curve": 4,
-            "attack": 0
-          },
-          "drive": 0.215,
-          "drive_mix": 0.16,
-          "fm": 0.15,
-          "fm_env": 0.3
-        },
-        {
-          "name": "Concrete Clave",
-          "role": "Rimshot / Percussion",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 587,
-            "level": 0.72,
-            "decay": 44,
-            "pitch": 7,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1277,
-            "level": 0.155,
-            "decay": 12,
-            "pitch": 0,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.65,
-          "fm_env": 0.75,
-          "ring": 0.06,
-          "pan": 0.14,
-          "drive": 0.22,
-          "drive_mix": 0.1
-        },
-        {
-          "name": "Concrete Plasma Snare",
-          "role": "Snaredrum",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 108,
-            "level": 0.84,
-            "decay": 108,
-            "pitch": 60,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1100,
-            "level": 0.43,
-            "decay": 460,
-            "pitch": 0,
-            "curve": 2,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 1,
-          "cutoff": 1040,
-          "resonance": 0.1,
-          "drive": 0.21,
-          "drive_mix": 0.14,
-          "fm": 0.25,
-          "fm_env": 0.45
-        },
-        {
-          "name": "Concrete Hex Tom",
-          "role": "Tom",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 86,
-            "level": 0.87,
-            "decay": 270,
-            "pitch": 36,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 126.42,
-            "level": 0.11,
-            "decay": 74,
-            "pitch": 10,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.8499999999999999,
-          "fm_env": 1.15,
-          "pan": -0.1,
-          "drive": 0.12,
-          "drive_mix": 0.08
-        },
-        {
-          "name": "Concrete Closed Hat",
-          "role": "Hihat",
-          "osc1": {
-            "wave": "pulse25",
-            "hz": 1690,
-            "level": 0.1,
-            "decay": 12,
-            "pitch": 0,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1750,
-            "level": 0.67,
-            "decay": 56,
-            "pitch": 0,
-            "curve": 4,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 2,
-          "cutoff": 6600,
-          "resonance": 0.06,
-          "pan": 0.08,
-          "fm": 0.35,
-          "ring": 0.08
-        },
-        {
-          "name": "Concrete Quasar Zap",
-          "role": "Laserzap / FX",
-          "osc1": {
-            "wave": "pulse25",
-            "hz": 100,
-            "level": 0.79,
-            "decay": 250,
-            "pitch": 84,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 270.0,
-            "level": 0.12,
-            "decay": 143,
-            "pitch": 24,
-            "curve": 4,
-            "attack": 0
-          },
-          "fm": 3.95,
-          "fm_env": 3.3,
-          "ring": 0.08,
-          "pan": -0.18,
-          "drive": 0.2,
-          "drive_mix": 0.15
-        }
-      ]
-    },
-    {
-      "name": "Glass Circuit",
-      "character": "TRI-Kick 36 Hz / +48 st, elektronische Snare mit 280 ms Noise und markantem Laser",
-      "voices": [
-        {
-          "name": "Glass Gravity Kick",
-          "role": "Bassdrum",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 36,
-            "level": 0.88,
-            "decay": 180,
-            "pitch": 48,
-            "curve": 5,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 63,
-            "level": 0.4,
-            "decay": 230,
-            "pitch": 12,
-            "curve": 4,
-            "attack": 0
-          },
-          "drive": 0.25,
-          "drive_mix": 0.185,
-          "fm": 0,
-          "fm_env": 0
-        },
-        {
-          "name": "Glass Block",
-          "role": "Rimshot / Percussion",
-          "osc1": {
-            "wave": "pulse25",
-            "hz": 380,
-            "level": 0.72,
-            "decay": 24,
-            "pitch": 9,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 1320,
-            "level": 0.18,
-            "decay": 19,
-            "pitch": 0,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 0.45,
-          "fm_env": 1.1,
-          "ring": 0.13,
-          "pan": -0.16,
-          "drive": 0.22,
-          "drive_mix": 0.1
-        },
-        {
-          "name": "Glass Plasma Snare",
-          "role": "Snaredrum",
-          "osc1": {
-            "wave": "sine",
-            "hz": 178,
-            "level": 0.87,
-            "decay": 80,
-            "pitch": 27,
-            "curve": 5,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1100,
-            "level": 0.49,
-            "decay": 280,
-            "pitch": 0,
-            "curve": 2,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 1,
-          "cutoff": 1180,
-          "resonance": 0.125,
-          "drive": 0.24,
-          "drive_mix": 0.165,
-          "fm": 0.38,
-          "fm_env": 0.8
-        },
-        {
-          "name": "Glass Hex Tom",
-          "role": "Tom",
-          "osc1": {
-            "wave": "sine",
-            "hz": 178,
-            "level": 0.87,
-            "decay": 150,
-            "pitch": 32,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 364.9,
-            "level": 0.11,
-            "decay": 38,
-            "pitch": 10,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 0.45,
-          "fm_env": 1.6,
-          "pan": 0.1,
-          "drive": 0.12,
-          "drive_mix": 0.08
-        },
-        {
-          "name": "Glass Closed Hat",
-          "role": "Hihat",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 1770,
-            "level": 0.1,
-            "decay": 15,
-            "pitch": 0,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1750,
-            "level": 0.67,
-            "decay": 40,
-            "pitch": 0,
-            "curve": 3,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 2,
-          "cutoff": 9000,
-          "resonance": 0.06,
-          "pan": -0.07,
-          "fm": 0.5,
-          "ring": 0
-        },
-        {
-          "name": "Glass Reverse Ping",
-          "role": "Laserzap / FX",
-          "osc1": {
-            "wave": "sine",
-            "hz": 680,
-            "level": 0.79,
-            "decay": 170,
-            "pitch": -36,
-            "curve": 3,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 1900,
-            "level": 0.145,
-            "decay": 55,
-            "pitch": 30,
-            "curve": 4,
-            "attack": 0
-          },
-          "fm": 4.6,
-          "fm_env": 4.2,
-          "ring": 0.14,
-          "pan": 0.18,
-          "drive": 0.2,
-          "drive_mix": 0.15
-        }
-      ]
-    },
-    {
-      "name": "Night Relay",
-      "character": "SINE-Kick 20 Hz / +90 st, elektronische Snare mit 640 ms Noise und markantem Laser",
-      "voices": [
-        {
-          "name": "Night Gravity Kick",
-          "role": "Bassdrum",
-          "osc1": {
-            "wave": "sine",
-            "hz": 20,
-            "level": 0.9199999999999999,
-            "decay": 235,
-            "pitch": 90,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 40,
-            "level": 0.59,
-            "decay": 455,
-            "pitch": 15,
-            "curve": 4,
-            "attack": 0
-          },
-          "drive": 0.28500000000000003,
-          "drive_mix": 0.21000000000000002,
-          "fm": 0.12,
-          "fm_env": 0.4
-        },
-        {
-          "name": "Night Tick",
-          "role": "Rimshot / Percussion",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 403,
-            "level": 0.72,
-            "decay": 29,
-            "pitch": 11,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 1363,
-            "level": 0.20500000000000002,
-            "decay": 26,
-            "pitch": 0,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 0.75,
-          "fm_env": 1.4499999999999997,
-          "ring": 0.2,
-          "pan": 0.14,
-          "drive": 0.22,
-          "drive_mix": 0.1
-        },
-        {
-          "name": "Night Plasma Snare",
-          "role": "Snaredrum",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 101,
-            "level": 0.8999999999999999,
-            "decay": 150,
-            "pitch": 63,
-            "curve": 5,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1100,
-            "level": 0.37,
-            "decay": 640,
-            "pitch": 0,
-            "curve": 2,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 1,
-          "cutoff": 1320,
-          "resonance": 0.15000000000000002,
-          "drive": 0.27,
-          "drive_mix": 0.19,
-          "fm": 0.51,
-          "fm_env": 1.15
-        },
-        {
-          "name": "Night Hex Tom",
-          "role": "Tom",
-          "osc1": {
-            "wave": "sine",
-            "hz": 98,
-            "level": 0.87,
-            "decay": 320,
-            "pitch": 27,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 144.06,
-            "level": 0.11,
-            "decay": 47,
-            "pitch": 10,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 0.8,
-          "fm_env": 2.05,
-          "pan": -0.1,
-          "drive": 0.12,
-          "drive_mix": 0.08
-        },
-        {
-          "name": "Night Closed Hat",
-          "role": "Hihat",
-          "osc1": {
-            "wave": "pulse25",
-            "hz": 1850,
-            "level": 0.1,
-            "decay": 18,
-            "pitch": 0,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1750,
-            "level": 0.67,
-            "decay": 75,
-            "pitch": 0,
-            "curve": 3,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 2,
-          "cutoff": 5600,
-          "resonance": 0.06,
-          "pan": 0.08,
-          "fm": 0.6499999999999999,
-          "ring": 0
-        },
-        {
-          "name": "Night Photon Call",
-          "role": "Laserzap / FX",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 80,
-            "level": 0.79,
-            "decay": 350,
-            "pitch": 90,
-            "curve": 3,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 288.0,
-            "level": 0.16999999999999998,
-            "decay": 77,
-            "pitch": 36,
-            "curve": 4,
-            "attack": 0
-          },
-          "fm": 5.25,
-          "fm_env": 5.1,
-          "ring": 0.2,
-          "pan": -0.18,
-          "drive": 0.2,
-          "drive_mix": 0.15
-        }
-      ]
-    },
-    {
-      "name": "Servo Room",
-      "character": "TRI-Kick 28 Hz / +72 st, elektronische Snare mit 400 ms Noise und markantem Laser",
-      "voices": [
-        {
-          "name": "Servo Gravity Kick",
-          "role": "Bassdrum",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 28,
-            "level": 0.84,
-            "decay": 245,
-            "pitch": 72,
-            "curve": 5,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 51,
-            "level": 0.48,
-            "decay": 310,
-            "pitch": 6,
-            "curve": 4,
-            "attack": 0
-          },
-          "drive": 0.18,
-          "drive_mix": 0.16,
-          "fm": 0,
-          "fm_env": 0
-        },
-        {
-          "name": "Servo Rim",
-          "role": "Rimshot / Percussion",
-          "osc1": {
-            "wave": "sine",
-            "hz": 426,
-            "level": 0.72,
-            "decay": 34,
-            "pitch": 5,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 890,
-            "level": 0.13,
-            "decay": 12,
-            "pitch": 0,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.05,
-          "fm_env": 0.4,
-          "ring": 0.06,
-          "pan": -0.16,
-          "drive": 0.22,
-          "drive_mix": 0.1
-        },
-        {
-          "name": "Servo Plasma Snare",
-          "role": "Snaredrum",
-          "osc1": {
-            "wave": "sine",
-            "hz": 128,
-            "level": 0.84,
-            "decay": 105,
-            "pitch": 48,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1100,
-            "level": 0.45,
             "decay": 400,
-            "pitch": 0,
-            "curve": 2,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 1,
-          "cutoff": 620,
-          "resonance": 0.1,
-          "drive": 0.18,
-          "drive_mix": 0.14,
-          "fm": 0.12,
-          "fm_env": 0.45
-        },
-        {
-          "name": "Servo Hex Tom",
-          "role": "Tom",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 140,
-            "level": 0.87,
-            "decay": 235,
-            "pitch": 45,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 287.0,
-            "level": 0.11,
-            "decay": 56,
-            "pitch": 10,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.15,
-          "fm_env": 0.7,
-          "pan": 0.1,
-          "drive": 0.12,
-          "drive_mix": 0.08
-        },
-        {
-          "name": "Servo Closed Hat",
-          "role": "Hihat",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 1450,
-            "level": 0.1,
-            "decay": 12,
-            "pitch": 0,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1750,
-            "level": 0.67,
-            "decay": 50,
-            "pitch": 0,
-            "curve": 4,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 2,
-          "cutoff": 7800,
-          "resonance": 0.06,
-          "pan": -0.07,
-          "fm": 0.2,
-          "ring": 0.08
-        },
-        {
-          "name": "Servo Data Ray",
-          "role": "Laserzap / FX",
-          "osc1": {
-            "wave": "sine",
-            "hz": 125,
-            "level": 0.79,
-            "decay": 230,
-            "pitch": 66,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sh",
-            "hz": 337.5,
-            "level": 0.12,
-            "decay": 99,
-            "pitch": 18,
-            "curve": 4,
-            "attack": 0
-          },
-          "fm": 2.0,
-          "fm_env": 2.4,
-          "ring": 0.08,
-          "pan": 0.18,
-          "drive": 0.2,
-          "drive_mix": 0.15
-        }
-      ]
-    },
-    {
-      "name": "Bass Reactor",
-      "character": "SINE-Kick 20 Hz / +90 st, elektronische Snare mit 540 ms Noise und markantem Laser",
-      "voices": [
-        {
-          "name": "Bass Gravity Kick",
-          "role": "Bassdrum",
-          "osc1": {
-            "wave": "sine",
-            "hz": 20,
-            "level": 0.88,
-            "decay": 180,
-            "pitch": 90,
-            "curve": 7,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 39,
-            "level": 0.64,
-            "decay": 470,
-            "pitch": 9,
-            "curve": 4,
-            "attack": 0
-          },
-          "drive": 0.215,
-          "drive_mix": 0.185,
-          "fm": 0.35,
-          "fm_env": 0.8
-        },
-        {
-          "name": "Bass Clave",
-          "role": "Rimshot / Percussion",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 449,
-            "level": 0.72,
-            "decay": 39,
-            "pitch": 7,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 933,
-            "level": 0.155,
-            "decay": 19,
-            "pitch": 0,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.3499999999999999,
-          "fm_env": 0.75,
-          "ring": 0.13,
-          "pan": 0.14,
-          "drive": 0.22,
-          "drive_mix": 0.1
-        },
-        {
-          "name": "Bass Plasma Snare",
-          "role": "Snaredrum",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 92,
-            "level": 0.87,
-            "decay": 125,
-            "pitch": 66,
-            "curve": 5,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1100,
-            "level": 0.4,
-            "decay": 540,
-            "pitch": 0,
-            "curve": 2,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 1,
-          "cutoff": 760,
-          "resonance": 0.125,
-          "drive": 0.21,
-          "drive_mix": 0.165,
-          "fm": 0.25,
-          "fm_env": 0.8
-        },
-        {
-          "name": "Bass Hex Tom",
-          "role": "Tom",
-          "osc1": {
-            "wave": "sine",
-            "hz": 82,
-            "level": 0.87,
-            "decay": 295,
-            "pitch": 39,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 120.53999999999999,
-            "level": 0.11,
-            "decay": 65,
-            "pitch": 10,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.4999999999999998,
-          "fm_env": 1.15,
-          "pan": -0.1,
-          "drive": 0.12,
-          "drive_mix": 0.08
-        },
-        {
-          "name": "Bass Closed Hat",
-          "role": "Hihat",
-          "osc1": {
-            "wave": "pulse25",
-            "hz": 1530,
-            "level": 0.1,
-            "decay": 15,
-            "pitch": 0,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1750,
-            "level": 0.67,
-            "decay": 62,
-            "pitch": 0,
+            "pitch": 16.5,
             "curve": 3,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 2,
-          "cutoff": 6100,
-          "resonance": 0.06,
-          "pan": 0.08,
-          "fm": 0.35,
-          "ring": 0
-        },
-        {
-          "name": "Bass Plasma Shot",
-          "role": "Laserzap / FX",
-          "osc1": {
-            "wave": "vowel",
-            "hz": 66,
-            "level": 0.79,
-            "decay": 300,
-            "pitch": 90,
-            "curve": 3,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 207.90000000000003,
-            "level": 0.145,
-            "decay": 121,
-            "pitch": 24,
-            "curve": 4,
-            "attack": 0
-          },
-          "fm": 2.65,
-          "fm_env": 3.3,
-          "ring": 0.14,
-          "pan": -0.18,
-          "drive": 0.2,
-          "drive_mix": 0.15
-        }
-      ]
-    },
-    {
-      "name": "Dust Logic",
-      "character": "TRI-Kick 32 Hz / +60 st, elektronische Snare mit 350 ms Noise und markantem Laser",
-      "voices": [
-        {
-          "name": "Dust Gravity Kick",
-          "role": "Bassdrum",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 32,
-            "level": 0.9199999999999999,
-            "decay": 215,
-            "pitch": 60,
-            "curve": 5,
-            "attack": 0
+            "attack": 0,
+            "wt_position": 0,
+            "wt_env": {
+              "depth": 100,
+              "decay": 154,
+              "attack": 0,
+              "curve": 2
+            }
           },
           "osc2": {
             "wave": "sine",
             "hz": 57,
-            "level": 0.45,
-            "decay": 270,
-            "pitch": 12,
-            "curve": 4,
-            "attack": 0
-          },
-          "drive": 0.25,
-          "drive_mix": 0.21000000000000002,
-          "fm": 0.15,
-          "fm_env": 0.3,
-          "sync": 0.18,
-          "ring": 0.035
-        },
-        {
-          "name": "Dust Block",
-          "role": "Rimshot / Percussion",
-          "osc1": {
-            "wave": "pulse25",
-            "hz": 472,
-            "level": 0.72,
-            "decay": 44,
-            "pitch": 9,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 976,
-            "level": 0.18,
-            "decay": 26,
-            "pitch": 0,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.65,
-          "fm_env": 1.1,
-          "ring": 0.2,
-          "pan": -0.16,
-          "drive": 0.22,
-          "drive_mix": 0.1,
-          "bits": 12,
-          "khz": 22,
-          "crush_mix": 0.14
-        },
-        {
-          "name": "Dust Plasma Snare",
-          "role": "Snaredrum",
-          "osc1": {
-            "wave": "sine",
-            "hz": 152,
-            "level": 0.8999999999999999,
-            "decay": 95,
-            "pitch": 39,
-            "curve": 5,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1100,
-            "level": 0.46,
-            "decay": 350,
-            "pitch": 0,
-            "curve": 2,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 1,
-          "cutoff": 900,
-          "resonance": 0.15000000000000002,
-          "drive": 0.24,
-          "drive_mix": 0.19,
-          "fm": 0.38,
-          "fm_env": 1.15
-        },
-        {
-          "name": "Dust Hex Tom",
-          "role": "Tom",
-          "osc1": {
-            "wave": "sine",
-            "hz": 155,
-            "level": 0.87,
-            "decay": 195,
-            "pitch": 30,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 317.75,
-            "level": 0.11,
-            "decay": 74,
-            "pitch": 10,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.8499999999999999,
-          "fm_env": 1.6,
-          "pan": 0.1,
-          "drive": 0.12,
-          "drive_mix": 0.08
-        },
-        {
-          "name": "Dust Closed Hat",
-          "role": "Hihat",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 1610,
-            "level": 0.1,
-            "decay": 18,
-            "pitch": 0,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1750,
-            "level": 0.67,
-            "decay": 55,
+            "level": 0.0,
+            "decay": 5,
             "pitch": 0,
             "curve": 3,
             "attack": 0
           },
-          "filter": 3,
-          "source": 2,
-          "cutoff": 6900,
-          "resonance": 0.06,
-          "pan": -0.07,
-          "fm": 0.5,
-          "ring": 0
+          "volume": 103
         },
         {
-          "name": "Dust Quasar Zap",
-          "role": "Laserzap / FX",
+          "name": "Dry Contact",
+          "role": "Rim / Clap",
           "osc1": {
-            "wave": "pulse25",
-            "hz": 170,
-            "level": 0.79,
-            "decay": 200,
-            "pitch": 60,
-            "curve": 3,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 612.0,
-            "level": 0.16999999999999998,
-            "decay": 143,
-            "pitch": 30,
+            "wave": "wt_rim",
+            "hz": 348,
+            "level": 0.61,
+            "decay": 87,
+            "pitch": 4.5,
             "curve": 4,
-            "attack": 0
-          },
-          "fm": 3.3,
-          "fm_env": 4.2,
-          "ring": 0.2,
-          "pan": 0.18,
-          "drive": 0.2,
-          "drive_mix": 0.15,
-          "bits": 13,
-          "khz": 22,
-          "crush_mix": 0.14
-        }
-      ]
-    },
-    {
-      "name": "Steel Habitat",
-      "character": "TRI2-Kick 26 Hz / +78 st, elektronische Snare mit 500 ms Noise und markantem Laser",
-      "voices": [
-        {
-          "name": "Steel Gravity Kick",
-          "role": "Bassdrum",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 26,
-            "level": 0.84,
-            "decay": 270,
-            "pitch": 78,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 44,
-            "level": 0.55,
-            "decay": 380,
-            "pitch": 15,
-            "curve": 4,
-            "attack": 0
-          },
-          "drive": 0.28500000000000003,
-          "drive_mix": 0.16,
-          "fm": 0,
-          "fm_env": 0
-        },
-        {
-          "name": "Steel Tick",
-          "role": "Rimshot / Percussion",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 495,
-            "level": 0.72,
-            "decay": 24,
-            "pitch": 11,
-            "curve": 6,
-            "attack": 0
+            "attack": 0,
+            "wt_position": 9,
+            "wt_env": {
+              "depth": 83,
+              "decay": 66,
+              "attack": 0,
+              "curve": 1
+            }
           },
           "osc2": {
             "wave": "noise",
-            "hz": 1019,
-            "level": 0.20500000000000002,
-            "decay": 12,
-            "pitch": 0,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 0.45,
-          "fm_env": 1.4499999999999997,
-          "ring": 0.06,
-          "pan": 0.14,
-          "drive": 0.1,
-          "drive_mix": 0.08,
-          "fuzz": true
-        },
-        {
-          "name": "Steel Plasma Snare",
-          "role": "Snaredrum",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 116,
-            "level": 0.84,
-            "decay": 132,
-            "pitch": 54,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1100,
-            "level": 0.42,
-            "decay": 500,
-            "pitch": 0,
-            "curve": 2,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 1,
-          "cutoff": 1040,
-          "resonance": 0.1,
-          "drive": 0.27,
-          "drive_mix": 0.14,
-          "fm": 0.51,
-          "fm_env": 0.45
-        },
-        {
-          "name": "Steel Hex Tom",
-          "role": "Tom",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 110,
-            "level": 0.87,
-            "decay": 260,
-            "pitch": 34,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 161.7,
-            "level": 0.11,
-            "decay": 38,
-            "pitch": 10,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 0.45,
-          "fm_env": 2.05,
-          "pan": -0.1,
-          "drive": 0.12,
-          "drive_mix": 0.08
-        },
-        {
-          "name": "Steel Closed Hat",
-          "role": "Hihat",
-          "osc1": {
-            "wave": "pulse",
-            "hz": 1720,
-            "level": 0.1,
-            "decay": 12,
-            "pitch": 0,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1750,
-            "level": 0.67,
-            "decay": 46,
-            "pitch": 0,
-            "curve": 4,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 2,
-          "cutoff": 9400,
-          "resonance": 0.06,
-          "pan": 0.08,
-          "fm": 0.6499999999999999,
-          "ring": 0.08
-        },
-        {
-          "name": "Steel Orbit Zap",
-          "role": "Laserzap / FX",
-          "osc1": {
-            "wave": "sine",
-            "hz": 95,
-            "level": 0.79,
-            "decay": 290,
-            "pitch": 78,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 256.5,
-            "level": 0.12,
-            "decay": 55,
-            "pitch": 36,
-            "curve": 4,
-            "attack": 0
-          },
-          "fm": 3.95,
-          "fm_env": 5.1,
-          "ring": 0.08,
-          "pan": -0.18,
-          "drive": 0.2,
-          "drive_mix": 0.15
-        }
-      ]
-    },
-    {
-      "name": "Photon Relay",
-      "character": "TRI-Kick 38 Hz / +48 st, elektronische Snare mit 290 ms Noise und markantem Laser",
-      "voices": [
-        {
-          "name": "Photon Gravity Kick",
-          "role": "Bassdrum",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 38,
-            "level": 0.88,
-            "decay": 165,
-            "pitch": 48,
-            "curve": 5,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 66,
-            "level": 0.4,
-            "decay": 225,
-            "pitch": 6,
-            "curve": 4,
-            "attack": 0
-          },
-          "drive": 0.18,
-          "drive_mix": 0.185,
-          "fm": 0.12,
-          "fm_env": 0.4
-        },
-        {
-          "name": "Photon Rim",
-          "role": "Rimshot / Percussion",
-          "osc1": {
-            "wave": "sine",
-            "hz": 518,
-            "level": 0.72,
-            "decay": 29,
-            "pitch": 5,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 1062,
-            "level": 0.13,
-            "decay": 19,
-            "pitch": 0,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 0.75,
-          "fm_env": 0.4,
-          "ring": 0.13,
-          "pan": -0.16,
-          "drive": 0.22,
-          "drive_mix": 0.1
-        },
-        {
-          "name": "Photon Plasma Snare",
-          "role": "Snaredrum",
-          "osc1": {
-            "wave": "sine",
-            "hz": 186,
-            "level": 0.87,
-            "decay": 76,
-            "pitch": 24,
-            "curve": 5,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1100,
-            "level": 0.48,
-            "decay": 290,
-            "pitch": 0,
-            "curve": 2,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 1,
-          "cutoff": 1180,
-          "resonance": 0.125,
-          "drive": 0.18,
-          "drive_mix": 0.165,
-          "fm": 0.12,
-          "fm_env": 0.8
-        },
-        {
-          "name": "Photon Hex Tom",
-          "role": "Tom",
-          "osc1": {
-            "wave": "sine",
-            "hz": 188,
-            "level": 0.87,
-            "decay": 145,
-            "pitch": 40,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 385.4,
-            "level": 0.11,
-            "decay": 47,
-            "pitch": 10,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 0.8,
-          "fm_env": 0.7,
-          "pan": 0.1,
-          "drive": 0.12,
-          "drive_mix": 0.08
-        },
-        {
-          "name": "Photon Closed Hat",
-          "role": "Hihat",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 1770,
-            "level": 0.1,
-            "decay": 15,
-            "pitch": 0,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1750,
-            "level": 0.67,
-            "decay": 43,
-            "pitch": 0,
-            "curve": 3,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 2,
-          "cutoff": 8600,
-          "resonance": 0.06,
-          "pan": -0.07,
-          "fm": 0.2,
-          "ring": 0
-        },
-        {
-          "name": "Photon Photon Call",
-          "role": "Laserzap / FX",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 210,
-            "level": 0.79,
-            "decay": 150,
-            "pitch": 54,
-            "curve": 3,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 661.5000000000001,
-            "level": 0.145,
-            "decay": 77,
-            "pitch": 18,
-            "curve": 4,
-            "attack": 0
-          },
-          "fm": 4.6,
-          "fm_env": 2.4,
-          "ring": 0.14,
-          "pan": 0.18,
-          "drive": 0.2,
-          "drive_mix": 0.15
-        }
-      ]
-    },
-    {
-      "name": "Transit 82",
-      "character": "TRI-Kick 25 Hz / +72 st, elektronische Snare mit 450 ms Noise und markantem Laser",
-      "voices": [
-        {
-          "name": "Transit Gravity Kick",
-          "role": "Bassdrum",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 25,
-            "level": 0.9199999999999999,
-            "decay": 230,
-            "pitch": 72,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 49,
-            "level": 0.52,
-            "decay": 345,
-            "pitch": 9,
-            "curve": 4,
-            "attack": 0
-          },
-          "drive": 0.215,
-          "drive_mix": 0.21000000000000002,
-          "fm": 0,
-          "fm_env": 0
-        },
-        {
-          "name": "Transit Clave",
-          "role": "Rimshot / Percussion",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 541,
-            "level": 0.72,
-            "decay": 34,
-            "pitch": 7,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 1105,
-            "level": 0.155,
-            "decay": 26,
-            "pitch": 0,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.05,
-          "fm_env": 0.75,
-          "ring": 0.2,
-          "pan": 0.14,
-          "drive": 0.22,
-          "drive_mix": 0.1
-        },
-        {
-          "name": "Transit Plasma Snare",
-          "role": "Snaredrum",
-          "osc1": {
-            "wave": "triangle",
-            "hz": 122,
-            "level": 0.8999999999999999,
-            "decay": 120,
-            "pitch": 45,
-            "curve": 5,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1100,
-            "level": 0.43,
-            "decay": 450,
-            "pitch": 0,
-            "curve": 2,
-            "attack": 0
-          },
-          "filter": 3,
-          "source": 1,
-          "cutoff": 1320,
-          "resonance": 0.15000000000000002,
-          "drive": 0.21,
-          "drive_mix": 0.19,
-          "fm": 0.25,
-          "fm_env": 1.15
-        },
-        {
-          "name": "Transit Hex Tom",
-          "role": "Tom",
-          "osc1": {
-            "wave": "sine",
-            "hz": 128,
-            "level": 0.87,
-            "decay": 250,
-            "pitch": 35,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 188.16,
-            "level": 0.11,
-            "decay": 56,
-            "pitch": 10,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.15,
-          "fm_env": 1.15,
-          "pan": -0.1,
-          "drive": 0.12,
-          "drive_mix": 0.08
-        },
-        {
-          "name": "Transit Closed Hat",
-          "role": "Hihat",
-          "osc1": {
-            "wave": "pulse25",
-            "hz": 1850,
-            "level": 0.1,
-            "decay": 18,
-            "pitch": 0,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1750,
-            "level": 0.67,
+            "hz": 890,
+            "level": 0.08,
             "decay": 63,
             "pitch": 0,
-            "curve": 3,
+            "curve": 4,
             "attack": 0
           },
           "filter": 3,
-          "source": 2,
-          "cutoff": 6400,
-          "resonance": 0.06,
-          "pan": 0.08,
-          "fm": 0.35,
-          "ring": 0
-        },
-        {
-          "name": "Transit Data Ray",
-          "role": "Laserzap / FX",
-          "osc1": {
-            "wave": "sine",
-            "hz": 115,
-            "level": 0.79,
-            "decay": 245,
-            "pitch": 72,
-            "curve": 3,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sh",
-            "hz": 414.0,
-            "level": 0.16999999999999998,
-            "decay": 99,
-            "pitch": 24,
-            "curve": 4,
-            "attack": 0
-          },
-          "fm": 5.25,
-          "fm_env": 3.3,
-          "ring": 0.2,
-          "pan": -0.18,
-          "drive": 0.2,
-          "drive_mix": 0.15
-        }
-      ]
-    },
-    {
-      "name": "Lunar Voltage",
-      "character": "SINE-Kick 21 Hz / +90 st, elektronische Snare mit 680 ms Noise und markantem Laser",
-      "voices": [
-        {
-          "name": "Lunar Gravity Kick",
-          "role": "Bassdrum",
-          "osc1": {
-            "wave": "sine",
-            "hz": 21,
-            "level": 0.84,
-            "decay": 260,
-            "pitch": 90,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 41,
-            "level": 0.6,
-            "decay": 490,
-            "pitch": 12,
-            "curve": 4,
-            "attack": 0
-          },
-          "drive": 0.25,
-          "drive_mix": 0.16,
-          "fm": 0.35,
-          "fm_env": 0.8
-        },
-        {
-          "name": "Lunar Block",
-          "role": "Rimshot / Percussion",
-          "osc1": {
-            "wave": "pulse25",
-            "hz": 564,
-            "level": 0.72,
-            "decay": 39,
-            "pitch": 9,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "noise",
-            "hz": 1148,
-            "level": 0.18,
-            "decay": 12,
-            "pitch": 0,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.3499999999999999,
-          "fm_env": 1.1,
-          "ring": 0.06,
+          "source": 1,
+          "cutoff": 1900,
           "pan": -0.16,
-          "drive": 0.22,
-          "drive_mix": 0.1
+          "volume": 91
         },
         {
-          "name": "Lunar Plasma Snare",
-          "role": "Snaredrum",
+          "name": "Paper Relay",
+          "role": "Snare",
           "osc1": {
-            "wave": "sine",
-            "hz": 98,
-            "level": 0.84,
-            "decay": 155,
-            "pitch": 66,
-            "curve": 6,
-            "attack": 0
+            "wave": "wt_snap",
+            "hz": 175,
+            "level": 0.63,
+            "decay": 261,
+            "pitch": 12,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 8,
+            "wt_env": {
+              "depth": 90,
+              "decay": 166,
+              "attack": 0,
+              "curve": 2
+            }
           },
           "osc2": {
             "wave": "noise",
-            "hz": 1100,
-            "level": 0.36,
-            "decay": 680,
+            "hz": 1170,
+            "level": 0.31,
+            "decay": 139,
             "pitch": 0,
             "curve": 2,
             "attack": 0
           },
+          "volume": 100,
           "filter": 3,
           "source": 1,
-          "cutoff": 620,
-          "resonance": 0.1,
-          "drive": 0.24,
-          "drive_mix": 0.14,
-          "fm": 0.38,
-          "fm_env": 0.45
+          "cutoff": 1150
         },
         {
-          "name": "Lunar Hex Tom",
-          "role": "Tom",
+          "name": "Step Voltage",
+          "role": "Tom / FM Percussion",
           "osc1": {
-            "wave": "triangle",
-            "hz": 101,
-            "level": 0.87,
-            "decay": 340,
-            "pitch": 48,
-            "curve": 4,
-            "attack": 0
+            "wave": "wt_tom",
+            "hz": 122,
+            "level": 0.64,
+            "decay": 203,
+            "pitch": 6,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 10,
+            "wt_env": {
+              "depth": 65,
+              "decay": 136,
+              "attack": 0,
+              "curve": 2
+            }
           },
           "osc2": {
             "wave": "sine",
-            "hz": 207.04999999999998,
-            "level": 0.11,
-            "decay": 65,
-            "pitch": 10,
-            "curve": 5,
+            "hz": 245.21999999999997,
+            "level": 0.2,
+            "decay": 105.56,
+            "pitch": 6,
+            "curve": 3,
             "attack": 0
           },
-          "fm": 1.4999999999999998,
-          "fm_env": 1.6,
-          "pan": 0.1,
-          "drive": 0.12,
-          "drive_mix": 0.08
+          "volume": 93,
+          "fm": 0.54,
+          "fm_env": 0.14040000000000002,
+          "pan": 0.15,
+          "filter": 1,
+          "cutoff": 976,
+          "ladder": true,
+          "slope": 12,
+          "filter_drive": 0.22,
+          "resonance": 0.16
         },
         {
-          "name": "Lunar Closed Hat",
-          "role": "Hihat",
+          "name": "Relay Tick",
+          "role": "Closed Hat",
           "osc1": {
-            "wave": "pulse",
-            "hz": 1660,
-            "level": 0.1,
-            "decay": 12,
-            "pitch": 0,
-            "curve": 6,
-            "attack": 0
+            "wave": "wt_metal",
+            "hz": 659,
+            "level": 0.57,
+            "decay": 85,
+            "pitch": 1.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 11,
+            "wt_env": {
+              "depth": 82,
+              "decay": 47,
+              "attack": 0,
+              "curve": 1
+            }
           },
           "osc2": {
             "wave": "noise",
-            "hz": 1750,
-            "level": 0.67,
-            "decay": 70,
+            "hz": 1560,
+            "level": 0.13,
+            "decay": 43.35,
             "pitch": 0,
-            "curve": 4,
+            "curve": 3,
             "attack": 0
           },
           "filter": 3,
-          "source": 2,
-          "cutoff": 6700,
-          "resonance": 0.06,
-          "pan": -0.07,
-          "fm": 0.5,
-          "ring": 0.08
+          "cutoff": 3220,
+          "pan": -0.27,
+          "volume": 87
         },
         {
-          "name": "Lunar Plasma Shot",
-          "role": "Laserzap / FX",
+          "name": "Vent Foil",
+          "role": "Open Hat",
           "osc1": {
-            "wave": "vowel",
-            "hz": 72,
-            "level": 0.79,
-            "decay": 390,
-            "pitch": 90,
-            "curve": 4,
-            "attack": 0
+            "wave": "wt_metal",
+            "hz": 515,
+            "level": 0.48,
+            "decay": 381,
+            "pitch": 1.5,
+            "curve": 2,
+            "attack": 0,
+            "wt_position": 74,
+            "wt_env": {
+              "depth": -58,
+              "decay": 214,
+              "attack": 8,
+              "curve": 1
+            }
           },
           "osc2": {
-            "wave": "sine",
-            "hz": 194.4,
-            "level": 0.12,
-            "decay": 121,
-            "pitch": 30,
-            "curve": 4,
+            "wave": "noise",
+            "hz": 1560,
+            "level": 0.15,
+            "decay": 300.99,
+            "pitch": 0,
+            "curve": 3,
             "attack": 0
           },
-          "fm": 2.0,
-          "fm_env": 4.2,
-          "ring": 0.08,
-          "pan": 0.18,
-          "drive": 0.2,
-          "drive_mix": 0.15
+          "filter": 3,
+          "cutoff": 2200,
+          "pan": 0.28,
+          "volume": 81
         }
       ]
     },
     {
-      "name": "Terminal Six",
-      "character": "TRI-Kick 28 Hz / +78 st, elektronische Snare mit 410 ms Noise und markantem Laser",
+      "name": "Sub Carrier",
+      "character": "Tiefer Sub, leise Rim-Akzente und ein trockenes FM-Tom für gebrochene Electro-Bässe",
       "voices": [
         {
-          "name": "Terminal Gravity Kick",
-          "role": "Bassdrum",
+          "name": "Sub Beam",
+          "role": "Kick",
           "osc1": {
-            "wave": "triangle",
-            "hz": 28,
-            "level": 0.88,
-            "decay": 205,
-            "pitch": 78,
-            "curve": 6,
-            "attack": 0
+            "wave": "wt_body",
+            "hz": 45,
+            "level": 0.66,
+            "decay": 510,
+            "pitch": 10.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 0,
+            "wt_env": {
+              "depth": 73,
+              "decay": 125,
+              "attack": 0,
+              "curve": 2
+            }
           },
           "osc2": {
             "wave": "sine",
-            "hz": 54,
-            "level": 0.48,
-            "decay": 305,
-            "pitch": 15,
+            "hz": 40.0,
+            "level": 0.3,
+            "decay": 595,
+            "pitch": 1.5,
+            "curve": 2,
+            "attack": 0
+          },
+          "volume": 103
+        },
+        {
+          "name": "Wood Contact",
+          "role": "Rim / Clap",
+          "osc1": {
+            "wave": "wt_rim",
+            "hz": 287,
+            "level": 0.61,
+            "decay": 111,
+            "pitch": 4.5,
             "curve": 4,
-            "attack": 0
-          },
-          "drive": 0.28500000000000003,
-          "drive_mix": 0.185,
-          "fm": 0.15,
-          "fm_env": 0.3,
-          "sync": 0.18,
-          "ring": 0.035
-        },
-        {
-          "name": "Terminal Tick",
-          "role": "Rimshot / Percussion",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 587,
-            "level": 0.72,
-            "decay": 44,
-            "pitch": 11,
-            "curve": 6,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 1191,
-            "level": 0.20500000000000002,
-            "decay": 19,
-            "pitch": 0,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.65,
-          "fm_env": 1.4499999999999997,
-          "ring": 0.13,
-          "pan": 0.14,
-          "drive": 0.22,
-          "drive_mix": 0.1,
-          "bits": 12,
-          "khz": 22,
-          "crush_mix": 0.14
-        },
-        {
-          "name": "Terminal Plasma Snare",
-          "role": "Snaredrum",
-          "osc1": {
-            "wave": "triangle2",
-            "hz": 138,
-            "level": 0.87,
-            "decay": 102,
-            "pitch": 48,
-            "curve": 5,
-            "attack": 0
+            "attack": 0,
+            "wt_position": 12,
+            "wt_env": {
+              "depth": 64,
+              "decay": 100,
+              "attack": 0,
+              "curve": 1
+            }
           },
           "osc2": {
             "wave": "noise",
-            "hz": 1100,
-            "level": 0.45,
-            "decay": 410,
+            "hz": 890,
+            "level": 0.1,
+            "decay": 87,
             "pitch": 0,
-            "curve": 2,
+            "curve": 4,
             "attack": 0
           },
           "filter": 3,
           "source": 1,
-          "cutoff": 760,
-          "resonance": 0.125,
-          "drive": 0.27,
-          "drive_mix": 0.165,
-          "fm": 0.51,
-          "fm_env": 0.8
+          "cutoff": 1900,
+          "pan": -0.16,
+          "volume": 91
         },
         {
-          "name": "Terminal Hex Tom",
-          "role": "Tom",
+          "name": "Low Ribbon",
+          "role": "Snare",
           "osc1": {
-            "wave": "sine",
-            "hz": 144,
-            "level": 0.87,
-            "decay": 210,
-            "pitch": 38,
-            "curve": 4,
-            "attack": 0
-          },
-          "osc2": {
-            "wave": "sine",
-            "hz": 211.68,
-            "level": 0.11,
-            "decay": 74,
-            "pitch": 10,
-            "curve": 5,
-            "attack": 0
-          },
-          "fm": 1.8499999999999999,
-          "fm_env": 2.05,
-          "pan": -0.1,
-          "drive": 0.12,
-          "drive_mix": 0.08
-        },
-        {
-          "name": "Terminal Closed Hat",
-          "role": "Hihat",
-          "osc1": {
-            "wave": "pulse25",
-            "hz": 1530,
-            "level": 0.1,
-            "decay": 15,
-            "pitch": 0,
-            "curve": 6,
-            "attack": 0
+            "wave": "wt_snap",
+            "hz": 146,
+            "level": 0.63,
+            "decay": 300,
+            "pitch": 12,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 18,
+            "wt_env": {
+              "depth": 70,
+              "decay": 201,
+              "attack": 0,
+              "curve": 2
+            }
           },
           "osc2": {
             "wave": "noise",
-            "hz": 1750,
-            "level": 0.67,
-            "decay": 54,
+            "hz": 1170,
+            "level": 0.24,
+            "decay": 184,
+            "pitch": 0,
+            "curve": 2,
+            "attack": 0
+          },
+          "volume": 100,
+          "filter": 3,
+          "source": 1,
+          "cutoff": 850
+        },
+        {
+          "name": "Carrier Tom",
+          "role": "Tom / FM Percussion",
+          "osc1": {
+            "wave": "wt_tom",
+            "hz": 88,
+            "level": 0.64,
+            "decay": 270,
+            "pitch": 15,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 24,
+            "wt_env": {
+              "depth": 55,
+              "decay": 190,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 181.28,
+            "level": 0.2,
+            "decay": 140.4,
+            "pitch": 6,
+            "curve": 3,
+            "attack": 0
+          },
+          "volume": 93,
+          "fm": 1.12,
+          "fm_env": 0.2912,
+          "pan": 0.15
+        },
+        {
+          "name": "Dark Tick",
+          "role": "Closed Hat",
+          "osc1": {
+            "wave": "wt_metal",
+            "hz": 510,
+            "level": 0.57,
+            "decay": 94,
+            "pitch": 1.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 15,
+            "wt_env": {
+              "depth": 66,
+              "decay": 61,
+              "attack": 0,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1560,
+            "level": 0.14,
+            "decay": 47.94,
             "pitch": 0,
             "curve": 3,
             "attack": 0
           },
           "filter": 3,
-          "source": 2,
-          "cutoff": 7600,
-          "resonance": 0.06,
-          "pan": 0.08,
-          "fm": 0.6499999999999999,
-          "ring": 0
+          "cutoff": 2670,
+          "pan": -0.27,
+          "volume": 87
         },
         {
-          "name": "Terminal Quasar Zap",
-          "role": "Laserzap / FX",
+          "name": "Underpass",
+          "role": "Zap / FX",
           "osc1": {
-            "wave": "pulse25",
-            "hz": 140,
-            "level": 0.79,
-            "decay": 210,
-            "pitch": 66,
+            "wave": "wt_body",
+            "hz": 106,
+            "level": 0.47,
+            "decay": 440,
+            "pitch": 21,
+            "curve": 2,
+            "attack": 0,
+            "wt_position": 48,
+            "wt_env": {
+              "depth": -43,
+              "decay": 291,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "wt_body",
+            "hz": 182.32,
+            "level": 0.27,
+            "decay": 290.40000000000003,
+            "pitch": -8.4,
+            "curve": 2,
+            "attack": 0,
+            "wt_position": 33,
+            "wt_env": {
+              "depth": 48,
+              "decay": 226.98000000000002,
+              "attack": 12,
+              "curve": 3
+            }
+          },
+          "fm": 0.45,
+          "fm_env": 0.24,
+          "ring": 0.13,
+          "pan": 0.25,
+          "volume": 88,
+          "filter": 2,
+          "cutoff": 318,
+          "ladder": true,
+          "slope": 24,
+          "resonance": 0.24,
+          "filter_drive": 0.17
+        }
+      ]
+    },
+    {
+      "name": "Chrome Cells",
+      "character": "Metallische Hüte, Draht-Snare und kurze Ring-Akzente über einem festen Kick-Kern",
+      "voices": [
+        {
+          "name": "Chrome Punch",
+          "role": "Kick",
+          "osc1": {
+            "wave": "wt_body",
+            "hz": 62,
+            "level": 0.87,
+            "decay": 315,
+            "pitch": 22.5,
             "curve": 3,
-            "attack": 0
+            "attack": 0,
+            "wt_position": 3,
+            "wt_env": {
+              "depth": 87,
+              "decay": 89,
+              "attack": 0,
+              "curve": 2
+            }
           },
           "osc2": {
             "wave": "sine",
-            "hz": 441.00000000000006,
-            "level": 0.145,
-            "decay": 143,
-            "pitch": 36,
+            "hz": 62,
+            "level": 0.0,
+            "decay": 5,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "volume": 103,
+          "drive": 0.24,
+          "drive_mix": 0.22,
+          "eq_hz": 62,
+          "eq_db": 1
+        },
+        {
+          "name": "Bolt Crack",
+          "role": "Rim / Clap",
+          "osc1": {
+            "wave": "wt_rim",
+            "hz": 454,
+            "level": 0.61,
+            "decay": 91,
+            "pitch": 4.5,
+            "curve": 4,
+            "attack": 0,
+            "wt_position": 16,
+            "wt_env": {
+              "depth": 79,
+              "decay": 56,
+              "attack": 0,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 890,
+            "level": 0.14,
+            "decay": 67,
+            "pitch": 0,
             "curve": 4,
             "attack": 0
           },
-          "fm": 2.65,
-          "fm_env": 5.1,
-          "ring": 0.14,
-          "pan": -0.18,
-          "drive": 0.2,
-          "drive_mix": 0.15,
-          "bits": 12,
-          "khz": 25,
-          "crush_mix": 0.14
+          "filter": 3,
+          "source": 1,
+          "cutoff": 1900,
+          "pan": -0.16,
+          "volume": 91
+        },
+        {
+          "name": "Wire Strike",
+          "role": "Snare",
+          "osc1": {
+            "wave": "wt_metal",
+            "hz": 203,
+            "level": 0.63,
+            "decay": 186,
+            "pitch": 12,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 7,
+            "wt_env": {
+              "depth": 90,
+              "decay": 117,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1170,
+            "level": 0.25,
+            "decay": 160,
+            "pitch": 0,
+            "curve": 2,
+            "attack": 0
+          },
+          "volume": 100,
+          "filter": 3,
+          "source": 1,
+          "cutoff": 1690
+        },
+        {
+          "name": "Nickel Drum",
+          "role": "Tom / FM Percussion",
+          "osc1": {
+            "wave": "wt_tom",
+            "hz": 189,
+            "level": 0.64,
+            "decay": 182,
+            "pitch": 6,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 32,
+            "wt_env": {
+              "depth": 55,
+              "decay": 121,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "wt_laser",
+            "hz": 525.42,
+            "level": 0.3,
+            "decay": 129.22,
+            "pitch": 12,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 16,
+            "wt_env": {
+              "depth": 66,
+              "decay": 89.53999999999999,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "volume": 93,
+          "fm": 0.44,
+          "fm_env": 0.1144,
+          "pan": 0.15,
+          "sync": 0.63,
+          "ring": 0.19
+        },
+        {
+          "name": "Steel Edge",
+          "role": "Closed Hat",
+          "osc1": {
+            "wave": "wt_metal",
+            "hz": 774,
+            "level": 0.57,
+            "decay": 70,
+            "pitch": 1.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 8,
+            "wt_env": {
+              "depth": 88,
+              "decay": 43,
+              "attack": 0,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1560,
+            "level": 0.12,
+            "decay": 35.7,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "filter": 3,
+          "cutoff": 4150,
+          "pan": -0.27,
+          "volume": 87
+        },
+        {
+          "name": "Spun Foil",
+          "role": "Open Hat",
+          "osc1": {
+            "wave": "wt_metal",
+            "hz": 572,
+            "level": 0.48,
+            "decay": 468,
+            "pitch": 1.5,
+            "curve": 2,
+            "attack": 0,
+            "wt_position": 84,
+            "wt_env": {
+              "depth": -68,
+              "decay": 271,
+              "attack": 8,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1560,
+            "level": 0.14,
+            "decay": 369.72,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "filter": 3,
+          "cutoff": 3090,
+          "pan": 0.28,
+          "volume": 81
+        }
+      ]
+    },
+    {
+      "name": "Cold Formant",
+      "character": "Hohle, sprechende Shapes und eine kurze elektronische Noise-Snare",
+      "voices": [
+        {
+          "name": "Hollow Knee",
+          "role": "Kick",
+          "osc1": {
+            "wave": "wt_body",
+            "hz": 54,
+            "level": 0.87,
+            "decay": 359,
+            "pitch": 27,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 0,
+            "wt_env": {
+              "depth": 96,
+              "decay": 108,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 109.08,
+            "level": 0.08,
+            "decay": 92,
+            "pitch": 3,
+            "curve": 5,
+            "attack": 0
+          },
+          "volume": 103,
+          "fm": 0.48,
+          "fm_env": 0.2
+        },
+        {
+          "name": "Vocal Snap",
+          "role": "Rim / Clap",
+          "osc1": {
+            "wave": "wt_rim",
+            "hz": 322,
+            "level": 0.61,
+            "decay": 147,
+            "pitch": 4.5,
+            "curve": 4,
+            "attack": 0,
+            "wt_position": 73,
+            "wt_env": {
+              "depth": -59,
+              "decay": 100,
+              "attack": 17,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 890,
+            "level": 0.08,
+            "decay": 123,
+            "pitch": 0,
+            "curve": 4,
+            "attack": 0
+          },
+          "filter": 3,
+          "source": 1,
+          "cutoff": 1900,
+          "pan": -0.16,
+          "volume": 91
+        },
+        {
+          "name": "Formant Lace",
+          "role": "Snare",
+          "osc1": {
+            "wave": "wt_laser",
+            "hz": 186,
+            "level": 0.63,
+            "decay": 238,
+            "pitch": 12,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 77,
+            "wt_env": {
+              "depth": -66,
+              "decay": 144,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1170,
+            "level": 0.29,
+            "decay": 132,
+            "pitch": 0,
+            "curve": 2,
+            "attack": 0
+          },
+          "volume": 100,
+          "filter": 3,
+          "source": 1,
+          "cutoff": 1420,
+          "ladder": true,
+          "slope": 24,
+          "filter_drive": 0.14,
+          "resonance": 0.12
+        },
+        {
+          "name": "Talk Circuit",
+          "role": "Tom / FM Percussion",
+          "osc1": {
+            "wave": "wt_tom",
+            "hz": 149,
+            "level": 0.64,
+            "decay": 256,
+            "pitch": -6,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 66,
+            "wt_env": {
+              "depth": -52,
+              "decay": 207,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 362.07000000000005,
+            "level": 0.2,
+            "decay": 133.12,
+            "pitch": 6,
+            "curve": 3,
+            "attack": 0
+          },
+          "volume": 93,
+          "fm": 0.95,
+          "fm_env": 0.247,
+          "pan": 0.15,
+          "filter": 1,
+          "cutoff": 1192,
+          "ladder": true,
+          "slope": 12,
+          "filter_drive": 0.22,
+          "resonance": 0.16
+        },
+        {
+          "name": "Cold Needle",
+          "role": "Closed Hat",
+          "osc1": {
+            "wave": "wt_metal",
+            "hz": 692,
+            "level": 0.57,
+            "decay": 103,
+            "pitch": 1.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 23,
+            "wt_env": {
+              "depth": 71,
+              "decay": 63,
+              "attack": 0,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1560,
+            "level": 0.11,
+            "decay": 52.53,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "filter": 3,
+          "cutoff": 3750,
+          "pan": -0.27,
+          "volume": 87
+        },
+        {
+          "name": "Reply Tone",
+          "role": "Zap / FX",
+          "osc1": {
+            "wave": "wt_laser",
+            "hz": 233,
+            "level": 0.47,
+            "decay": 359,
+            "pitch": -12,
+            "curve": 2,
+            "attack": 0,
+            "wt_position": 12,
+            "wt_env": {
+              "depth": 83,
+              "decay": 208,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "wt_laser",
+            "hz": 400.76,
+            "level": 0.27,
+            "decay": 236.94,
+            "pitch": 4.800000000000001,
+            "curve": 2,
+            "attack": 0,
+            "wt_position": 33,
+            "wt_env": {
+              "depth": -45,
+              "decay": 162.24,
+              "attack": 12,
+              "curve": 3
+            }
+          },
+          "fm": 0.38,
+          "fm_env": 0.24,
+          "ring": 0.13,
+          "pan": 0.25,
+          "volume": 88,
+          "sync": 0.73
+        }
+      ]
+    },
+    {
+      "name": "Off Axis",
+      "character": "Kurze Breakbeat-Kick, versetzte Snare-Ghosts und aggressivere Sync-Percussion",
+      "voices": [
+        {
+          "name": "Kick Vector",
+          "role": "Kick",
+          "osc1": {
+            "wave": "wt_body",
+            "hz": 59,
+            "level": 0.87,
+            "decay": 265,
+            "pitch": 24,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 2,
+            "wt_env": {
+              "depth": 91,
+              "decay": 102,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 59,
+            "level": 0.0,
+            "decay": 5,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "volume": 103,
+          "drive": 0.24,
+          "drive_mix": 0.22,
+          "eq_hz": 59,
+          "eq_db": 1
+        },
+        {
+          "name": "Cross Rim",
+          "role": "Rim / Clap",
+          "osc1": {
+            "wave": "wt_rim",
+            "hz": 391,
+            "level": 0.61,
+            "decay": 80,
+            "pitch": 4.5,
+            "curve": 4,
+            "attack": 0,
+            "wt_position": 11,
+            "wt_env": {
+              "depth": 85,
+              "decay": 54,
+              "attack": 0,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 890,
+            "level": 0.09,
+            "decay": 56,
+            "pitch": 0,
+            "curve": 4,
+            "attack": 0
+          },
+          "filter": 3,
+          "source": 1,
+          "cutoff": 1900,
+          "pan": -0.16,
+          "volume": 91
+        },
+        {
+          "name": "Pivot Crack",
+          "role": "Snare",
+          "osc1": {
+            "wave": "wt_snap",
+            "hz": 181,
+            "level": 0.63,
+            "decay": 198,
+            "pitch": 12,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 16,
+            "wt_env": {
+              "depth": 77,
+              "decay": 133,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1170,
+            "level": 0.33,
+            "decay": 143,
+            "pitch": 0,
+            "curve": 2,
+            "attack": 0
+          },
+          "volume": 100,
+          "filter": 3,
+          "source": 1,
+          "cutoff": 1300,
+          "fm": 0.22,
+          "fm_env": 0.19
+        },
+        {
+          "name": "Countershaft",
+          "role": "Tom / FM Percussion",
+          "osc1": {
+            "wave": "wt_tom",
+            "hz": 183,
+            "level": 0.64,
+            "decay": 180,
+            "pitch": 13.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 30,
+            "wt_env": {
+              "depth": 55,
+              "decay": 97,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "wt_laser",
+            "hz": 417.23999999999995,
+            "level": 0.3,
+            "decay": 127.8,
+            "pitch": 12,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 16,
+            "wt_env": {
+              "depth": 66,
+              "decay": 71.78,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "volume": 93,
+          "fm": 0.82,
+          "fm_env": 0.2132,
+          "pan": 0.15,
+          "sync": 0.63,
+          "ring": 0.19
+        },
+        {
+          "name": "Short Flake",
+          "role": "Closed Hat",
+          "osc1": {
+            "wave": "wt_metal",
+            "hz": 864,
+            "level": 0.57,
+            "decay": 66,
+            "pitch": 1.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 12,
+            "wt_env": {
+              "depth": 81,
+              "decay": 39,
+              "attack": 0,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1560,
+            "level": 0.12,
+            "decay": 33.660000000000004,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "filter": 3,
+          "cutoff": 4430,
+          "pan": -0.27,
+          "volume": 87
+        },
+        {
+          "name": "Switch Arc",
+          "role": "Zap / FX",
+          "osc1": {
+            "wave": "wt_laser",
+            "hz": 208,
+            "level": 0.47,
+            "decay": 273,
+            "pitch": 43.5,
+            "curve": 2,
+            "attack": 0,
+            "wt_position": 26,
+            "wt_env": {
+              "depth": 69,
+              "decay": 117,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "wt_laser",
+            "hz": 357.76,
+            "level": 0.27,
+            "decay": 180.18,
+            "pitch": -17.400000000000002,
+            "curve": 2,
+            "attack": 0,
+            "wt_position": 33,
+            "wt_env": {
+              "depth": -45,
+              "decay": 91.26,
+              "attack": 12,
+              "curve": 3
+            }
+          },
+          "fm": 0.45,
+          "fm_env": 0.24,
+          "ring": 0.13,
+          "pan": 0.25,
+          "volume": 88,
+          "bits": 9,
+          "khz": 18,
+          "crush_mix": 0.29
+        }
+      ]
+    },
+    {
+      "name": "Neon Circuit",
+      "character": "Kompakte Kick, helle Clap-Farbe und prägnante Gegenakzente für geraden Maschinenfunk",
+      "voices": [
+        {
+          "name": "Neon Drop",
+          "role": "Kick",
+          "osc1": {
+            "wave": "wt_body",
+            "hz": 65,
+            "level": 0.87,
+            "decay": 306,
+            "pitch": 15,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 0,
+            "wt_env": {
+              "depth": 81,
+              "decay": 124,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 65,
+            "level": 0.0,
+            "decay": 5,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "volume": 103
+        },
+        {
+          "name": "Bright Clap",
+          "role": "Rim / Clap",
+          "osc1": {
+            "wave": "wt_rim",
+            "hz": 406,
+            "level": 0.61,
+            "decay": 176,
+            "pitch": 4.5,
+            "curve": 4,
+            "attack": 0,
+            "wt_position": 83,
+            "wt_env": {
+              "depth": -69,
+              "decay": 122,
+              "attack": 21,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 890,
+            "level": 0.24,
+            "decay": 152,
+            "pitch": 0,
+            "curve": 4,
+            "attack": 0
+          },
+          "filter": 3,
+          "source": 1,
+          "cutoff": 1900,
+          "pan": -0.16,
+          "volume": 91
+        },
+        {
+          "name": "Sheet Pop",
+          "role": "Snare",
+          "osc1": {
+            "wave": "wt_snap",
+            "hz": 212,
+            "level": 0.63,
+            "decay": 190,
+            "pitch": 12,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 4,
+            "wt_env": {
+              "depth": 91,
+              "decay": 107,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1170,
+            "level": 0.26,
+            "decay": 119,
+            "pitch": 0,
+            "curve": 2,
+            "attack": 0
+          },
+          "volume": 100,
+          "filter": 3,
+          "source": 1,
+          "cutoff": 1430
+        },
+        {
+          "name": "Pulse Marker",
+          "role": "Tom / FM Percussion",
+          "osc1": {
+            "wave": "wt_tom",
+            "hz": 172,
+            "level": 0.64,
+            "decay": 172,
+            "pitch": 6,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 26,
+            "wt_env": {
+              "depth": 63,
+              "decay": 102,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 350.88,
+            "level": 0.2,
+            "decay": 89.44,
+            "pitch": 6,
+            "curve": 3,
+            "attack": 0
+          },
+          "volume": 93,
+          "fm": 0.48,
+          "fm_env": 0.1248,
+          "pan": 0.15,
+          "fuzz": true,
+          "drive": 0.3,
+          "drive_mix": 0.24
+        },
+        {
+          "name": "Neon Foil",
+          "role": "Closed Hat",
+          "osc1": {
+            "wave": "wt_metal",
+            "hz": 768,
+            "level": 0.57,
+            "decay": 79,
+            "pitch": 1.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 14,
+            "wt_env": {
+              "depth": 74,
+              "decay": 55,
+              "attack": 0,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1560,
+            "level": 0.13,
+            "decay": 40.29,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "filter": 3,
+          "cutoff": 4150,
+          "pan": -0.27,
+          "volume": 87
+        },
+        {
+          "name": "Arc Hat",
+          "role": "Open Hat",
+          "osc1": {
+            "wave": "wt_metal",
+            "hz": 611,
+            "level": 0.48,
+            "decay": 352,
+            "pitch": 1.5,
+            "curve": 2,
+            "attack": 0,
+            "wt_position": 28,
+            "wt_env": {
+              "depth": 57,
+              "decay": 185,
+              "attack": 0,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1560,
+            "level": 0.14,
+            "decay": 278.08000000000004,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "filter": 3,
+          "cutoff": 3340,
+          "pan": 0.28,
+          "volume": 81
+        }
+      ]
+    },
+    {
+      "name": "Dark Terminal",
+      "character": "Weiche Sub-Kick, dunkle Rim und langsame rückwärts gerichtete Morphs",
+      "voices": [
+        {
+          "name": "Terminal Sub",
+          "role": "Kick",
+          "osc1": {
+            "wave": "wt_body",
+            "hz": 48,
+            "level": 0.66,
+            "decay": 511,
+            "pitch": 13.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 0,
+            "wt_env": {
+              "depth": 69,
+              "decay": 195,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 42.666666666666664,
+            "level": 0.3,
+            "decay": 596,
+            "pitch": 1.5,
+            "curve": 2,
+            "attack": 0
+          },
+          "volume": 103
+        },
+        {
+          "name": "Low Kettle",
+          "role": "Rim / Clap",
+          "osc1": {
+            "wave": "wt_rim",
+            "hz": 255,
+            "level": 0.61,
+            "decay": 102,
+            "pitch": 4.5,
+            "curve": 4,
+            "attack": 0,
+            "wt_position": 68,
+            "wt_env": {
+              "depth": -56,
+              "decay": 78,
+              "attack": 11,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 890,
+            "level": 0.1,
+            "decay": 78,
+            "pitch": 0,
+            "curve": 4,
+            "attack": 0
+          },
+          "filter": 3,
+          "source": 1,
+          "cutoff": 1900,
+          "pan": -0.16,
+          "volume": 91
+        },
+        {
+          "name": "Soft Alloy",
+          "role": "Snare",
+          "osc1": {
+            "wave": "wt_snap",
+            "hz": 151,
+            "level": 0.63,
+            "decay": 313,
+            "pitch": 12,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 58,
+            "wt_env": {
+              "depth": -48,
+              "decay": 210,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1170,
+            "level": 0.28,
+            "decay": 209,
+            "pitch": 0,
+            "curve": 2,
+            "attack": 0
+          },
+          "volume": 100,
+          "filter": 3,
+          "source": 1,
+          "cutoff": 965,
+          "ladder": true,
+          "slope": 24,
+          "filter_drive": 0.14,
+          "resonance": 0.12
+        },
+        {
+          "name": "Black Glass",
+          "role": "Tom / FM Percussion",
+          "osc1": {
+            "wave": "wt_tom",
+            "hz": 99,
+            "level": 0.64,
+            "decay": 328,
+            "pitch": 9,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 80,
+            "wt_env": {
+              "depth": -64,
+              "decay": 268,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 250.46999999999997,
+            "level": 0.2,
+            "decay": 170.56,
+            "pitch": 6,
+            "curve": 3,
+            "attack": 0
+          },
+          "volume": 93,
+          "fm": 1.08,
+          "fm_env": 0.28080000000000005,
+          "pan": 0.15,
+          "filter": 1,
+          "cutoff": 792,
+          "ladder": true,
+          "slope": 12,
+          "filter_drive": 0.22,
+          "resonance": 0.16
+        },
+        {
+          "name": "Dust Edge",
+          "role": "Closed Hat",
+          "osc1": {
+            "wave": "wt_metal",
+            "hz": 473,
+            "level": 0.57,
+            "decay": 119,
+            "pitch": 1.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 38,
+            "wt_env": {
+              "depth": 51,
+              "decay": 87,
+              "attack": 0,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1560,
+            "level": 0.19,
+            "decay": 60.69,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "filter": 3,
+          "cutoff": 2510,
+          "pan": -0.27,
+          "volume": 87
+        },
+        {
+          "name": "Terminal Echo",
+          "role": "Zap / FX",
+          "osc1": {
+            "wave": "wt_body",
+            "hz": 139,
+            "level": 0.47,
+            "decay": 542,
+            "pitch": -19.5,
+            "curve": 2,
+            "attack": 0,
+            "wt_position": 61,
+            "wt_env": {
+              "depth": -52,
+              "decay": 361,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "wt_body",
+            "hz": 239.07999999999998,
+            "level": 0.27,
+            "decay": 357.72,
+            "pitch": 7.800000000000001,
+            "curve": 2,
+            "attack": 0,
+            "wt_position": 33,
+            "wt_env": {
+              "depth": 48,
+              "decay": 281.58,
+              "attack": 12,
+              "curve": 3
+            }
+          },
+          "fm": 0.45,
+          "fm_env": 0.24,
+          "ring": 0.13,
+          "pan": 0.25,
+          "volume": 88,
+          "filter": 2,
+          "cutoff": 417,
+          "ladder": true,
+          "slope": 24,
+          "resonance": 0.24,
+          "filter_drive": 0.17
+        }
+      ]
+    },
+    {
+      "name": "Bit Relay",
+      "character": "Dosiert aufgeraute Transienten, kurze 11-Bit-Snare und abgesenkter Zap",
+      "voices": [
+        {
+          "name": "Square Air",
+          "role": "Kick",
+          "osc1": {
+            "wave": "wt_body",
+            "hz": 56,
+            "level": 0.87,
+            "decay": 329,
+            "pitch": 24,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 4,
+            "wt_env": {
+              "depth": 92,
+              "decay": 137,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 56,
+            "level": 0.0,
+            "decay": 5,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "volume": 103,
+          "fuzz": true,
+          "drive": 0.17,
+          "drive_mix": 0.16,
+          "bits": 13,
+          "crush_mix": 0.12
+        },
+        {
+          "name": "Clock Tick",
+          "role": "Rim / Clap",
+          "osc1": {
+            "wave": "wt_rim",
+            "hz": 440,
+            "level": 0.61,
+            "decay": 68,
+            "pitch": 4.5,
+            "curve": 4,
+            "attack": 0,
+            "wt_position": 31,
+            "wt_env": {
+              "depth": 61,
+              "decay": 41,
+              "attack": 0,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 890,
+            "level": 0.1,
+            "decay": 44,
+            "pitch": 0,
+            "curve": 4,
+            "attack": 0
+          },
+          "filter": 3,
+          "source": 1,
+          "cutoff": 1900,
+          "pan": -0.16,
+          "volume": 91
+        },
+        {
+          "name": "Bit Cloth",
+          "role": "Snare",
+          "osc1": {
+            "wave": "wt_snap",
+            "hz": 168,
+            "level": 0.63,
+            "decay": 246,
+            "pitch": 12,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 15,
+            "wt_env": {
+              "depth": 78,
+              "decay": 163,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1170,
+            "level": 0.25,
+            "decay": 173,
+            "pitch": 0,
+            "curve": 2,
+            "attack": 0
+          },
+          "volume": 100,
+          "filter": 3,
+          "source": 1,
+          "cutoff": 1670,
+          "bits": 11,
+          "khz": 28,
+          "crush_mix": 0.24
+        },
+        {
+          "name": "Sample Ring",
+          "role": "Tom / FM Percussion",
+          "osc1": {
+            "wave": "wt_tom",
+            "hz": 124,
+            "level": 0.64,
+            "decay": 211,
+            "pitch": 13.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 37,
+            "wt_env": {
+              "depth": 54,
+              "decay": 151,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 373.23999999999995,
+            "level": 0.2,
+            "decay": 109.72,
+            "pitch": 6,
+            "curve": 3,
+            "attack": 0
+          },
+          "volume": 93,
+          "fm": 0.91,
+          "fm_env": 0.2366,
+          "pan": 0.15,
+          "fuzz": true,
+          "drive": 0.3,
+          "drive_mix": 0.24
+        },
+        {
+          "name": "Pixel Hat",
+          "role": "Closed Hat",
+          "osc1": {
+            "wave": "wt_metal",
+            "hz": 721,
+            "level": 0.57,
+            "decay": 86,
+            "pitch": 1.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 20,
+            "wt_env": {
+              "depth": 78,
+              "decay": 48,
+              "attack": 0,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1560,
+            "level": 0.15,
+            "decay": 43.86,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "filter": 3,
+          "cutoff": 3540,
+          "pan": -0.27,
+          "volume": 87,
+          "bits": 10,
+          "khz": 24,
+          "crush_mix": 0.24
+        },
+        {
+          "name": "Downlink",
+          "role": "Zap / FX",
+          "osc1": {
+            "wave": "wt_laser",
+            "hz": 242,
+            "level": 0.47,
+            "decay": 366,
+            "pitch": -34.5,
+            "curve": 2,
+            "attack": 0,
+            "wt_position": 69,
+            "wt_env": {
+              "depth": -55,
+              "decay": 258,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "wt_laser",
+            "hz": 416.24,
+            "level": 0.27,
+            "decay": 241.56,
+            "pitch": 13.8,
+            "curve": 2,
+            "attack": 0,
+            "wt_position": 33,
+            "wt_env": {
+              "depth": 48,
+              "decay": 201.24,
+              "attack": 12,
+              "curve": 3
+            }
+          },
+          "fm": 0.45,
+          "fm_env": 0.24,
+          "ring": 0.13,
+          "pan": 0.25,
+          "volume": 88,
+          "bits": 9,
+          "khz": 18,
+          "crush_mix": 0.29
+        }
+      ]
+    },
+    {
+      "name": "Night Shift",
+      "character": "Gerade Kick, breite dynamische Hats und ein runder tiefer Percussion-FM-Klang",
+      "voices": [
+        {
+          "name": "Shift Bass",
+          "role": "Kick",
+          "osc1": {
+            "wave": "wt_body",
+            "hz": 52,
+            "level": 0.87,
+            "decay": 452,
+            "pitch": 16.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 0,
+            "wt_env": {
+              "depth": 92,
+              "decay": 145,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 52,
+            "level": 0.0,
+            "decay": 5,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "volume": 103
+        },
+        {
+          "name": "Spare Button",
+          "role": "Rim / Clap",
+          "osc1": {
+            "wave": "wt_rim",
+            "hz": 368,
+            "level": 0.61,
+            "decay": 116,
+            "pitch": 4.5,
+            "curve": 4,
+            "attack": 0,
+            "wt_position": 7,
+            "wt_env": {
+              "depth": 74,
+              "decay": 83,
+              "attack": 0,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 890,
+            "level": 0.19,
+            "decay": 92,
+            "pitch": 0,
+            "curve": 4,
+            "attack": 0
+          },
+          "filter": 3,
+          "source": 1,
+          "cutoff": 1900,
+          "pan": -0.16,
+          "volume": 91
+        },
+        {
+          "name": "Box Snare",
+          "role": "Snare",
+          "osc1": {
+            "wave": "wt_snap",
+            "hz": 190,
+            "level": 0.63,
+            "decay": 260,
+            "pitch": 12,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 11,
+            "wt_env": {
+              "depth": 84,
+              "decay": 150,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1170,
+            "level": 0.29,
+            "decay": 176,
+            "pitch": 0,
+            "curve": 2,
+            "attack": 0
+          },
+          "volume": 100,
+          "filter": 3,
+          "source": 1,
+          "cutoff": 1300
+        },
+        {
+          "name": "Deep Dial",
+          "role": "Tom / FM Percussion",
+          "osc1": {
+            "wave": "wt_tom",
+            "hz": 103,
+            "level": 0.64,
+            "decay": 305,
+            "pitch": 9,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 15,
+            "wt_env": {
+              "depth": 76,
+              "decay": 230,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 154.5,
+            "level": 0.2,
+            "decay": 158.6,
+            "pitch": 6,
+            "curve": 3,
+            "attack": 0
+          },
+          "volume": 93,
+          "fm": 0.74,
+          "fm_env": 0.19240000000000002,
+          "pan": 0.15,
+          "filter": 1,
+          "cutoff": 824,
+          "ladder": true,
+          "slope": 12,
+          "filter_drive": 0.22,
+          "resonance": 0.16
+        },
+        {
+          "name": "Fine Spray",
+          "role": "Closed Hat",
+          "osc1": {
+            "wave": "wt_metal",
+            "hz": 632,
+            "level": 0.57,
+            "decay": 91,
+            "pitch": 1.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 17,
+            "wt_env": {
+              "depth": 75,
+              "decay": 64,
+              "attack": 0,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1560,
+            "level": 0.17,
+            "decay": 46.410000000000004,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "filter": 3,
+          "cutoff": 3110,
+          "pan": -0.27,
+          "volume": 87
+        },
+        {
+          "name": "Eased Foil",
+          "role": "Open Hat",
+          "osc1": {
+            "wave": "wt_metal",
+            "hz": 490,
+            "level": 0.48,
+            "decay": 509,
+            "pitch": 1.5,
+            "curve": 2,
+            "attack": 0,
+            "wt_position": 88,
+            "wt_env": {
+              "depth": -75,
+              "decay": 350,
+              "attack": 8,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1560,
+            "level": 0.16,
+            "decay": 402.11,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "filter": 3,
+          "cutoff": 2530,
+          "pan": 0.28,
+          "volume": 81
+        }
+      ]
+    },
+    {
+      "name": "Afterimage",
+      "character": "Langsam öffnende Metall-Hat, knappe Rim und helle FM-Silben auf Offbeats",
+      "voices": [
+        {
+          "name": "Echo Body",
+          "role": "Kick",
+          "osc1": {
+            "wave": "wt_body",
+            "hz": 50,
+            "level": 0.87,
+            "decay": 397,
+            "pitch": 19.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 0,
+            "wt_env": {
+              "depth": 80,
+              "decay": 166,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 101.0,
+            "level": 0.08,
+            "decay": 92,
+            "pitch": 3,
+            "curve": 5,
+            "attack": 0
+          },
+          "volume": 103,
+          "fm": 0.48,
+          "fm_env": 0.2
+        },
+        {
+          "name": "Amber Tick",
+          "role": "Rim / Clap",
+          "osc1": {
+            "wave": "wt_rim",
+            "hz": 317,
+            "level": 0.61,
+            "decay": 97,
+            "pitch": 4.5,
+            "curve": 4,
+            "attack": 0,
+            "wt_position": 68,
+            "wt_env": {
+              "depth": -55,
+              "decay": 67,
+              "attack": 12,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 890,
+            "level": 0.12,
+            "decay": 73,
+            "pitch": 0,
+            "curve": 4,
+            "attack": 0
+          },
+          "filter": 3,
+          "source": 1,
+          "cutoff": 1900,
+          "pan": -0.16,
+          "volume": 91
+        },
+        {
+          "name": "Stop Frame",
+          "role": "Snare",
+          "osc1": {
+            "wave": "wt_laser",
+            "hz": 176,
+            "level": 0.63,
+            "decay": 280,
+            "pitch": 12,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 62,
+            "wt_env": {
+              "depth": -55,
+              "decay": 195,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1170,
+            "level": 0.27,
+            "decay": 133,
+            "pitch": 0,
+            "curve": 2,
+            "attack": 0
+          },
+          "volume": 100,
+          "filter": 3,
+          "source": 1,
+          "cutoff": 1440
+        },
+        {
+          "name": "Ghost Coil",
+          "role": "Tom / FM Percussion",
+          "osc1": {
+            "wave": "wt_tom",
+            "hz": 159,
+            "level": 0.64,
+            "decay": 236,
+            "pitch": -4.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 16,
+            "wt_env": {
+              "depth": 64,
+              "decay": 177,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "wt_laser",
+            "hz": 276.66,
+            "level": 0.3,
+            "decay": 167.56,
+            "pitch": 12,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 16,
+            "wt_env": {
+              "depth": 66,
+              "decay": 130.98,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "volume": 93,
+          "fm": 0.77,
+          "fm_env": 0.20020000000000002,
+          "pan": 0.15,
+          "sync": 0.63,
+          "ring": 0.19
+        },
+        {
+          "name": "Brush Flash",
+          "role": "Closed Hat",
+          "osc1": {
+            "wave": "wt_metal",
+            "hz": 731,
+            "level": 0.57,
+            "decay": 77,
+            "pitch": 1.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 10,
+            "wt_env": {
+              "depth": 86,
+              "decay": 49,
+              "attack": 0,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1560,
+            "level": 0.15,
+            "decay": 39.27,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "filter": 3,
+          "cutoff": 3960,
+          "pan": -0.27,
+          "volume": 87
+        },
+        {
+          "name": "After Foil",
+          "role": "Open Hat",
+          "osc1": {
+            "wave": "wt_metal",
+            "hz": 523,
+            "level": 0.48,
+            "decay": 538,
+            "pitch": 1.5,
+            "curve": 2,
+            "attack": 0,
+            "wt_position": 90,
+            "wt_env": {
+              "depth": -71,
+              "decay": 341,
+              "attack": 8,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1560,
+            "level": 0.15,
+            "decay": 425.02000000000004,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "filter": 3,
+          "cutoff": 2540,
+          "pan": 0.28,
+          "volume": 81
+        }
+      ]
+    },
+    {
+      "name": "Radar Room",
+      "character": "Hohe Sync-Zaps und metallische Rim-Antworten neben einer klaren Sinus-Kick",
+      "voices": [
+        {
+          "name": "Pulse Floor",
+          "role": "Kick",
+          "osc1": {
+            "wave": "wt_body",
+            "hz": 60,
+            "level": 0.87,
+            "decay": 372,
+            "pitch": 31.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 0,
+            "wt_env": {
+              "depth": 92,
+              "decay": 98,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 60,
+            "level": 0.0,
+            "decay": 5,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "volume": 103
+        },
+        {
+          "name": "Antenna Tap",
+          "role": "Rim / Clap",
+          "osc1": {
+            "wave": "wt_rim",
+            "hz": 486,
+            "level": 0.61,
+            "decay": 86,
+            "pitch": 4.5,
+            "curve": 4,
+            "attack": 0,
+            "wt_position": 25,
+            "wt_env": {
+              "depth": 71,
+              "decay": 57,
+              "attack": 0,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 890,
+            "level": 0.1,
+            "decay": 62,
+            "pitch": 0,
+            "curve": 4,
+            "attack": 0
+          },
+          "filter": 3,
+          "source": 1,
+          "cutoff": 1900,
+          "pan": -0.16,
+          "volume": 91
+        },
+        {
+          "name": "Radar Sheet",
+          "role": "Snare",
+          "osc1": {
+            "wave": "wt_snap",
+            "hz": 199,
+            "level": 0.63,
+            "decay": 242,
+            "pitch": 12,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 14,
+            "wt_env": {
+              "depth": 81,
+              "decay": 153,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1170,
+            "level": 0.28,
+            "decay": 153,
+            "pitch": 0,
+            "curve": 2,
+            "attack": 0
+          },
+          "volume": 100,
+          "filter": 3,
+          "source": 1,
+          "cutoff": 1720,
+          "fm": 0.22,
+          "fm_env": 0.19
+        },
+        {
+          "name": "Scan Drum",
+          "role": "Tom / FM Percussion",
+          "osc1": {
+            "wave": "wt_tom",
+            "hz": 132,
+            "level": 0.64,
+            "decay": 281,
+            "pitch": 18,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 34,
+            "wt_env": {
+              "depth": 60,
+              "decay": 182,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "wt_laser",
+            "hz": 381.48,
+            "level": 0.3,
+            "decay": 199.51,
+            "pitch": 12,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 16,
+            "wt_env": {
+              "depth": 66,
+              "decay": 134.68,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "volume": 93,
+          "fm": 1.27,
+          "fm_env": 0.3302,
+          "pan": 0.15,
+          "sync": 0.63,
+          "ring": 0.19
+        },
+        {
+          "name": "Radar Tick",
+          "role": "Closed Hat",
+          "osc1": {
+            "wave": "wt_metal",
+            "hz": 808,
+            "level": 0.57,
+            "decay": 72,
+            "pitch": 1.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 5,
+            "wt_env": {
+              "depth": 85,
+              "decay": 48,
+              "attack": 0,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1560,
+            "level": 0.1,
+            "decay": 36.72,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "filter": 3,
+          "cutoff": 4370,
+          "pan": -0.27,
+          "volume": 87
+        },
+        {
+          "name": "Range Finder",
+          "role": "Zap / FX",
+          "osc1": {
+            "wave": "wt_laser",
+            "hz": 213,
+            "level": 0.47,
+            "decay": 481,
+            "pitch": 43.5,
+            "curve": 2,
+            "attack": 0,
+            "wt_position": 20,
+            "wt_env": {
+              "depth": 76,
+              "decay": 290,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "wt_laser",
+            "hz": 366.36,
+            "level": 0.27,
+            "decay": 317.46000000000004,
+            "pitch": -17.400000000000002,
+            "curve": 2,
+            "attack": 0,
+            "wt_position": 33,
+            "wt_env": {
+              "depth": -45,
+              "decay": 226.20000000000002,
+              "attack": 12,
+              "curve": 3
+            }
+          },
+          "fm": 0.38,
+          "fm_env": 0.24,
+          "ring": 0.13,
+          "pan": 0.25,
+          "volume": 88,
+          "sync": 0.73
+        }
+      ]
+    },
+    {
+      "name": "Tape Logic",
+      "character": "Kompakter Swing mit runder Kick, weichzeichnender Snare und kurzem digitalem Schimmer",
+      "voices": [
+        {
+          "name": "Capstan Kick",
+          "role": "Kick",
+          "osc1": {
+            "wave": "wt_body",
+            "hz": 55,
+            "level": 0.87,
+            "decay": 345,
+            "pitch": 12,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 1,
+            "wt_env": {
+              "depth": 78,
+              "decay": 146,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 55,
+            "level": 0.0,
+            "decay": 5,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "volume": 103,
+          "drive": 0.24,
+          "drive_mix": 0.22,
+          "eq_hz": 55,
+          "eq_db": 1
+        },
+        {
+          "name": "Tape Click",
+          "role": "Rim / Clap",
+          "osc1": {
+            "wave": "wt_rim",
+            "hz": 302,
+            "level": 0.61,
+            "decay": 109,
+            "pitch": 4.5,
+            "curve": 4,
+            "attack": 0,
+            "wt_position": 18,
+            "wt_env": {
+              "depth": 68,
+              "decay": 82,
+              "attack": 0,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 890,
+            "level": 0.15,
+            "decay": 85,
+            "pitch": 0,
+            "curve": 4,
+            "attack": 0
+          },
+          "filter": 3,
+          "source": 1,
+          "cutoff": 1900,
+          "pan": -0.16,
+          "volume": 91
+        },
+        {
+          "name": "Oxide Snap",
+          "role": "Snare",
+          "osc1": {
+            "wave": "wt_snap",
+            "hz": 161,
+            "level": 0.63,
+            "decay": 283,
+            "pitch": 12,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 50,
+            "wt_env": {
+              "depth": -41,
+              "decay": 179,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1170,
+            "level": 0.33,
+            "decay": 181,
+            "pitch": 0,
+            "curve": 2,
+            "attack": 0
+          },
+          "volume": 100,
+          "filter": 3,
+          "source": 1,
+          "cutoff": 1250,
+          "bits": 11,
+          "khz": 28,
+          "crush_mix": 0.24
+        },
+        {
+          "name": "Tape Head",
+          "role": "Tom / FM Percussion",
+          "osc1": {
+            "wave": "wt_tom",
+            "hz": 118,
+            "level": 0.64,
+            "decay": 219,
+            "pitch": 7.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 43,
+            "wt_env": {
+              "depth": -35,
+              "decay": 156,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "sine",
+            "hz": 258.42,
+            "level": 0.2,
+            "decay": 113.88000000000001,
+            "pitch": 6,
+            "curve": 3,
+            "attack": 0
+          },
+          "volume": 93,
+          "fm": 0.6,
+          "fm_env": 0.156,
+          "pan": 0.15,
+          "fuzz": true,
+          "drive": 0.3,
+          "drive_mix": 0.24
+        },
+        {
+          "name": "Chipped Hat",
+          "role": "Closed Hat",
+          "osc1": {
+            "wave": "wt_metal",
+            "hz": 688,
+            "level": 0.57,
+            "decay": 105,
+            "pitch": 1.5,
+            "curve": 3,
+            "attack": 0,
+            "wt_position": 19,
+            "wt_env": {
+              "depth": 70,
+              "decay": 67,
+              "attack": 0,
+              "curve": 1
+            }
+          },
+          "osc2": {
+            "wave": "noise",
+            "hz": 1560,
+            "level": 0.13,
+            "decay": 53.550000000000004,
+            "pitch": 0,
+            "curve": 3,
+            "attack": 0
+          },
+          "filter": 3,
+          "cutoff": 3340,
+          "pan": -0.27,
+          "volume": 87,
+          "bits": 10,
+          "khz": 24,
+          "crush_mix": 0.24
+        },
+        {
+          "name": "Rewind Arc",
+          "role": "Zap / FX",
+          "osc1": {
+            "wave": "wt_metal",
+            "hz": 285,
+            "level": 0.47,
+            "decay": 360,
+            "pitch": -25.5,
+            "curve": 2,
+            "attack": 0,
+            "wt_position": 76,
+            "wt_env": {
+              "depth": -62,
+              "decay": 246,
+              "attack": 0,
+              "curve": 2
+            }
+          },
+          "osc2": {
+            "wave": "wt_metal",
+            "hz": 490.2,
+            "level": 0.27,
+            "decay": 237.60000000000002,
+            "pitch": 10.200000000000001,
+            "curve": 2,
+            "attack": 0,
+            "wt_position": 33,
+            "wt_env": {
+              "depth": 48,
+              "decay": 191.88,
+              "attack": 12,
+              "curve": 3
+            }
+          },
+          "fm": 0.45,
+          "fm_env": 0.24,
+          "ring": 0.13,
+          "pan": 0.25,
+          "volume": 88,
+          "bits": 9,
+          "khz": 18,
+          "crush_mix": 0.29
         }
       ]
     }

@@ -142,7 +142,8 @@ int main(void)
         double input=x/32767.0,gain=r/127.0,reference,actual;
         if(!j)reference=tanh(input*(1+15*gain))/sqrt(1+15*gain);
         else {reference=input*(4+60*gain);if(reference>1)reference=1;if(reference< -1)reference=-1;reference*=.65;}
-        actual=ed_drive(x,(uint8_t)r,j ? 32767 : 0)/32767.0;
+        ed_drive_config_t config=ed_drive_config((uint8_t)r);
+        actual=ed_drive(x,&config,j ? 32767 : 0)/32767.0;
         assert(fabs(reference-actual)<0.0003);
     }
     /* All OSC2 waves stay mono even with the stored stereo bit set. */

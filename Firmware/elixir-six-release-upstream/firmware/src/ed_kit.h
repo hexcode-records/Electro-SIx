@@ -13,14 +13,14 @@ static uint8_t ed_param_max(uint32_t p)
 {
     if(p==ED_WAVE || p==ED_WAVE2)return ED_NWAVE-1;
     if(p==ED_SHAPE || p==ED_SHAPE2 || p==ED_STEREO2 || p==ED_DRIVE_TYPE)return 1;
-    if(p==ED_CURVE || p==ED_CURVE2)return 7;
+    if(p==ED_CURVE || p==ED_CURVE2 || p==ED_WT_CURVE || p==ED_WT_CURVE2)return 7;
     if(p==ED_CRUSH_BITS)return 15;
     if(p==ED_TUNE)return 24;
     if(p==ED_MIDI_CHANNEL)return 15;
     if(p==ED_FILTER_MODEL || p==ED_FILTER_SLOPE)return 1;
     if(p==ED_FILTER_TYPE)return 3;
     if(p==ED_FILTER_SOURCE)return ED_FILTER_ALL;
-    if(p==ED_EQ_FREQ || p==ED_PAN)return 128;
+    if(p==ED_EQ_FREQ || p==ED_PAN || p==ED_WT_DEPTH || p==ED_WT_DEPTH2)return 128;
     if(p==ED_EQ_GAIN)return 80;
     return 127;
 }

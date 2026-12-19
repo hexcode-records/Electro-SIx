@@ -1,0 +1,66 @@
+{
+  "name": "WT Morph Lab",
+  "character": "Wavetable-Kick zum Sinus, zwei Snares, ein Clap und zwei metallische Hats",
+  "voices": [
+    {
+      "name": "Harmonic Drop",
+      "role": "Bassdrum",
+      "osc1": {
+        "wave": "wt_body", "hz": 64, "level": 0.92, "decay": 510, "pitch": 10.5, "curve": 3,
+        "wt_position": 0, "wt_env": {"attack": 0, "decay": 165, "curve": 2, "depth": 100}
+      },
+      "osc2": {"wave": "sine", "hz": 64, "level": 0, "decay": 5},
+      "volume": 112
+    },
+    {
+      "name": "Snap Rim",
+      "role": "Rim-Snare",
+      "osc1": {
+        "wave": "wt_snap", "hz": 322, "level": 0.56, "decay": 128, "pitch": 4.5, "curve": 3,
+        "wt_position": 6, "wt_env": {"attack": 0, "decay": 85, "curve": 1, "depth": 92}
+      },
+      "osc2": {"wave": "noise", "hz": 830, "level": 0.12, "decay": 36, "curve": 3},
+      "filter": 3, "source": 1, "cutoff": 1700, "pan": -0.16, "volume": 100
+    },
+    {
+      "name": "Sheet Snare",
+      "role": "Snaredrum",
+      "osc1": {
+        "wave": "wt_snap", "hz": 174, "level": 0.66, "decay": 315, "pitch": 12, "curve": 3,
+        "wt_position": 10, "wt_env": {"attack": 0, "decay": 185, "curve": 2, "depth": 88}
+      },
+      "osc2": {"wave": "noise", "hz": 1020, "level": 0.26, "decay": 185, "curve": 3},
+      "filter": 3, "source": 1, "cutoff": 960, "volume": 103
+    },
+    {
+      "name": "Wire Clap",
+      "role": "Clap",
+      "osc1": {"wave": "noise", "hz": 920, "level": 0.23, "decay": 195, "curve": 4},
+      "osc2": {
+        "wave": "wt_laser", "hz": 362, "level": 0.47, "decay": 270, "curve": 2,
+        "wt_position": 76, "wt_env": {"attack": 25, "decay": 132, "curve": 1, "depth": -68}
+      },
+      "filter": 3, "cutoff": 1020, "pan": 0.14, "volume": 99
+    },
+    {
+      "name": "Tick Hat",
+      "role": "Closed Hihat",
+      "osc1": {
+        "wave": "wt_metal", "hz": 602, "level": 0.60, "decay": 99, "pitch": 1.5, "curve": 3,
+        "wt_position": 8, "wt_env": {"attack": 0, "decay": 50, "curve": 1, "depth": 92}
+      },
+      "osc2": {"wave": "noise", "hz": 1230, "level": 0.10, "decay": 35, "curve": 3},
+      "filter": 3, "cutoff": 3000, "pan": -0.24, "volume": 105
+    },
+    {
+      "name": "Open Foil",
+      "role": "Open Hihat",
+      "osc1": {
+        "wave": "wt_metal", "hz": 483, "level": 0.42, "decay": 510, "curve": 2,
+        "wt_position": 86, "wt_env": {"attack": 9, "decay": 273, "curve": 1, "depth": -78}
+      },
+      "osc2": {"wave": "noise", "hz": 1300, "level": 0.11, "decay": 365, "curve": 2},
+      "filter": 3, "cutoff": 2260, "pan": 0.24, "volume": 87
+    }
+  ]
+}

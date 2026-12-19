@@ -4,11 +4,14 @@ import subprocess
 import sys
 import wave
 import hashlib
+import json
 
 here=Path(__file__).resolve().parent
 base=here.parent/'elixir-six-release-upstream'
 out=here/'build'
 out.mkdir(exist_ok=True)
+kit_count=len(json.loads((here/'FACTORY-KITS.json').read_text()))
+pattern_count=len(json.loads((here/'FACTORY-PATTERNS.json').read_text())['patterns'])
 def run(args):
     subprocess.run(list(map(str,args)),cwd=here,check=True)
 run(['clang','-std=c99','-Wall','-Wextra','-Werror','-fsanitize=undefined,address',
@@ -20,6 +23,9 @@ run([out/'filter_stereo_drive_test'])
 run(['clang','-std=c99','-Wall','-Wextra','-Werror','-fsanitize=undefined,address',
      '-Isrc','tests/eq_pan_test.c','-o',out/'eq_pan_test'])
 run([out/'eq_pan_test'])
+run(['clang','-O1','-std=c99','-Wall','-Wextra','-Werror','-Wno-unused-function','-fsanitize=undefined,address',
+     '-fno-sanitize-recover=all','-Isrc','tests/fx_performance_test.c','-o',out/'fx_performance_test'])
+run([out/'fx_performance_test'])
 run(['clang','-O1','-std=c99','-Wall','-Wextra','-Werror','-fsanitize=undefined,address','-fno-sanitize-recover=all',
      '-Isrc','tests/expansion_test.c','-o',out/'expansion_test'])
 run([out/'expansion_test'])
@@ -28,18 +34,7 @@ assert hashlib.sha256((here/'src/ed_tables.h').read_bytes()).hexdigest()==(here/
 run(['clang','-O1','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Isrc',
      'tests/monofx_test.c','tests/reference_0140/reference_voice.c','-o',out/'monofx_test'])
 run([out/'monofx_test'])
-run(['clang','-O1','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Isrc',
-     'tests/snare_tail_test.c','-o',out/'snare_tail_test'])
-tails=subprocess.check_output([str(out/'snare_tail_test')],text=True)
-(out/'snare-tail-metrics.txt').write_text(tails)
-print('PASS: all 20 isolated snare noise tails retain energy after 100 ms and remain audible beyond 150 ms',flush=True)
 assert hashlib.sha256((here/'tests/reference_0150/ed_factory.h').read_bytes()).hexdigest()==(here/'tests/reference_0150/FACTORY_SHA256').read_text().strip()
-run(['clang','-O2','-Isrc','-Itests','tests/sound_design_preview.c','-o',out/'sound_design_preview'])
-comparison=subprocess.check_output([str(out/'sound_design_preview')])
-assert len(comparison)==6*3*(44100*2+8820)*4
-with wave.open(str(out/'sound-design-ab.wav'),'wb') as f:
-    f.setnchannels(2);f.setsampwidth(2);f.setframerate(44100);f.writeframes(comparison)
-run([sys.executable,here/'design_report.py'])
 
 run(['clang','-O1','-std=c99','-Wall','-Wextra','-Werror','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Isrc','tests/tune_test.c','-lm','-o',out/'tune_test'])
 run([out/'tune_test'])
@@ -48,7 +43,7 @@ pcm=subprocess.check_output([str(out/'render')])
 with wave.open(str(out/'two-osc-demo.wav'),'wb') as f:
     f.setnchannels(1); f.setsampwidth(2); f.setframerate(44100); f.writeframes(pcm)
 if '--integration' in sys.argv:
-    for name in ['six_tracks_test','six_store_test','six_cores_test','usb_audio_test','factory_content_test','pattern_ui_test']:
+    for name in ['six_tracks_test','six_store_test','six_cores_test','usb_audio_test','factory_content_test','pattern_ui_test','random_test']:
         run(['clang','-O1','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Wno-int-to-pointer-cast','-I'+str(base/'build/gen'),
              '-I'+str(base/'firmware/src'),'tests/'+name+'.c','-o',out/name])
         run([out/name])
@@ -67,25 +62,31 @@ if '--integration' in sys.argv:
     print('PASS: six active voices; separate Drive/Fuzz and Crusher audible, combined FX independent of OSC2 stereo bit',flush=True)
     run(['clang','-O2','-Isrc','tests/factory_metrics.c','-o',out/'factory_metrics'])
     metrics=subprocess.check_output([str(out/'factory_metrics')],text=True)
-    assert len(metrics.splitlines())==120
+    assert len(metrics.splitlines())==kit_count*6
     (out/'factory-metrics.txt').write_text(metrics)
     run([sys.executable,here/'validate_factory.py'])
-    print('PASS: all 20 factory kits / 120 voices valid and audible',flush=True)
+    run(['clang','-O1','-fsanitize=address,undefined','-fno-sanitize-recover=all','-Wno-int-to-pointer-cast',
+         '-I'+str(base/'build/gen'),'-I'+str(base/'firmware/src'),
+         'tests/wavetable_compare.c','-o',out/'wavetable_compare'])
+    pcm=subprocess.check_output([str(out/'wavetable_compare')])
+    assert len(pcm)==44100*(12+8)*4, 'Wavetable comparison length'
+    with wave.open(str(out/'wavetable-compare.wav'),'wb') as f:
+        f.setnchannels(2);f.setsampwidth(2);f.setframerate(44100);f.writeframes(pcm)
+    print('PASS: Relay Grid loads through the preset browser; WT A/B for six voices, sustained sine on the kick and P1 playback',flush=True)
     run(['clang','-O2','-Wno-int-to-pointer-cast','-I'+str(base/'build/gen'),
          '-I'+str(base/'firmware/src'),'tests/factory_preview.c','-o',out/'factory_preview'])
     pcm=subprocess.check_output([str(out/'factory_preview')])
-    assert len(pcm)==44100*80*4, 'Factory preview length'
-    print('PASS: 80-second mono factory preview with original active Drive/Fuzz/Crusher',flush=True)
+    assert len(pcm)==44100*4*kit_count*4, 'Factory preview length'
     with wave.open(str(out/'factory-kits-preview.wav'),'wb') as f:
         f.setnchannels(2);f.setsampwidth(2);f.setframerate(44100);f.writeframes(pcm)
 
     run(['clang','-O2','-Wno-int-to-pointer-cast','-I'+str(base/'build/gen'),
          '-I'+str(base/'firmware/src'),'tests/factory_patterns_render.c','-o',out/'factory_patterns_render'])
     pcm=subprocess.check_output([str(out/'factory_patterns_render')])
-    assert len(pcm)==44100*96*4
+    assert len(pcm)==44100*8*pattern_count*4
     with wave.open(str(out/'factory-patterns-preview.wav'),'wb') as f:
         f.setnchannels(2);f.setsampwidth(2);f.setframerate(44100);f.writeframes(pcm)
-    print('PASS: twelve factory grooves rendered through firmware / 96 seconds stereo',flush=True)
+    print(f'PASS: {pattern_count} paired factory grooves rendered through firmware / {8*pattern_count} seconds stereo',flush=True)
 
     run(['clang','-O2','-Wno-int-to-pointer-cast','-I'+str(base/'build/gen'),
          '-I'+str(base/'firmware/src'),'tests/groove_render.c','-o',out/'groove_render'])

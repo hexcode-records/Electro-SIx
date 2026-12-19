@@ -4,9 +4,11 @@
 #include <string.h>
 #include "ed_kit.h"
 #include "ed_factory.h"
+#undef ED_FACTORY_COUNT
 #define ed_factory ed_factory_0150
 #include "reference_0150/ed_factory.h"
 #undef ed_factory
+#undef ED_FACTORY_COUNT
 static void write_sample(ed_sample_t s) {
  assert(s.left>=-32767 && s.left<=32767 && s.right>=-32767 && s.right<=32767);
  uint8_t b[4]={(uint8_t)s.left,(uint8_t)((uint32_t)s.left>>8),(uint8_t)s.right,(uint8_t)((uint32_t)s.right>>8)};fwrite(b,1,4,stdout);

@@ -12,7 +12,7 @@ static int fm1_cpu1_wait(void) {++waits;return mode==2 ? -1 : 0;}
 static ed_voice_t initial[6],expected[6];static int32_t reference[2*BLOCK];
 int main(void) {
  int32_t out[2*BLOCK];web_nor_erase();web_boot();for(unsigned i=0;i<ED_BOOT_HOLD_MS+100;++i)web_render(45);sq.running=0;
- for(unsigned ladder=0;ladder<=1;++ladder)for(unsigned k=0;k<20;++k) {
+ for(unsigned ladder=0;ladder<=1;++ladder)for(unsigned k=0;k<ED_FACTORY_COUNT;++k) {
   for(unsigned t=0;t<6;++t) {
    memcpy(ed_snapshot[t],ed_factory[k].voice[t],ED_NPARAM);
    if(ladder) {
@@ -28,5 +28,5 @@ int main(void) {
   mode=0;out_gain=4096;out_hush=0;ed_render(reference);memcpy(expected,ed_voices,sizeof expected);assert(!ed_two_cores);
   for(mode=1;mode<=2;++mode) {memcpy(ed_voices,initial,sizeof initial);out_gain=4096;ed_render(out);assert(!memcmp(reference,out,sizeof out));assert(!memcmp(expected,ed_voices,sizeof expected));assert(ed_two_cores==(mode==1));}
  }
- assert(runs && waits);puts("PASS: six-voice 3+3 dispatch, single-core fallback and failed core-job recovery agree in audio and state across all 20 kits with Classic and Ladder");
+ assert(runs && waits);puts("PASS: six-voice 3+3 dispatch, single-core fallback and failed core-job recovery agree across all factory kits with Classic and Ladder");
 }
