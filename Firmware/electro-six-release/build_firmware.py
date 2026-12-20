@@ -23,8 +23,11 @@ env['PATH']='/opt/homebrew/bin:'+env.get('PATH','')
 env['PYTHON']=sys.executable
 env['ELIXIR_USB_AUDIO']='8'
 
-for program in ['generate_tables.py','generate_factory.py','generate_random_levels.py','generate_patterns.py','generate_ui.py','prepare.py']:
-    subprocess.run([sys.executable,str(here/program)],check=True,env=env)
+for program,*args in [
+    ('generate_tables.py',),('generate_factory.py','--seeds'),('generate_random_levels.py',),
+    ('generate_factory.py',),('generate_patterns.py',),('generate_ui.py',),('prepare.py',),
+]:
+    subprocess.run([sys.executable,str(here/program),*args],check=True,env=env)
 with (release/'build.log').open('w') as log:
     proc=subprocess.Popen(['sh','build.sh','--release',version],cwd=base,env=env,
                           stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
@@ -55,7 +58,7 @@ shutil.copy2(pkg,release/(name+'.fwsc'))
 shutil.copy2(app,release/(name+'-app.bin'))
 for doc in ['INSTALL.md','FACTORY-KITS.md','FACTORY-KITS.json','FACTORY-PATTERNS.md','FACTORY-PATTERNS.json','CALIBRATION.md','RELEASE-NOTES.md','SOUND-DESIGN.md','PERFORMANCE.md']:
     shutil.copy2(here/doc,release/doc)
-for artifact in ['factory-kits-preview.wav','factory-metrics.txt','effects-test.wav','factory-patterns-preview.wav','wavetable-compare.wav','random-levels.txt']:
+for artifact in ['factory-kits-preview.wav','factory-metrics.txt','effects-test.wav','factory-patterns-preview.wav','wavetable-compare.wav','random-levels.txt','random-snare-preview.wav']:
     shutil.copy2(here/'build'/artifact,release/artifact)
 for doc in ['LICENSE','NOTICE.md']:
     shutil.copy2(base/doc,release/doc)

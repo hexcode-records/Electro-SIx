@@ -5,7 +5,6 @@
 #include <stdio.h>
 #include <string.h>
 #include "ed_kit.h"
-#include "ed_factory.h"
 #include "ed_random_patch.h"
 
 enum { BLOCK_SAMPLES=220, RMS_BLOCKS=4, MEASURE_BLOCKS=60 };
@@ -41,8 +40,9 @@ static uint8_t scale(uint8_t value,unsigned gain)
 
 static levels_t calibrate(uint8_t *p,unsigned track)
 {
-    static const unsigned anchors[]={9100,4700,6900,5600,3100,4400};
-    static const int32_t peaks[]={23500,15400,22000,18000,14700,15600};
+    /* V3: 9300 * 10^(-0.5/20) = 8780. */
+    static const unsigned anchors[]={9100,4700,8780,5600,3100,4400};
+    static const int32_t peaks[]={23500,15400,24600,18000,14700,15600};
     uint64_t target=(uint64_t)anchors[track]*anchors[track]*BLOCK_SAMPLES*RMS_BLOCKS;
     uint8_t source[2]={p[ED_LEVEL],p[ED_LEVEL2]};
     unsigned lo=0,hi=512,gain=0;
@@ -86,6 +86,8 @@ int main(void)
                     sqrt((double)min/(BLOCK_SAMPLES*RMS_BLOCKS)),
                     sqrt((double)max/(BLOCK_SAMPLES*RMS_BLOCKS)),10*log10((double)max/min),peak);
             assert(max<=2*min);
+            if(track==ED_RANDOM_SNARE_TRACK)
+                assert(min>=(uint64_t)8500*8500*BLOCK_SAMPLES*RMS_BLOCKS);
         }
         puts("    },");
     }

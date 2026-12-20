@@ -2,7 +2,6 @@
 #include <stdio.h>
 #include <string.h>
 #include "ed_kit.h"
-#include "ed_factory.h"
 #include "ed_random_patch.h"
 #include "ed_random_levels.h"
 
@@ -35,11 +34,13 @@ static uint32_t release_render(uint8_t eco)
 {
     uint32_t hash=2166136261u;
     uint8_t p[ED_NPARAM];
-    for(unsigned kit=0;kit<ED_FACTORY_COUNT;++kit)for(unsigned track=0;track<ED_NVOICE;++track) {
-        memcpy(p,ed_factory[kit].voice[track],sizeof p);
+    for(unsigned kit=0;kit<ED_RANDOM_SEED_COUNT;++kit)for(unsigned track=0;track<ED_NVOICE;++track) {
+        memcpy(p,ed_random_seeds[kit].voice[track],sizeof p);
         hash=render(hash,p,16384,0,eco);
     }
     for(unsigned wide=0;wide<2;++wide)for(unsigned track=0;track<ED_NVOICE;++track) {
+        /* Random Snare has a dedicated calibration test. Authored seed snares are covered above. */
+        if(track==2)continue;
         for(unsigned variant=0;variant<ED_RANDOM_VARIANTS;++variant) {
             ed_random_patch(p,track,wide,variant);
             p[ED_LEVEL]=ed_random_levels[wide][track][variant][0];
@@ -49,7 +50,7 @@ static uint32_t release_render(uint8_t eco)
     }
     for(unsigned model=ED_CLASSIC;model<=ED_LADDER;++model)for(unsigned mode=ED_BYPASS;mode<=ED_HIGHPASS;++mode) {
         for(unsigned slope=0;slope<2;++slope)for(unsigned track=0;track<ED_NVOICE;++track) {
-            memcpy(p,ed_factory[0].voice[track],sizeof p);
+            memcpy(p,ed_random_seeds[0].voice[track],sizeof p);
             p[ED_FILTER_MODEL]=model;
             p[ED_FILTER_TYPE]=mode;
             p[ED_FILTER_SLOPE]=slope;
@@ -71,6 +72,22 @@ static uint32_t release_render(uint8_t eco)
 }
 
 #ifndef ED_FX_REFERENCE
+static void check_signed_division(void)
+{
+    uint32_t rng=0x9e3779b9u;
+    for(unsigned i=0;i<1000000;++i) {
+        ed_random_word(&rng);
+        int32_t input=(int32_t)rng;
+        int32_t multiple=input/127*127;
+        assert(ed_div127(input)==input/127 && ed_div127(multiple)==multiple/127);
+        multiple=input/32767*32767;
+        assert(ed_mul(input,1)==input/32767 && ed_mul(multiple,1)==multiple/32767);
+    }
+    assert(ed_div127(INT32_MIN)==INT32_MIN/127 && ed_div127(INT32_MAX)==INT32_MAX/127);
+    assert(ed_mul(INT32_MIN,1)==INT32_MIN/32767 && ed_mul(INT32_MAX,1)==INT32_MAX/32767);
+    puts("PASS: fixed-point gain divisions match C truncation and signed endpoints");
+}
+
 static uint64_t eco_energy(uint8_t mode, uint8_t slope, uint32_t increment)
 {
     ed_ladder_config_t config=ed_ladder_config(92,30,0,mode,slope,1);
@@ -119,11 +136,12 @@ int main(void)
 {
     uint32_t full=release_render(0),eco=release_render(1);
 #ifndef ED_FX_REFERENCE
-    /* Reference rendered with the headers from the 0.20.4 source archive. */
-    assert(full==UINT32_C(0xc95ed511));
-    assert(eco==UINT32_C(0x3db46f88));
-    printf("PASS: 2X stereo render matches 0.20.4 (%08x)\n",full);
-    printf("PASS: ECO stereo render matches 0.20.4 (%08x)\n",eco);
+    /* Reference rendered with the 0.20.7 headers on all unchanged patches. */
+    assert(full==UINT32_C(0xbd5673b9));
+    assert(eco==UINT32_C(0x5e72f00c));
+    printf("PASS: 2X stereo render matches 0.20.7 on unchanged patches (%08x)\n",full);
+    printf("PASS: ECO stereo render matches 0.20.7 on unchanged patches (%08x)\n",eco);
+    check_signed_division();
     check_eco();
     puts("PASS: Ladder ECO lowpass, bandpass and highpass at both slopes, all 128 cutoff settings under stress");
 #else

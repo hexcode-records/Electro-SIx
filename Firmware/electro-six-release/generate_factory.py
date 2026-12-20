@@ -1,6 +1,6 @@
-"""Generate the authored two-source FM-1 library from bundled physical-value recipes."""
+"""Compile the authored RANDOM seeds and the curated Factory rolls."""
 from pathlib import Path
-import json,math,re,sys
+import json,math,re,subprocess,sys
 here=Path(__file__).resolve().parent
 params=re.search(r'enum \{ (ED_WAVE,.*?)ED_NPARAM',(here/'src/ed_voice.h').read_text(),re.S)[1]
 order=re.findall(r'ED_[A-Z0-9_]+',params)
@@ -41,24 +41,62 @@ def patch(v):
 source=json.loads((here/'factory_six.json').read_text())
 kits=source['kits']
 levels_path=here/'factory_six_volumes.json'
-levels=json.loads(levels_path.read_text()) if levels_path.exists() and '--raw' not in sys.argv else {}
+levels=json.loads(levels_path.read_text())
+if '--seeds' in sys.argv:
+ rolls=None
+else:
+ selections=json.loads((here/'factory_random_variants.json').read_text())
+ assert set(selections)=={kit['name'] for kit in kits}
+ commands=[]
+ for k,kit in enumerate(kits):
+  choices=selections[kit['name']]['voices']
+  assert len(choices)==6
+  for t,(mode,variant,volume) in enumerate(choices):
+   assert mode in ('TIGHT','WIDE') and 0<=variant<8*len(kits) and 1<=volume<=127
+   commands.append(f'{k} {t} {int(mode=="WIDE")} {variant} {volume}\n')
+ renderer=here/'build/factory_random_render'
+ renderer.parent.mkdir(exist_ok=True)
+ subprocess.run(['clang','-O2','-Isrc','tests/factory_random_render.c','-o',renderer],cwd=here,check=True)
+ result=subprocess.run([renderer],input=''.join(commands),text=True,stdout=subprocess.PIPE,check=True)
+ rolls=[list(map(int,line.split())) for line in result.stdout.splitlines()]
+ assert len(rolls)==len(commands) and all(len(p)==len(order) for p in rolls)
+
 rows=[];catalog=[];names=set()
 for k,kit in enumerate(kits):
  assert len(kit['voices'])==6 and len(kit['name'])<24 and kit['name'] not in names
  names.add(kit['name']);voices=[];items=[]
  for t,sound in enumerate(kit['voices']):
-  p=patch(sound)
-  if str(k*6+t) in levels:p[order.index('ED_VOLUME')]=levels[str(k*6+t)]
-  voices.append(p);items.append({'voice':t+1,'name':sound['name'],'role':sound['role'],'parameters':dict(zip(order,p))})
- rows.append((kit['name'],voices));catalog.append({'kit':k+1,'name':kit['name'],'character':kit['character'],'voices':items})
+  if rolls is None:
+   p=patch(sound)
+   if str(k*6+t) in levels:p[order.index('ED_VOLUME')]=levels[str(k*6+t)]
+  else:
+   p=rolls[k*6+t]
+  item={'voice':t+1,'name':sound['name'],'role':sound['role'],'parameters':dict(zip(order,p))}
+  if rolls is not None:
+   mode,variant,_=selections[kit['name']]['voices'][t]
+   item['random']={'mode':mode,'variant':variant}
+  voices.append(p);items.append(item)
+ character=kit['character'] if rolls is None else selections[kit['name']]['character']
+ rows.append((kit['name'],voices));catalog.append({'kit':k+1,'name':kit['name'],'character':character,'voices':items})
+if '--seeds' in sys.argv:
+ out=['/* Authored Electro Six RANDOM seeds. GPL-3.0-only, dbcl Music. */',
+      f'#define ED_RANDOM_SEED_COUNT {len(rows)}u',
+      'static const ed_kit_t ed_random_seeds[ED_RANDOM_SEED_COUNT]={']
+ for name,voices in rows:
+  out.append('{'+json.dumps(name)+',{'+','.join('{'+','.join(map(str,p))+'}' for p in voices)+'},127},')
+ out.append('};\n');(here/'src/ed_random_seeds.h').write_text('\n'.join(out))
+ print(f'Generated {len(rows)} authored RANDOM seed kits')
+ sys.exit(0)
 out=['/* Electro Six factory kits. GPL-3.0-only, dbcl Music. */',
  f'#define ED_FACTORY_COUNT {len(rows)}u',
  'static const ed_kit_t ed_factory[ED_FACTORY_COUNT]={']
 for name,voices in rows:out.append('{'+json.dumps(name)+',{'+','.join('{'+','.join(map(str,p))+'}' for p in voices)+'},127},')
 out.append('};\n');(here/'src/ed_factory.h').write_text('\n'.join(out))
 (here/'FACTORY-KITS.json').write_text(json.dumps(catalog,indent=2)+'\n')
-text='# Electro Six 0.20.0 – Factory-Kits\n\n'
+text='# Electro Six – Factory-Kits\n\n'
 text+=f'{len(catalog)} Kits mit {len(catalog)*6} Sounds. Die gleich nummerierten Factory-Grooves sind auf die Kits abgestimmt.\n\n'
+if rolls is not None:
+ text+='Die Sounds sind ausgewählte TIGHT- und WIDE-Würfe. Jeder Kit-Mix wurde auf den zugehörigen Groove abgestimmt.\n\n'
 text+='| Kit | Name | Klangcharakter |\n|---|---|---|\n'
 text+=''.join(f"| {kit['kit']} | {kit['name']} | {kit['character']} |\n" for kit in catalog)
 for kit in catalog:

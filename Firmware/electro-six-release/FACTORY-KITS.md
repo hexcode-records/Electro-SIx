@@ -1,21 +1,23 @@
-# Electro Six 0.20.0 – Factory-Kits
+# Electro Six – Factory-Kits
 
 12 Kits mit 72 Sounds. Die gleich nummerierten Factory-Grooves sind auf die Kits abgestimmt.
 
+Die Sounds sind ausgewählte TIGHT- und WIDE-Würfe. Jeder Kit-Mix wurde auf den zugehörigen Groove abgestimmt.
+
 | Kit | Name | Klangcharakter |
 |---|---|---|
-| 1 | Relay Grid | Trockener Maschinenfunk mit Sinus-Kick, kurzen Klicks und metallischen Antworten |
-| 2 | Sub Carrier | Tiefer Sub, leise Rim-Akzente und ein trockenes FM-Tom für gebrochene Electro-Bässe |
-| 3 | Chrome Cells | Metallische Hüte, Draht-Snare und kurze Ring-Akzente über einem festen Kick-Kern |
-| 4 | Cold Formant | Hohle, sprechende Shapes und eine kurze elektronische Noise-Snare |
-| 5 | Off Axis | Kurze Breakbeat-Kick, versetzte Snare-Ghosts und aggressivere Sync-Percussion |
-| 6 | Neon Circuit | Kompakte Kick, helle Clap-Farbe und prägnante Gegenakzente für geraden Maschinenfunk |
-| 7 | Dark Terminal | Weiche Sub-Kick, dunkle Rim und langsame rückwärts gerichtete Morphs |
-| 8 | Bit Relay | Dosiert aufgeraute Transienten, kurze 11-Bit-Snare und abgesenkter Zap |
-| 9 | Night Shift | Gerade Kick, breite dynamische Hats und ein runder tiefer Percussion-FM-Klang |
-| 10 | Afterimage | Langsam öffnende Metall-Hat, knappe Rim und helle FM-Silben auf Offbeats |
-| 11 | Radar Room | Hohe Sync-Zaps und metallische Rim-Antworten neben einer klaren Sinus-Kick |
-| 12 | Tape Logic | Kompakter Swing mit runder Kick, weichzeichnender Snare und kurzem digitalem Schimmer |
+| 1 | Relay Grid | Trockene BODY-Kick, kurze Rim-Akzente und ein offenes Metall-Hat |
+| 2 | Sub Carrier | Tiefe Kick und tiefer gestimmte Snare mit einem langen Sub-Akzent |
+| 3 | Chrome Cells | Hohe Snare, metallische Hats und angezerrte Percussion |
+| 4 | Cold Formant | Hohle LASER-Akzente und eine mittelhoch gestimmte WT-TOM-Snare |
+| 5 | Off Axis | Kurzer Breakbeat-Kick, hohe Snare und prägnante Sync-Akzente |
+| 6 | Neon Circuit | Kompakte Kick, tiefer Snare-Körper und kurze Antworten |
+| 7 | Dark Terminal | Tiefe Kick und Snare, dunkles Tom und ein metallischer Ausklang |
+| 8 | Bit Relay | Knackige Rim- und Percussion-Akzente mit Bitcrush |
+| 9 | Night Shift | Gerade Electro-Kick, mittig gestimmte Snare und ein langes offenes Hat |
+| 10 | Afterimage | Hellere Snare und sich öffnende metallische Akzente |
+| 11 | Radar Room | Hohe Snare und LASER-Akzente über einem festen Kick-Kern |
+| 12 | Tape Logic | Runde Kick, tiefere Snare und ein offenes Hat mit Swing |
 
 ## Relay Grid
 

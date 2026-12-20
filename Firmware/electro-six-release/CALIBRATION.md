@@ -1,18 +1,22 @@
 # Electro Six – Pegelabstimmung
 
-Einzelhits mit Velocity 127 bei 44,1 kHz. Die Werte stammen vom Stereo-Ausgang nach Panorama.
+Einzelhits mit Velocity 127 bei 44,1 kHz im Ladder-ECO-Modus. Der letzte Wert vergleicht den Anschlagspegel von Snare und Kick über das jeweils lauteste 20-ms-RMS-Fenster nach Panorama.
 
-| Kit | Kick Peak | Rim Peak | Snare Peak | Perc Peak | Hat Peak | Hat/FX Peak |
-|---|---:|---:|---:|---:|---:|---:|
-| Relay Grid | 22537 | 11495 | 19453 | 14475 | 7218 | 11396 |
-| Sub Carrier | 22894 | 11421 | 19249 | 14332 | 7910 | 11454 |
-| Chrome Cells | 22160 | 11426 | 16707 | 14408 | 4668 | 10430 |
-| Cold Formant | 22670 | 11481 | 19344 | 14341 | 4765 | 11459 |
-| Off Axis | 21631 | 11372 | 19363 | 14361 | 4873 | 11212 |
-| Neon Circuit | 22903 | 11479 | 19364 | 14412 | 5518 | 6412 |
-| Dark Terminal | 20480 | 11432 | 19460 | 14427 | 7914 | 11452 |
-| Bit Relay | 22922 | 11487 | 19418 | 14467 | 6341 | 11397 |
-| Night Shift | 22879 | 11424 | 19361 | 14453 | 7418 | 10284 |
-| Afterimage | 22962 | 11450 | 19338 | 14450 | 5631 | 11436 |
-| Radar Room | 22985 | 11424 | 19379 | 14434 | 5074 | 7452 |
-| Tape Logic | 22915 | 11485 | 19351 | 14307 | 6218 | 11242 |
+| Kit | Kick Peak | Rim Peak | Snare Peak | Perc Peak | Hat Peak | Hat/FX Peak | Snare relativ zur Kick |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Relay Grid | 15380 | 9843 | 11682 | 9951 | 7197 | 7690 | -1,01 dB |
+| Sub Carrier | 16590 | 10116 | 13741 | 9400 | 6978 | 7020 | -0,96 dB |
+| Chrome Cells | 16081 | 8572 | 12373 | 12679 | 8364 | 10205 | -0,99 dB |
+| Cold Formant | 14841 | 8729 | 12241 | 9731 | 7206 | 9139 | -1,00 dB |
+| Off Axis | 16598 | 8464 | 12156 | 9408 | 8299 | 9756 | -1,04 dB |
+| Neon Circuit | 17826 | 10769 | 12826 | 9661 | 8086 | 8741 | -0,98 dB |
+| Dark Terminal | 16652 | 8848 | 13082 | 9129 | 7025 | 11386 | -0,98 dB |
+| Bit Relay | 15762 | 9728 | 13208 | 9610 | 8198 | 9409 | -1,04 dB |
+| Night Shift | 16491 | 10770 | 12915 | 10595 | 8262 | 10717 | -0,99 dB |
+| Afterimage | 17038 | 8456 | 11462 | 11434 | 6808 | 6904 | -1,01 dB |
+| Radar Room | 17221 | 8610 | 13238 | 10351 | 7671 | 8531 | -1,01 dB |
+| Tape Logic | 16485 | 10293 | 12593 | 9961 | 6912 | 8055 | -0,97 dB |
+
+## Random Kick und Snare
+
+Die Snare-Kalibrierung verwendet in beiden Bereichen ein um 0,5 dB niedrigeres RMS-Ziel als in 1.0.0. Die Messwerte bei neutralen Mixereinstellungen stehen in `random-levels.txt`.

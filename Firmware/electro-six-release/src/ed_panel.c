@@ -1,6 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "ed_graphics.c"
-static uint32_t ed_keys;
 static int32_t ed_focus=-1;
 static uint32_t ed_focus_until;
 static void ed_focus_set(int32_t parameter) {ed_focus=parameter;ed_focus_until=fm1_ms+650u;}
@@ -123,7 +122,8 @@ static void ed_menu_input(uint32_t press,int32_t preset,int32_t select)
             int rc=ed_kit_save(ed_save_slot);
             ed_menu_mode=ED_MENU_SAVE;ed_menu_dirty=1;
             ed_menu_notice=!rc ? "SAVED" : rc==-5 ? "STOP PLAYBACK TO SAVE" :
-                rc==-2 ? "NO FREE KIT STORE" : rc==-6 ? "LOAD BUSY" : "SAVE FAILED";
+                rc==-2 ? "NO FREE KIT STORE" : rc==-6 ? "LOAD BUSY" :
+                rc==-4 ? (flash_ok ? "FLASH LOCKED" : "FLASH UNAVAILABLE") : "SAVE FAILED";
         }
     }
 }
@@ -183,7 +183,7 @@ static uint8_t ed_edit_value(int32_t p,int32_t value,int32_t detents)
 }
 static void ed_input(void)
 {
-    uint32_t rel,press=fm1_input_edges(&rel),k,keys=fm1_in.notes,down=keys&~ed_keys;
+    uint32_t rel,press=fm1_input_edges(&rel),k,down=fm1_input_note_edges();
     uint32_t shift=fm1_in.buttons&(1u<<panel.btn[B_OCTDN]);
     int32_t step=panel_enc(EN_SELECT),preset=panel_enc(EN_PRESET),algorithm=panel_enc(EN_ALGO);
     if(algorithm && ed_page!=ED_PATTERNPAGE && ed_page!=ED_SEQPAGE) {
@@ -194,13 +194,14 @@ static void ed_input(void)
         ed_focus_set(p);
     }
     if(ed_menu_mode) {
-        ed_menu_input(press,preset,step);ed_keys=keys;
+        ed_menu_input(press,preset,step);
         for(k=0;k<4;++k)(void)panel_enc(EN_K1+k);
         return;
     }
     if(preset || (press&(1u<<panel.btn[B_SAVE]))) {
         ed_menu_open((press&(1u<<panel.btn[B_SAVE])) ? ED_MENU_SAVE : ED_MENU_LOAD);
-        ed_keys=keys;for(k=0;k<4;++k)(void)panel_enc(EN_K1+k);return;
+        for(k=0;k<4;++k)(void)panel_enc(EN_K1+k);
+        return;
     }
     if(ed_page==ED_PATTERNPAGE) {
         int32_t n=(int32_t)ed_pattern_cursor+step,hi=ed_pattern_count<ED_PATTERNS ? ed_pattern_count : ED_PATTERNS-1;
@@ -246,7 +247,8 @@ static void ed_input(void)
         }
         if(press&(1u<<panel.btn[B_PLAY]))ed_post(ED_TRANSPORT,0,0);
         if(press&(1u<<panel.btn[B_REC]))ed_post(ED_RECORD,0,0);
-        ed_keys=keys;for(k=0;k<4;++k)(void)panel_enc(EN_K1+k);return;
+        for(k=0;k<4;++k)(void)panel_enc(EN_K1+k);
+        return;
     }
     if(step) {
         if(ed_page==ED_SEQPAGE)
@@ -264,7 +266,8 @@ static void ed_input(void)
     if(press&(1u<<panel.btn[B_GLO]))ed_page=ed_page==ED_LEVELPAGE ? ED_RANDOMPAGE : ED_LEVELPAGE;
     if(press&(1u<<panel.btn[B_SEQ])) {
         ed_pattern_open();
-        ed_keys=keys;for(k=0;k<4;++k)(void)panel_enc(EN_K1+k);return;
+        for(k=0;k<4;++k)(void)panel_enc(EN_K1+k);
+        return;
     }
     if(press&(1u<<panel.btn[B_HOME])) {
         if(shift)ed_post(ED_CLEAR,ed_selected,0);else ed_page=ed_page==ED_SEQPAGE ? ED_MIXPAGE : ED_SEQPAGE;
@@ -285,7 +288,7 @@ static void ed_input(void)
         if(ed_page==ED_SEQPAGE || ed_page==ED_MIXPAGE)ed_post(ed_page==ED_MIXPAGE ? ED_MIX_SOLO : ED_SOLO,ed_selected,0);
         else if(ed_page!=ED_RANDOMPAGE && ed_bar+1u<ed_length/16u)++ed_bar;
     }
-    ed_keyboard(down,shift,ed_page==ED_SEQPAGE ? algorithm : 0);ed_keys=keys;
+    ed_keyboard(down,shift,ed_page==ED_SEQPAGE ? algorithm : 0);
     if(ed_page==ED_RANDOMPAGE) {
         int32_t scope=panel_enc(EN_K1),range=panel_enc(EN_K2);
         if(scope || range || down)ed_random_result=0;

@@ -72,7 +72,7 @@ int main(void)
             ed_random_voice(p,t,mode);
             int morph=(p[ED_WAVE]>=ED_WAVETABLE && p[ED_WT_DEPTH]!=64) ||
                       (p[ED_WAVE2]>=ED_WAVETABLE && p[ED_WT_DEPTH2]!=64);
-            assert(morph && p[ED_MIX] && p[ED_DRIVE]);
+            assert((t==ED_RANDOM_SNARE_TRACK || morph) && p[ED_MIX] && p[ED_DRIVE]);
             effects[mode]|=1u<<p[ED_DRIVE_TYPE];
             if(p[ED_CRUSH_MIX])effects[mode]|=4u;
             if(p[ED_EQ_GAIN]!=40)effects[mode]|=8u;
@@ -94,5 +94,21 @@ int main(void)
         assert(hashes[t][mode]>=30);
     }
     assert(effects[0]==15 && effects[1]==15);
+    for(unsigned mode=0;mode<2;++mode) {
+        unsigned lowest=127,highest=0;
+        for(unsigned n=0;n<ED_RANDOM_VARIANTS;++n) {
+            uint8_t p[ED_NPARAM];
+            ed_random_patch(p,ED_RANDOM_SNARE_TRACK,mode,n);
+            assert(p[ED_WAVE]==ED_WT_TOM && p[ED_WAVE2]==ED_NOISE);
+            assert(p[ED_FILTER_TYPE]==ED_HIGHPASS && p[ED_FILTER_SOURCE]==ED_FILTER_OSC2);
+            assert(p[ED_FILTER_MODEL]==ED_CLASSIC && p[ED_DRIVE_TYPE]==ED_OVERDRIVE);
+            assert(p[ED_PITCH]>=82-2*mode && p[ED_PITCH]<=86+2*mode && p[ED_PITCH2]==104);
+            assert(p[ED_DRIVE]>=90 && p[ED_MIX]>=92 && !p[ED_CRUSH_MIX]);
+            if(p[ED_FREQ]<lowest)lowest=p[ED_FREQ];
+            if(p[ED_FREQ]>highest)highest=p[ED_FREQ];
+        }
+        assert(lowest==34-4*mode && highest==42+4*mode);
+    }
     puts("PASS: 384 RANDOM renders with WT, randomized Drive/Fuzz, Crush and EQ; voice/kit rolls, mixer and MIDI preservation, and FX/trim save-reload");
+    puts("PASS: all 192 Random Snares use the WT TOM reference topology and span the intended TIGHT and WIDE tuning ranges");
 }

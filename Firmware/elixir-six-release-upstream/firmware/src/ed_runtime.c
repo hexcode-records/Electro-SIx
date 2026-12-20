@@ -3,8 +3,7 @@
 #include "ed_kit.h"
 #include "ed_factory.h"
 #include "ed_factory_patterns.h"
-#include "ed_random_patch.h"
-#include "ed_random_levels.h"
+#include "ed_random_apply.h"
 #define ED_QUEUE 64u
 #define ED_PATTERNS 32u
 /* The first silent track carries the master pattern length and playhead. */
@@ -51,11 +50,7 @@ static uint32_t ed_random_seed=0xb3a04371u;
 static void ed_random_voice(uint8_t *p,uint32_t track,int wide)
 {
     uint32_t variant=ed_random_below(&ed_random_seed,ED_RANDOM_VARIANTS);
-    uint8_t volume=p[ED_VOLUME],pan=p[ED_PAN],tune=p[ED_TUNE],channel=p[ED_MIDI_CHANNEL];
-    ed_random_patch(p,track,wide,variant);
-    p[ED_LEVEL]=ed_random_levels[wide][track][variant][0];
-    p[ED_LEVEL2]=ed_random_levels[wide][track][variant][1];
-    p[ED_VOLUME]=volume;p[ED_PAN]=pan;p[ED_TUNE]=tune;p[ED_MIDI_CHANNEL]=channel;
+    ed_random_apply(p,track,wide,variant);
 }
 
 static int ed_randomize(uint32_t track,int all,int wide)
@@ -134,6 +129,9 @@ static void ed_init(void)
     /* Share one immutable RAM copy between the two render cores. */
     memcpy(ed_wavetable_ram,ed_wavetable,sizeof ed_wavetable_ram);
     ed_wavetable_audio=ed_wavetable_ram;
+    memcpy(ed_env_audio,ed_env,sizeof ed_env);
+    memcpy(ed_ratio_audio,ed_ratio,sizeof ed_ratio);
+    memcpy(ed_tanh_audio,ed_tanh,sizeof ed_tanh);
     memset((void *)ed_voice_peak,0,sizeof ed_voice_peak);ed_patterns_pending=0;ed_pattern_count=ED_FACTORY_PATTERN_COUNT;ed_pattern_seen=0;ed_meter_enabled=ed_meter_block=0;
     memcpy(ed_current_kit_name,ed_factory[0].name,ED_KIT_NAME);
     for(t=0;t<ED_NVOICE;++t) {
@@ -379,7 +377,7 @@ static int32_t ed_mix_output(int32_t sum,uint32_t master)
         mag=24576+excess*8191/(8191+excess);
         sample=sample<0 ? -mag : mag;
     }
-    return master==127u ? sample : sample*(int32_t)master/127;
+    return master==127u ? sample : ed_div127(sample*(int32_t)master);
 }
 static inline __attribute__((always_inline)) void ed_output_frame(int32_t *out,uint32_t i,uint32_t master,int32_t gain,int32_t hardware_master)
 {

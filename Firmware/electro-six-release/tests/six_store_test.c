@@ -9,6 +9,7 @@ static ed_v7_patterns_t v7patterns;
 static ed_patterns_t loaded;
 static void advance(unsigned ms) {while(ms--)web_render(45);}
 static void scan(void) {ed_store_scanned=0;ed_store_scan();}
+static void button(unsigned b) {web_buttons(1u<<b);advance(30);web_buttons(0);advance(30);}
 static void fixture(unsigned copy,unsigned seq) {
  ed_owner_t owner={0};ed_bank_head_t head={0};ed_v7_bank_t bank={0};unsigned k,t,n,j;uint32_t base=ED_SIX_BASE+ed_copy_offset(copy);
  bank.used=65535;
@@ -54,6 +55,33 @@ static void check_four(void) {
  assert(ed_user_bank.used==65535);
  for(unsigned k=0;k<16;++k) {assert(!ed_read_patterns(k,&loaded) && loaded.count==16);
   for(unsigned n=0;n<16;++n)for(unsigned t=0;t<6;++t)for(unsigned j=0;j<64;++j)assert(loaded.pattern[n].velocity[t][j]==(t<4 ? (k+n+t+j)%128 : 0));}
+}
+
+static void shared_flash_save(void)
+{
+    uint32_t foreign=ed_unit_address(1)+4096;
+    web_nor_erase();
+    memset(nor+foreign,0x53,4096);
+    memcpy(saved_flash,nor,sizeof nor);
+    scan();pattern32(0);ed_menu_close();ed_save_slot=0;
+    ed_control[4][ED_VOLUME]=77;
+    button(B_SAVE);assert(ed_menu_mode==ED_MENU_SAVE);
+    button(B_OCTUP);assert(!strcmp(ed_menu_notice,"SAVED"));
+    scan();
+    assert(ed_user_exists(0) && ed_user_bank.kit[0].voice[4][ED_VOLUME]==77);
+    assert(ed_record_unit[0]>=2 && ed_journal_complete && !ed_journal_owned);
+
+    ed_control[4][ED_VOLUME]=78;
+    button(B_OCTUP);assert(ed_menu_mode==ED_MENU_OVERWRITE);
+    web_flash_budget=5;
+    button(B_OCTUP);assert(!strcmp(ed_menu_notice,"SAVE FAILED"));
+    web_flash_budget=-1;
+    assert(ed_user_bank.kit[0].voice[4][ED_VOLUME]==77);
+    button(B_OCTUP);button(B_OCTUP);assert(!strcmp(ed_menu_notice,"SAVED"));
+    scan();assert(ed_user_bank.kit[0].voice[4][ED_VOLUME]==78 && !ed_journal_owned);
+    for(unsigned k=1;k<16;++k) {assert(!ed_kit_save(k));scan();}
+    assert(ed_user_bank.used==65535 && !memcmp(nor+foreign,saved_flash+foreign,4096));
+    ed_menu_close();
 }
 
 int main(void) {
@@ -172,5 +200,11 @@ int main(void) {
  for(n=4;n<=6;++n) {web_nor_erase();four_fixture(0,7,n);four_fixture(1,8,n);scan();check_four();
   for(t=0;t<4;++t) {if(n<6)assert(ed_user_bank.kit[0].voice[t][ED_TUNE]==12);if(n<5)assert(ed_user_bank.kit[0].voice[t][ED_MIDI_CHANNEL]==9);}
   assert(!ed_kit_load(ED_FACTORY_COUNT+15));advance(30);assert(!ed_kit_save(15));scan();check_four();}
+ shared_flash_save();
+ /* A shared partition can also migrate a valid legacy bank if it has enough room. */
+ web_nor_erase();fixture(1,8);nor[PROJ_BASE+4096]=0x42;scan();check_legacy();
+ assert(!ed_kit_load(ED_FACTORY_COUNT+15));advance(30);assert(!ed_kit_save(15));
+ scan();check_legacy();assert(ed_journal_complete && !ed_journal_owned && nor[PROJ_BASE+4096]==0x42);
  puts("PASS: 16 kits x32 patterns x6 lengths with dense velocities, Ladder and both WT envelopes, v4-v10 import, interrupted saves, CRC fallback, journal rotation");
+ puts("PASS: SAVE/OCT+ and overwrite on shared flash, interrupted write retry, all 16 slots and legacy migration preserve foreign sectors");
 }

@@ -20,6 +20,9 @@ int main(void) {
  assert(ED_NVOICE==6 && ED_GROUP_VOICES==3 && sq.muted==64 && ed_pattern_count==12);
  assert((const void *)ed_wavetable_audio==(const void *)ed_wavetable_ram);
  assert(!memcmp(ed_wavetable_audio,ed_wavetable,sizeof ed_wavetable));
+ assert(!memcmp(ed_env_audio,ed_env,sizeof ed_env));
+ assert(!memcmp(ed_ratio_audio,ed_ratio,sizeof ed_ratio));
+ assert(!memcmp(ed_tanh_audio,ed_tanh,sizeof ed_tanh));
  assert(ed_ladder_eco_requested);
  for(t=0;t<6;++t)assert(ed_voices[t].ladder_eco);
  assert(ed_voices[3].ladder_active);
@@ -105,7 +108,7 @@ int main(void) {
  assert(ed_voices[5].ladder_config.alpha==ed_ladder_eco_calibration[ed_control[5][ED_CUTOFF]][0]);
  button(B_GLO);assert(ed_page==ED_RANDOMPAGE);button(B_GLO);assert(ed_page==ED_LEVELPAGE);
  puts("PASS: Ladder ECO coefficients loaded at boot; GLO K3 switches at retrigger via keys and MIDI, resets CPU PEAK and keeps RANDOM on second press");
- puts("PASS: the audio engine uses a shared RAM copy of all six wavetable banks");
+ puts("PASS: shared RAM copies of wavetable, envelope, pitch ratio and overdrive tables");
  ed_control[5][ED_MIDI_CHANNEL]=9;ed_control[5][ED_TUNE]=12;
  web_enc(EN_K1,1);web_enc(EN_K2,1);advance(30);
  assert(ed_control[5][ED_MIDI_CHANNEL]==10 && ed_control[5][ED_TUNE]==13);

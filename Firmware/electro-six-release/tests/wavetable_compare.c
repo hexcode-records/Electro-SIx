@@ -69,7 +69,7 @@ int main(void)
     assert(web_flash_writes==writes && ed_pattern_count==ED_FACTORY_PATTERN_COUNT);
     for(unsigned t=0;t<ED_NVOICE;++t) {
         assert(!memcmp((const void *)ed_control[t],kit->voice[t],ED_NPARAM));
-        audition_voice(kit->voice[t],t);
+        if(t!=ED_RANDOM_SNARE_TRACK)audition_voice(kit->voice[t],t);
     }
 
     /* End the preview with the first groove at the factory startup tempo. */

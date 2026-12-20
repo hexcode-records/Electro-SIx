@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #ifndef ED_RANDOM_PATCH_H
 #define ED_RANDOM_PATCH_H
+#include "ed_random_seeds.h"
 
-enum { ED_RANDOM_VARIANTS=8*ED_FACTORY_COUNT };
+enum { ED_RANDOM_VARIANTS=8*ED_RANDOM_SEED_COUNT, ED_RANDOM_SNARE_TRACK=2 };
 
 static uint32_t ed_random_below(uint32_t *state,uint32_t count)
 {
@@ -37,11 +38,58 @@ static void ed_random_fx(uint8_t *p,uint32_t *state,uint32_t track,int wide)
     p[ED_EQ_GAIN]=ed_random_range(state,wide ? 35 : 38,wide ? 45 : 42);
 }
 
+static void ed_snare_reference(uint8_t *p)
+{
+    memcpy(p,ed_defaults,ED_NPARAM);
+    /* Panel settings: ~80 Hz, +30 st, 0.40 and ~170 Hz, +60 st, 0.50. */
+    p[ED_WAVE]=ED_WT_TOM;
+    p[ED_FREQ]=38;
+    p[ED_PITCH]=84;
+    p[ED_LEVEL]=51;
+    p[ED_WAVE2]=ED_NOISE;
+    p[ED_FREQ2]=59;
+    p[ED_PITCH2]=104;
+    p[ED_LEVEL2]=64;
+
+    /* Knob positions around 11 o'clock for decay and 10 o'clock for curve. */
+    p[ED_DECAY]=p[ED_DECAY2]=49;
+    p[ED_CURVE]=p[ED_CURVE2]=2;
+    p[ED_WT_POSITION]=36;
+    p[ED_FILTER_TYPE]=ED_HIGHPASS;
+    p[ED_FILTER_SOURCE]=ED_FILTER_OSC2;
+    p[ED_CUTOFF]=64; /* 754 Hz */
+    p[ED_RESONANCE]=17;
+    p[ED_DRIVE]=p[ED_MIX]=102;
+    p[ED_VOLUME]=83;
+}
+
+static void ed_random_snare(uint8_t *p,uint32_t *state,int wide)
+{
+    ed_snare_reference(p);
+    ed_random_offset(state,p,ED_FREQ,wide ? 8 : 4);
+    ed_random_offset(state,p,ED_PITCH,wide ? 4 : 2);
+    ed_random_offset(state,p,ED_WT_POSITION,wide ? 17 : 8);
+    ed_random_offset(state,p,ED_LEVEL,wide ? 6 : 3);
+    ed_random_offset(state,p,ED_LEVEL2,wide ? 6 : 3);
+    ed_random_offset(state,p,ED_DECAY,wide ? 7 : 3);
+    ed_random_offset(state,p,ED_DECAY2,wide ? 7 : 3);
+    ed_random_offset(state,p,ED_CURVE,wide ? 1 : 0);
+    ed_random_offset(state,p,ED_CURVE2,wide ? 1 : 0);
+    ed_random_offset(state,p,ED_CUTOFF,wide ? 6 : 3);
+    ed_random_offset(state,p,ED_RESONANCE,wide ? 6 : 3);
+    ed_random_offset(state,p,ED_DRIVE,wide ? 12 : 6);
+    ed_random_offset(state,p,ED_MIX,wide ? 10 : 6);
+}
+
 /* Calibration and the device use the same integer recipe for each variation. */
 static void ed_random_patch(uint8_t *p,uint32_t track,int wide,uint32_t variant)
 {
-    const uint8_t *seed=ed_factory[variant%ED_FACTORY_COUNT].voice[track];
     uint32_t state=(0x9e3779b9u*(variant+1)^0x85ebca6bu*(track+1)^(wide ? 0x7f4a7c15u : 0))|1u;
+    if(track==ED_RANDOM_SNARE_TRACK) {
+        ed_random_snare(p,&state,wide);
+        return;
+    }
+    const uint8_t *seed=ed_random_seeds[variant%ED_RANDOM_SEED_COUNT].voice[track];
     memcpy(p,seed,ED_NPARAM);
     for(uint32_t osc=0;osc<2;++osc) {
         uint32_t offset=8*osc,env=4*osc;

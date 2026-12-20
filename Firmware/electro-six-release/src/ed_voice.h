@@ -6,8 +6,14 @@
 #include "ed_wavetable_data.h"
 #ifdef POOL
 static const int16_t (*ed_wavetable_audio)[ED_WT_FRAMES][ED_WT_LENGTH+1]=ed_wavetable;
+static uint16_t ed_env_audio[sizeof ed_env/sizeof ed_env[0]] POOL;
+static uint32_t ed_ratio_audio[sizeof ed_ratio/sizeof ed_ratio[0]] POOL;
+static int16_t ed_tanh_audio[sizeof ed_tanh/sizeof ed_tanh[0]] POOL;
 #else
 #define ed_wavetable_audio ed_wavetable
+#define ed_env_audio ed_env
+#define ed_ratio_audio ed_ratio
+#define ed_tanh_audio ed_tanh
 #endif
 enum { ED_WAVE, ED_FREQ, ED_LEVEL, ED_PITCH, ED_ATTACK, ED_DECAY, ED_CURVE, ED_SHAPE,
        ED_WAVE2, ED_FREQ2, ED_LEVEL2, ED_PITCH2, ED_ATTACK2, ED_DECAY2, ED_CURVE2, ED_SHAPE2,
@@ -34,10 +40,10 @@ typedef struct {
     uint8_t attack,active,curve,attack_value,decay_value;
 } ed_wt_env_t;
 typedef struct {
-    uint32_t phase, position, attack_inc, decay_inc, base_inc, rng;
+    uint32_t phase, position, attack_inc, decay_inc, base_inc, rng, periodic_bandwidth;
     int32_t held;
-    uint8_t attack, active;
-    uint16_t table_position;
+    uint8_t attack, active, periodic_level;
+    uint16_t table_position,periodic_blend;
     ed_wt_env_t wt_env;
 } ed_source_t;
 enum { ED_BYPASS, ED_LOWPASS, ED_BANDPASS, ED_HIGHPASS };
@@ -64,8 +70,8 @@ typedef struct {
     uint8_t env_attack[2],env_decay[2],env_timing_valid,crush_on;
     uint32_t crush_phase;uint16_t crush_rate;
     ed_channel_t channel[1];
-    int32_t last,drive_weight,a1,a2,a3,k,eq_a1,eq_a2,eq_a3;
-    uint16_t quiet_samples;
+    int32_t last,drive_weight,a1,a2,a3,k,eq_a1,eq_a2,eq_a3,eq_mix;
+    uint16_t quiet_samples,eq_trim;
     uint8_t active,velocity,onset,configured,filter_cut,filter_res,eq_freq,eq_gain;
     uint8_t ladder_active,ladder_drive,ladder_mode,ladder_slope,ladder_eco;
     uint8_t drive_gain;
@@ -90,12 +96,28 @@ static inline __attribute__((always_inline)) int64_t ed_shr64(int64_t x,unsigned
 {
     return (x+((x>>63)&((INT64_C(1)<<shift)-1)))>>shift;
 }
+/* Signed invariant division via multiply-high, shift and correction toward
+ * zero. The JieLi compiler otherwise emits a division for these constants.
+ * The signed reciprocals are ceil(2^38/127)-2^32 and
+ * ceil(2^46/32767)-2^32, respectively. */
+static inline __attribute__((always_inline)) int32_t ed_div127(int32_t x)
+{
+    const int32_t reciprocal=(int32_t)(((INT64_C(1)<<38)+126)/127-(INT64_C(1)<<32));
+    int32_t q=x+(int32_t)(((int64_t)x*reciprocal)>>32);
+    return (q>>6)+(int32_t)((uint32_t)q>>31);
+}
 /* All Q15 call sites: |a| <= 65535, |b| <= 32767; product fits signed 32 bits. */
-static inline __attribute__((always_inline)) int32_t ed_mul(int32_t a,int32_t b) { return (a*b)/32767; }
+static inline __attribute__((always_inline)) int32_t ed_mul(int32_t a,int32_t b)
+{
+    const int32_t reciprocal=(int32_t)(((INT64_C(1)<<46)+32766)/32767-(INT64_C(1)<<32));
+    int32_t x=a*b;
+    int32_t q=x+(int32_t)(((int64_t)x*reciprocal)>>32);
+    return (q>>14)+(int32_t)((uint32_t)q>>31);
+}
 static inline __attribute__((always_inline)) int32_t ed_envelope(uint32_t position,uint8_t curve,uint8_t linear)
 {
     uint32_t i=position >> 24, f=(position >> 8)&65535;
-    const uint16_t *t=ed_env+(curve>7 ? 7 : curve)*257;
+    const uint16_t *t=ed_env_audio+(curve>7 ? 7 : curve)*257;
     if (linear) return (int32_t)((UINT32_MAX-position) >> 17);
     /* Curve tables are nonincreasing, so the interpolation magnitude is unsigned. */
     return t[i]-(int32_t)(((uint32_t)(t[i]-t[i+1])*f)>>16);
@@ -114,7 +136,7 @@ static uint32_t ed_attack_ms(uint32_t value) {return value*value*500u/16129u;}
 static uint32_t ed_decay_ms(uint32_t value) {return 5u+value*value*1995u/16129u;}
 static uint32_t ed_env_increment(uint32_t ms) {return ms ? UINT32_MAX/(ms*44100u/1000u) : 0;}
 static int32_t ed_wavetable_depth(uint8_t depth) {return ((int32_t)depth-64)*(ED_WT_END/64);}
-static uint16_t ed_wavetable_modulate(uint16_t base,int32_t depth,int32_t level)
+static inline __attribute__((always_inline)) uint16_t ed_wavetable_modulate(uint16_t base,int32_t depth,int32_t level)
 {
     int32_t position=base+ed_mul(depth,level);
     return (uint16_t)(position<0 ? 0 : position>ED_WT_END ? ED_WT_END : position);
@@ -220,6 +242,8 @@ static void ed_configure(ed_voice_t *v, const uint8_t *p)
         v->eq_a1=(int32_t)(((uint64_t)1<<52)/denominator);
         v->eq_a2=(int32_t)(((int64_t)g*v->eq_a1)/4194304);
         v->eq_a3=(int32_t)(((int64_t)g*v->eq_a2)/4194304);
+        v->eq_mix=ed_eq_mix[p[ED_EQ_GAIN]];
+        v->eq_trim=ed_eq_trim[p[ED_EQ_GAIN]];
         v->eq_freq=p[ED_EQ_FREQ];v->eq_gain=p[ED_EQ_GAIN];
     }
     if(!v->configured)v->drive_weight=p[ED_DRIVE_TYPE] ? 32767 : 0;
@@ -326,14 +350,12 @@ static uint32_t ED_DSP_HOT ed_increment(const ed_source_t *s, uint8_t pitch, int
     uint64_t increment;
     if (index<0) index=0;
     if (index>3072) index=3072;
-    increment=((uint64_t)s->base_inc*ed_ratio[index])>>16;
+    increment=((uint64_t)s->base_inc*ed_ratio_audio[index])>>16;
     return (uint32_t)(increment>1717986918u ? 1717986918u : increment);
 }
 static int32_t ED_DSP_HOT ed_oscillator(ed_source_t *s, uint8_t wave, uint32_t phase, uint32_t inc, uint32_t bandwidth)
 {
-    uint32_t level=0, limit=3774873u, blend;
     int32_t x;
-    const int16_t *table;
     if (wave==ED_NOISE) x=ed_random(s);
     else if (wave==ED_SH) x=s->held;
     else if (wave==ED_SINE) x=ed_lookup(ed_sine,phase);
@@ -343,16 +365,22 @@ static int32_t ED_DSP_HOT ed_oscillator(ed_source_t *s, uint8_t wave, uint32_t p
     }
     else {
         /* Band-limited mipmaps: crossfade over the octave below each cutoff. */
-        while (level<9 && bandwidth>limit) { ++level; limit*=2; }
-        table=ed_periodic_wave(wave);
-        x=ed_lookup(table+level*1025,phase);
-        if (level<9 && bandwidth>limit/2) {
-            uint32_t start=limit/2;
-            uint64_t numerator=(uint64_t)(bandwidth-start)*32767;
-            /* Exact floor(n/(C*2^k)) = floor((n>>k)/C); constant divisors. */
-            blend=level ? (uint32_t)((numerator>>(level-1))/3774873u) : (uint32_t)(numerator/1887436u);
-            x+=ed_mul(ed_lookup(table+(level+1)*1025,phase)-x,(int32_t)blend);
+        if(s->periodic_bandwidth!=bandwidth) {
+            uint32_t level=0,limit=3774873u,blend=0;
+            while(level<9 && bandwidth>limit) {++level;limit*=2;}
+            if(level<9 && bandwidth>limit/2) {
+                uint64_t numerator=(uint64_t)(bandwidth-limit/2)*32767;
+                /* Exact floor(n/(C*2^k)) = floor((n>>k)/C). */
+                blend=level ? (uint32_t)((numerator>>(level-1))/3774873u) : (uint32_t)(numerator/1887436u);
+            }
+            s->periodic_bandwidth=bandwidth;
+            s->periodic_level=(uint8_t)level;
+            s->periodic_blend=(uint16_t)blend;
         }
+        const int16_t *table=ed_periodic_wave(wave)+s->periodic_level*1025;
+        x=ed_lookup(table,phase);
+        if(s->periodic_blend)
+            x+=ed_mul(ed_lookup(table+1025,phase)-x,s->periodic_blend);
     }
     s->phase+=inc;
     if (s->phase<inc) s->held=ed_random(s);
@@ -377,9 +405,9 @@ static void ED_DSP_HOT ed_advance(ed_source_t *s)
 {
     if(s->active)ed_env_step(&s->position,&s->attack,&s->active,s->attack ? s->attack_inc : s->decay_inc);
 }
-static inline __attribute__((always_inline)) int32_t ed_state_limit(int64_t x)
+static inline __attribute__((always_inline)) int32_t ed_state_limit(int32_t x)
 {
-    return (int32_t)(x>536870912 ? 536870912 : x< -536870912 ? -536870912 : x);
+    return x>536870912 ? 536870912 : x< -536870912 ? -536870912 : x;
 }
 static int32_t ED_DSP_HOT ed_filter(ed_voice_t *v,ed_channel_t *c,int32_t input,uint8_t type)
 {
@@ -388,13 +416,14 @@ static int32_t ED_DSP_HOT ed_filter(ed_voice_t *v,ed_channel_t *c,int32_t input,
     if(type==ED_BYPASS) {c->ic1=c->ic2=0;return input;}
     /* TPT state-variable filter, same topology as the plugin. States carry
      * eight fractional bits beyond audio Q15 to reduce low-cutoff limit cycles. */
-    v1=ed_state_limit(ed_shr64((int64_t)v->a1*c->ic1+(int64_t)v->a2*v3,28));
-    v2=ed_state_limit(c->ic2+ed_shr64((int64_t)v->a2*c->ic1+(int64_t)v->a3*v3,28));
+    /* Each coefficient is at most 1.0, so scaled products plus state fit int32. */
+    v1=ed_state_limit((int32_t)ed_shr64((int64_t)v->a1*c->ic1+(int64_t)v->a2*v3,28));
+    v2=ed_state_limit(c->ic2+(int32_t)ed_shr64((int64_t)v->a2*c->ic1+(int64_t)v->a3*v3,28));
     c->ic1=ed_state_limit(2*v1-c->ic1);
     c->ic2=ed_state_limit(2*v2-c->ic2);
     if(type==ED_LOWPASS)return ed_shr32(v2,8);
     if(type==ED_BANDPASS)return ed_shr32(v1,8);
-    return (int32_t)ed_shr64(x-ed_shr64((int64_t)v->k*v1,18)-v2,8);
+    return ed_shr32(x-(int32_t)ed_shr64((int64_t)v->k*v1,18)-v2,8);
 }
 /* Advance the slave reset at the master's wrap, retaining fractional sample time. */
 static inline __attribute__((always_inline)) void ed_sync(ed_voice_t *v,uint32_t master_inc,uint32_t slave_inc,uint8_t amount)
@@ -446,11 +475,11 @@ static int32_t ED_DSP_HOT ed_crush(ed_voice_t *v,ed_channel_t *c,int32_t x,uint8
     if(!mix) {v->crush_on=0;return x;}
     if(ed_crush_tick(v))c->crush_held=ed_quantize(x,depth);
     if(mix==127)return c->crush_held;
-    return x+(c->crush_held-x)*mix/127;
+    return x+ed_div127((c->crush_held-x)*mix);
 }
-static inline __attribute__((always_inline)) int64_t ed_eq_round(int64_t value)
+static inline __attribute__((always_inline)) int32_t ed_eq_round(int64_t value)
 {
-    return (value+536870912+(value>>63))>>30;
+    return (int32_t)((value+536870912+(value>>63))>>30);
 }
 /* PeakEQ.h: Q=1 bell, symmetric boost/cut with compensation above +12 dB. */
 static int32_t ED_DSP_HOT ed_eq_process(ed_voice_t *v,ed_channel_t *c,int32_t input)
@@ -463,10 +492,10 @@ static int32_t ED_DSP_HOT ed_eq_process(ed_voice_t *v,ed_channel_t *c,int32_t in
     v2=ed_state_limit(c->eq2+ed_eq_round((int64_t)v->eq_a2*c->eq1+(int64_t)v->eq_a3*v3));
     c->eq1=ed_state_limit(2*v1-c->eq1);
     c->eq2=ed_state_limit(2*v2-c->eq2);
-    y=x+ed_shr64((int64_t)ed_eq_mix[v->eq_gain]*v1,22);
+    y=x+ed_shr64((int64_t)v->eq_mix*v1,22);
     /* Through +12 dB the trim is exactly unity. */
     if(v->eq_gain<=52)return (int32_t)ed_shr64(y,8);
-    return (int32_t)((y*ed_eq_trim[v->eq_gain])/(32767*256));
+    return (int32_t)((y*v->eq_trim)/(32767*256));
 }
 static inline __attribute__((always_inline)) ed_sample_t ed_pan_sample(ed_sample_t input,uint8_t pan)
 {
@@ -485,7 +514,7 @@ static inline __attribute__((always_inline)) ed_sample_t ed_pan_sample(ed_sample
 static inline __attribute__((always_inline)) uint32_t ed_tanh_lookup(uint32_t mag)
 {
     uint32_t i=mag>>7,f=mag&127u;
-    return (uint32_t)ed_tanh[i]+(((uint32_t)(ed_tanh[i+1]-ed_tanh[i])*f)>>7);
+    return (uint32_t)ed_tanh_audio[i]+(((uint32_t)(ed_tanh_audio[i+1]-ed_tanh_audio[i])*f)>>7);
 }
 static int32_t ED_DSP_HOT ed_drive(int32_t x,const ed_drive_config_t *config,int32_t fuzz_weight)
 {
@@ -493,10 +522,10 @@ static int32_t ED_DSP_HOT ed_drive(int32_t x,const ed_drive_config_t *config,int
     int32_t over=0,fuzz=0;
     if(fuzz_weight<32767)
         over=magnitude>config->over_limit ? config->normal :
-            (int32_t)(ed_tanh_lookup(magnitude*config->over_factor/127u)*config->normal/32767u);
+            ed_mul((int32_t)ed_tanh_lookup((uint32_t)ed_div127((int32_t)(magnitude*config->over_factor))),config->normal);
     if(fuzz_weight>0)
         fuzz=magnitude>config->fuzz_limit ? 21299 :
-            (int32_t)((magnitude*config->fuzz_factor/127u)*21299u/32767u);
+            ed_mul(ed_div127((int32_t)(magnitude*config->fuzz_factor)),21299);
     /* Both transfer curves and the crossfade have odd symmetry. */
     if(x<0) {over=-over;fuzz=-fuzz;}
     if(fuzz_weight==0)return over;
@@ -541,17 +570,17 @@ static inline __attribute__((always_inline)) ed_sample_t ed_next_stereo(ed_voice
                 bandwidth=(uint32_t)(bw>UINT32_MAX ? UINT32_MAX : bw);
             }
             a=ed_oscillator(&v->osc[0],p[ED_WAVE],phase,i1,bandwidth);
-            src1=ed_mul(a,e1)*p[ED_LEVEL]/127;
+            src1=ed_div127(ed_mul(a,e1)*p[ED_LEVEL]);
         } else ed_oscillator_silent(&v->osc[0],p[ED_WAVE],i1);
-        if(osc2_audible)src2=ed_mul(b,e2)*p[ED_LEVEL2]/127;
+        if(osc2_audible)src2=ed_div127(ed_mul(b,e2)*p[ED_LEVEL2]);
         if(ring) {
-            int32_t wet=ed_mul(ed_mul(ed_mul(a,b),e1),e2)*p[ED_LEVEL]/127;
-            src1=(src1*(127-ring)+wet*ring)/127;
-            src2=src2*(127-ring)/127;
+            int32_t wet=ed_div127(ed_mul(ed_mul(ed_mul(a,b),e1),e2)*p[ED_LEVEL]);
+            src1=ed_div127(src1*(127-ring)+wet*ring);
+            src2=ed_div127(src2*(127-ring));
         }
         if(v->velocity!=127) {
-            src1=src1*v->velocity/127;
-            src2=src2*v->velocity/127;
+            src1=ed_div127(src1*v->velocity);
+            src2=ed_div127(src2*v->velocity);
         }
     } else {
         ed_oscillator_silent(&v->osc[1],p[ED_WAVE2],i2);
@@ -561,10 +590,12 @@ static inline __attribute__((always_inline)) ed_sample_t ed_next_stereo(ed_voice
     {
         ed_channel_t *c=&v->channel[0];int32_t x;
         x=ed_filtered_mix(v,c,src1,src2,p);
-        if(p[ED_MIX])x+=(ed_drive(x,&v->drive_config,v->drive_weight)-x)*p[ED_MIX]/127;
-        /* Do not amplify sub-LSB filter limit cycles after the source envelopes end. */
-        if(p[ED_CRUSH_MIX] && !v->active && x>-4 && x<4)x=0;
-        x=ed_crush(v,c,x,p[ED_CRUSH_BITS],p[ED_CRUSH_MIX]);
+        if(p[ED_MIX])x+=ed_div127((ed_drive(x,&v->drive_config,v->drive_weight)-x)*p[ED_MIX]);
+        if(p[ED_CRUSH_MIX]) {
+            /* Do not amplify sub-LSB filter limit cycles after the source envelopes end. */
+            if(!v->active && x>-4 && x<4)x=0;
+            x=ed_crush(v,c,x,p[ED_CRUSH_BITS],p[ED_CRUSH_MIX]);
+        } else v->crush_on=0;
         if(v->onset<12)x=x*v->onset/12;
         /* The retrigger tail starts from the clipped previous sample. */
         x+=c->tail;c->tail=ed_shr32(c->tail*32275,15);
@@ -576,9 +607,11 @@ static inline __attribute__((always_inline)) ed_sample_t ed_next_stereo(ed_voice
             c->dc_input=x;c->dc_output=dc;x=dc;
         }
         if(x>32767)x=32767;if(x< -32767)x=-32767;
-        x=ed_eq_process(v,c,x);
-        if(x>32767)x=32767;if(x< -32767)x=-32767;
-        output=x*p[ED_VOLUME]/127;
+        if(v->eq_gain!=40) {
+            x=ed_eq_process(v,c,x);
+            if(x>32767)x=32767;if(x< -32767)x=-32767;
+        } else c->eq1=c->eq2=0;
+        output=ed_div127(x*p[ED_VOLUME]);
     }
     if(v->onset<12)++v->onset;
     ed_advance(&v->osc[0]);ed_advance(&v->osc[1]);

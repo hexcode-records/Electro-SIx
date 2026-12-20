@@ -23,6 +23,13 @@ def edit(path, old, new):
     p.write_text(s.replace(old,new,1))
 
 for path, old, new in [
+    ('firmware/src/elixir.c','#define ELIXIR_VERSION "v1.0.1"',version_define),
+    ('firmware/src/elixir.c','#define ELIXIR_VERSION "v1.0.0"',version_define),
+    ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.20.9"',version_define),
+    ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.20.8"',version_define),
+    ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.20.7"',version_define),
+    ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.20.6"',version_define),
+    ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.20.5"',version_define),
     ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.20.4"',version_define),
     ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.20.3"',version_define),
     ('firmware/src/elixir.c','#define ELIXIR_VERSION "v0.20.2"',version_define),
@@ -197,6 +204,15 @@ p.write_text(p.read_text().replace('    ed_seq_bar();\n','').replace(
 # Host tests can exercise core-job fallback/recovery with deterministic job stubs.
 edit('web/emu/elixir_web.c','#define FELUCCA_CPU2 0',
      '#ifndef FELUCCA_CPU2\n#define FELUCCA_CPU2 0\n#endif')
+
+# Retain note presses between UI polls just as the hardware scanner does.
+edit('web/emu/elixir_web.c','static uint32_t fm1_input_note_edges(void) { return 0; }',
+     'static uint32_t web_note_pressed;\n'
+     'static uint32_t fm1_input_note_edges(void)\n{\n'
+     '    uint32_t pressed=web_note_pressed;\n    web_note_pressed=0;\n    return pressed;\n}')
+edit('web/emu/elixir_web.c','EXPORT void web_keys(uint32_t mask) { fm1_in.notes = mask & ((1u << 27) - 1u); }',
+     'EXPORT void web_keys(uint32_t mask)\n{\n'
+     '    mask&=(1u<<27)-1u;\n    web_note_pressed|=mask&~fm1_in.notes;\n    fm1_in.notes=mask;\n}')
 
 # Emulator-only power-loss injection; target flash code is unchanged.
 edit('web/emu/elixir_web.c','static uint32_t web_flash_writes;',

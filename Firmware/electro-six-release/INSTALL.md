@@ -1,20 +1,22 @@
-# Electro Six 0.20.5 für M-VAVE FM-1
+# Electro Six 1.0 für M-VAVE FM-1
 
-**electro-six-fm1-0.20.5.fwsc** ist die Installationsdatei für den FM-1-Updater.
-Die `.bin` ist ein Entwicklungsartefakt. Die achtstellige Paketidentität lautet `FM-1_35802005`.
+**electro-six-fm1-1.0.fwsc** ist die Installationsdatei für den FM-1-Updater.
+Die `.bin` ist ein Entwicklungsartefakt. Die achtstellige Paketidentität lautet `FM-1_35810000`.
 Firmware und Update-Loader erkennen den Puya P25Q80 (`0x856014`) und den UCUN UC25HQ80 (`0xB36014`).
 
 ## Factory-Kits und Grooves
 
 Beim Start sind Kit 1 **Relay Grid** und Groove P1 **Relay Break** geladen. **PLAY** startet den Groove. Bei STOP spielst du die sechs Sounds einzeln auf den ersten sechs schwarzen Tasten. Über **PRESET** wählst du eines der zwölf Kits. Über **SEQ** wählst du einen der zwölf Grooves. Bestätige jeweils mit **OCT+**.
 
-Kit und Groove sind nach Nummer aufeinander abgestimmt. Für die Kombinationen aus der Hörprobe wähle beide und stelle das empfohlene Tempo auf HOME mit K1 ein. [Kit-Katalog](FACTORY-KITS.md) · [Grooves und Tempi](FACTORY-PATTERNS.md)
+Die Kits enthalten ausgewählte TIGHT- und WIDE-Würfe. Kit und Groove sind nach Nummer aufeinander abgestimmt. Für die Kombinationen aus der Hörprobe wähle beide und stelle das empfohlene Tempo auf HOME mit K1 ein. [Kit-Katalog](FACTORY-KITS.md) · [Grooves und Tempi](FACTORY-PATTERNS.md)
 
 ## Random
 
 **GLO** öffnet **MIDI / CPU**. Drücke **GLO** erneut für **RANDOM**. Unter **Target** wählst du mit K1 die ausgewählte Voice oder **WHOLE KIT**. Beim Einzelmodus wählst du die Spur mit den ersten sechs schwarzen Tasten. Unter **Range** stellt K2 **TIGHT** oder **WIDE** ein. Beide Bereiche variieren Stimmung, Wavetable und Hüllkurven sowie Drive/Fuzz, Bitcrush und EQ. WIDE verwendet größere Klang- und Effektbereiche.
 
 **OCT+** erzeugt die Variante. Kalibrierte Oszillatorpegel gleichen Lautstärkeunterschiede durch den Wurf aus. Pattern, Tempo, Mixerpegel, Panorama, MIDI-Kanal und Tune bleiben erhalten. Bei laufendem Pattern übernimmt die Firmware die Klänge mit einem kurzen Audio-Fade. **SAVE** bei STOP speichert das Ergebnis in einem User-Slot.
+
+V3 verwendet in **TIGHT** und **WIDE** WT TOM, hochpassgefiltertes Rauschen auf OSC 2 und Overdrive. Die Grundfrequenz von OSC 1 variiert in TIGHT zwischen etwa 69 und 92 Hz und in WIDE zwischen etwa 59 und 106 Hz. Die Hörprobe `random-snare-preview.wav` spielt zuerst die nachgebaute Vorlage, dann einen TIGHT-Wurf und zwei WIDE-Würfe von tief nach hoch, jeweils mit derselben Kick und einer Snare-Volume von 0,65.
 
 ## Wavetable ausprobieren
 
@@ -42,7 +44,7 @@ Auf **WT ENV** steuert K1 den Attack, K2 den Decay, K3 die Abklingkurve und K4 d
 
 Für eine Kick mit hellem Attack und sinusförmigem Ausklang wähle bei OSC 1 **WT BODY** und **ALGO 0 %**. Stelle **WT ENV** auf **Attack 0 ms**, **Decay etwa 150 ms**, **Curve 4** und **Depth +100 %**. Ein längerer AMP-Decay macht den Sinus am Ende hörbar.
 
-Die neuen Factory-Kits verwenden Format 11 für User-Saves mit bearbeiteten Wavetable-Hüllkurven.
+User-Kits mit Wavetable-Hüllkurven werden im Kit-Format 11 gespeichert, das auch 0.20.9 verwendet.
 
 ## USB-Audio
 
@@ -165,7 +167,7 @@ Dieser erste SAVE dauert länger. Weitere Saves schreiben nur das gewählte Kit 
 Die neue Kopie wird erst nach Payload und CRC-Prüfung gültig; bis dahin bleibt die vorherige Kopie erhalten.
 Nach der Umstellung können ältere Firmwareversionen die neuen User-Kits nicht mehr zuverlässig laden.
 Elektro-Six-Versionen bis 0.17.0 können neu gespeicherte Filtereinstellungen nicht lesen.
-Fremde Projektdaten werden nicht automatisch überschrieben; bei blockierter Speicherregion wird ein Save abgewiesen.
+Wenn fremde Projektdaten in der Kit-Region liegen, sucht SAVE nach einem passenden Bereich in freien oder für Electro Six ausgewiesenen Sektoren. Ein Kit braucht vier zusammenhängende Sektoren an einem 16-KiB-Speicherplatz. **NO FREE KIT STORE** erscheint, wenn kein passender Bereich verfügbar ist. **FLASH LOCKED** zeigt eine aktive Schreibsperre.
 
 Katalog und Klangcharakter: [FACTORY-KITS.md](FACTORY-KITS.md). Grooves und Velocity-Gitter:
 [FACTORY-PATTERNS.md](FACTORY-PATTERNS.md). Pegelmessungen: [CALIBRATION.md](CALIBRATION.md).

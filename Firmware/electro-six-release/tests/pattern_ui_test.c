@@ -17,6 +17,29 @@ static void shot(const char *name) {
  for(unsigned i=0;i<240*240;++i) {uint16_t c=swap16(web_fb[i]);uint8_t rgb[3]={(uint8_t)((c>>11)*255/31),(uint8_t)(((c>>5)&63)*255/63),(uint8_t)((c&31)*255/31)};fwrite(rgb,1,3,f);}fclose(f);
 }
 static void full_match(void) {uint16_t frame[240*240];fm1_ms+=101;ed_draw(0);memcpy(frame,web_fb,sizeof frame);ed_draw(1);assert(!memcmp(frame,web_fb,sizeof frame));}
+static void voice_five_last_step(unsigned length)
+{
+    ed_factory_patterns();sq.active=sq.pending=0;ed_pattern_sync();
+    for(unsigned t=0;t<NTRACK;++t)pat[1].len[t]=(uint8_t)length;
+    unsigned last_step=length-1,section_key=ED_BLACK[7+last_step/16];
+    ed_pattern_open();turn(EN_SELECT,1);
+    tap(ED_BLACK[4]);tap(section_key);
+    assert(ed_pattern_cursor==1 && ed_selected==4 && ed_bar==last_step/16 && track_len(&pat[1],4)==length);
+    unsigned first_pattern=main_on(&pat[0],4,last_step);
+    assert(!main_on(&pat[1],4,last_step));
+
+    /* A tap may end before the UI polls the hardware scanner. */
+    web_keys(1u<<ED_WHITE[15]);web_keys(0);advance(30);
+    assert(main_on(&pat[1],4,last_step) && main_on(&pat[0],4,last_step)==first_pattern);
+    advance(30);assert(main_on(&pat[1],4,last_step));
+
+    button(B_OCTUP);assert(sq.active==1 && ed_page==ED_SEQPAGE);
+    tap(section_key);turn(EN_ALGO,-1);
+    assert(track_len(&pat[1],4)==last_step);
+    tap(ED_WHITE[15]);assert(main_on(&pat[1],4,last_step));
+    turn(EN_ALGO,1);tap(ED_WHITE[15]);
+    assert(track_len(&pat[1],4)==length && !main_on(&pat[1],4,last_step));
+}
 static void track_lengths(void)
 {
  static const unsigned length[ED_NVOICE]={1,5,7,9,11,15};
@@ -95,6 +118,9 @@ int main(void) {
  sq.idx[ED_PATTERN_CLOCK]=48;full_match();assert(swap16(web_fb[53*240+40+44*3])==ED_PINK);sq.running=0;
  assert(!ed_ok_available());
  track_lengths();
+ voice_five_last_step(32);
+ voice_five_last_step(64);
  puts("PASS: OCT+ bright/dim confirmation states, two 16-cell pages and HOME, 16-pattern + access, SELECT preview/OCT+ downbeat queue/P32 copy/delete, 32-pattern limit, four aligned bars and independent view/play indication, partial/full redraw equality");
  puts("PASS: SELECT pages, ALGO per-voice step lengths, locked dark-grey steps preserve hidden notes, six independent loops cross master boundaries with all tracks shortened, menu switch starts every voice on step 1");
+ puts("PASS: P2 V5 steps 32 and 64 catch a brief key press, edit the correct pattern and respect track length");
 }

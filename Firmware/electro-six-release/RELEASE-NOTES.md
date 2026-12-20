@@ -1,4 +1,35 @@
-# Electro Six 0.20.5
+# Electro Six 1.0
+
+Electro Six 1.0 ist die erste Hauptversion für den M-VAVE FM-1. Die Factory-Bank verbindet klassische Electro-Drums mit Wavetable-Morphs, FM-Percussion und digitalen Akzenten.
+
+- Sechs Drum-Voices mit je zwei Oszillatoren, statischen Wellenformen und sechs Wavetable-Bänken. Jeder Oszillator hat eigene Lautstärke- und Positionshüllkurven. Die OSC-Seiten zeigen die Wellenform während des Morphens.
+- Zwölf neu abgestimmte Factory-Kits mit 72 ausgewählten RANDOM-Sounds, zwölf passende Grooves und 16 User-Kit-Slots. Bis zu 64 Steps pro Pattern und eigene Schleifenlängen pro Voice.
+- RANDOM für einzelne Voices und ganze Kits. TIGHT und WIDE variieren Klang und Effekte. Die Random-Snare verwendet WT TOM, hochpassgefiltertes Rauschen und Overdrive. Ihr Zielpegel liegt in beiden Bereichen 0,5 dB unter dem vorherigen Teststand. In den Factory-Kits liegt der Anschlagspegel der Snare rund 1 dB unter der Kick.
+- Classic- und Ladder-Filter, Drive/Fuzz, Bitcrush und EQ. Ladder startet in ECO. Die sechs Stimmen verteilen sich zu gleichen Teilen auf beide Rechenkerne.
+- Acht USB-Audiokanäle bei 44,1 kHz mit Stereomix und sechs Einzelspuren sowie USB-MIDI.
+
+## Änderungen in 0.20.9
+
+- RANDOM auf V3 basiert auf WT TOM um 80 Hz, Noise mit Hochpass um 750 Hz und Overdrive mit Gain und Mix um 0,80. Die Varianten streuen Stimmung, Pitch-Hüllkurve, Wavetable-Position, Decay, Filter und Drive um diese Vorlage.
+- Die Pegelkalibrierung stimmt die Snare auf die Kick ab. Die gewählten Mixerpegel werden beim Würfeln übernommen.
+
+## Änderungen in 0.20.8
+
+- RANDOM auf V3 erzeugt in TIGHT und WIDE drei Snare-Charaktere mit unterschiedlich abgestimmtem Wavetable-Körper, Rauschen, Overdrive und Bitcrush. Die Pitch-Hüllkurve bleibt dezent.
+- Der Anschlagspegel der Snare ist auf die Kick abgestimmt. Im Startkit Relay Grid liegt der gemessene Median beider Stimmen bei gleicher Velocity jetzt praktisch gleichauf.
+
+## Seit 0.20.7 enthalten
+
+- SAVE kann freie Speicherplätze nutzen, wenn außerhalb davon fremde Projektdaten in der Kit-Region stehen. Bei der Migration prüft Electro Six vor dem ersten Schreibzugriff den Platzbedarf. Fremde Sektoren bleiben geschützt.
+- Der Sequencer nutzt die vom Tastenscanner erfassten Anschläge. Damit wird ein Step auch gesetzt, wenn die Taste vor der nächsten Abfrage durch die Oberfläche bereits losgelassen wurde.
+
+## Seit 0.20.6 enthalten
+
+- Drive, Bitcrush und Pegelberechnung verwenden Festkomma-Multiplikation für konstante Teiler. EQ und Classic-Filter sparen Arbeit mit 32‑Bit-Zwischenergebnissen. Der Audiopfad überspringt deaktivierten Bitcrush und neutralen EQ.
+- Die Audiokerne teilen sich RAM-Kopien der Overdrive-, Hüllkurven- und Tonhöhentabellen. Statische Oszillatoren berechnen bei konstanter Bandbreite ihre Bandbegrenzungsstufe und Überblendung nur einmal.
+- Die Host-Renders für Ladder ECO und 2X stimmen bitgenau mit 0.20.5 überein.
+
+## Seit 0.20.5 enthalten
 
 - Drive/Fuzz berechnet Sättigungsgrenzen beim Einstellen des Gains und nutzt den vorberechneten Pegel für bereits gesättigte Samples.
 - Bitcrush verwendet kürzere Rechenwege bei voller Abtastrate, 16 Bit und vollem Effektmix. Peak-EQ und Classic-Filter ersetzen mehrere Divisionen durch Schiebeoperationen mit gleicher Rundung.

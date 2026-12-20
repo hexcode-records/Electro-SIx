@@ -11,6 +11,7 @@
 #define ED_V8_PATTERN_BYTES offsetof(ed_patterns_t,track_length)
 #define ED_JOURNAL_OWNER 0x384F4445u
 #define ED_JOURNAL_MAGIC 0x384B4445u
+#define ED_OWNER_ALL_UNITS 0x56414C38u
 #define ED_UNIT 8192u
 #define ED_UNITS 36u
 #define ED_BANK_STRIDE (26u*4096u)
@@ -31,6 +32,7 @@ _Static_assert(ED_PAYLOAD_BYTES+256<=ED_BANK_STRIDE,"six-track A/B capacity");
 _Static_assert(ED_WT_POSITION==ED_V9_NPARAM,"v9 voice prefix");
 _Static_assert(ED_WT_ATTACK==ED_V10_NPARAM,"v10 voice prefix");
 _Static_assert(ED_SIX_BASE+ED_STORE_SPAN<=PROJ_BASE+PROJ_SLOT*PROJ_NPHYS,"flash bounds");
+_Static_assert(ED_UNITS*ED_UNIT<=PROJ_SLOT*PROJ_NPHYS && ED_UNITS%2==0 && ED_UNITS<64,"journal bounds and alignment");
 _Static_assert(sizeof(ed_kit_t)+sizeof(ed_patterns_t)+256<=2u*ED_UNIT,"journal record capacity");
 static ed_bank_t ed_user_bank;
 static ed_v7_bank_t ed_candidate_bank;
@@ -206,7 +208,7 @@ typedef struct {uint32_t magic,version,slot,seq,len,crc,complete,hcrc;} ed_recor
 static int8_t ed_record_unit[ED_USER_KITS];
 static uint32_t ed_record_seq[ED_USER_KITS],ed_record_len[ED_USER_KITS];
 static uint16_t ed_record_kit_bytes[ED_USER_KITS];
-static uint64_t ed_owned_units,ed_live_units,ed_legacy_units;
+static uint64_t ed_owned_units,ed_journal_units,ed_live_units,ed_legacy_units;
 static uint8_t ed_journal_complete,ed_journal_owned;
 static uint32_t ed_unit_address(uint32_t u) {return PROJ_BASE+u*ED_UNIT;}
 static uint64_t ed_extent(uint32_t base,uint32_t length)
@@ -259,14 +261,18 @@ static void ed_store_scan(void)
 {
     uint32_t u,k,journal_version=0;ed_record_t h;ed_owner_t owner;ed_kit_t kit;
     if(ed_store_scanned)return;
-    ed_store_scanned=1;ed_journal_complete=ed_journal_owned=0;ed_owned_units=ed_live_units=ed_legacy_units=0;
+    ed_store_scanned=1;ed_journal_complete=ed_journal_owned=0;
+    ed_owned_units=ed_journal_units=ed_live_units=ed_legacy_units=0;
     memset(ed_record_unit,-1,sizeof ed_record_unit);memset(ed_record_seq,0,sizeof ed_record_seq);
     /* Check journal first: completed migration permits reuse of the entire old extent. */
     if(flash_ok)for(u=0;u<ED_UNITS;++u) {
-        if(ed_record_owner(u,&owner)) {ed_owned_units|=ed_extent(ed_unit_address(u),owner.r0*ED_UNIT);if(owner.r1==0x56414C38u)ed_journal_owned=1;}
+        if(ed_record_owner(u,&owner)) {
+            ed_journal_units|=ed_extent(ed_unit_address(u),owner.r0*ED_UNIT);
+            if(owner.r1==ED_OWNER_ALL_UNITS)ed_journal_owned=1;
+        }
         if(!ed_record_read(u,&h,&kit) && h.complete && h.version>journal_version)journal_version=h.version;
     }
-    ed_journal_complete=journal_version!=0;
+    ed_owned_units=ed_journal_units;ed_journal_complete=journal_version!=0;
     if(!ed_journal_complete) {
         ed_legacy_scan();
         /* Recognize only CRC-validated legacy extents, never foreign project data. */
@@ -301,36 +307,39 @@ static int ed_read_patterns(uint32_t slot,ed_patterns_t *out)
     uint32_t kit_bytes=ed_record_kit_bytes[slot];
     return st_read(ed_unit_address((uint32_t)ed_record_unit[slot])+256+kit_bytes,out,ed_record_len[slot]-kit_bytes);
 }
-static int ed_store_find_blank(void)
+typedef struct {uint64_t units;int claim_all;} ed_save_space_t;
+
+static int ed_blank_unit(uint32_t unit)
 {
-    uint32_t u,i,off;uint8_t data[256];
-    if(ed_journal_owned)return 0; /* Persisted proof that the entire extent was checked before migration. */
-    for(u=0;u<ED_UNITS;++u)if(!(ed_owned_units&((uint64_t)1<<u))) {
-        uint8_t prefix[32];int blank=1;
-        if(st_read(ed_unit_address(u),prefix,sizeof prefix))return -1;
-        for(off=32;off<ED_UNIT;off+=sizeof data) {
-            uint32_t n=ED_UNIT-off;if(n>sizeof data)n=sizeof data;
-            if(st_read(ed_unit_address(u)+off,data,n))return -1;
-            for(i=0;i<n;++i)if(data[i]!=255)return -2;
+    uint8_t data[256];
+    for(uint32_t off=0;off<ED_UNIT;off+=sizeof data) {
+        if(st_read(ed_unit_address(unit)+off,data,sizeof data))return -1;
+        for(uint32_t i=0;i<sizeof data;++i)if(data[i]!=255)return 0;
+    }
+    return 1;
+}
+
+static int ed_save_space(ed_save_space_t *space)
+{
+    int migrating=!ed_journal_complete && (ed_store_active>=0 || ed_old_active>=0);
+    space->units=ed_journal_units;space->claim_all=migrating;
+    /* Earlier exclusive journals have a persisted claim over this partition. */
+    if(ed_journal_owned)return 0;
+    for(uint32_t u=0;u<ED_UNITS;++u) {
+        uint64_t bit=(uint64_t)1<<u,pair=(uint64_t)3<<(u&~1u);
+        /* An ordinary save only needs the next free four sectors. */
+        if(!migrating && (ed_live_units&pair))continue;
+        if(!(ed_owned_units&bit)) {
+            int blank=ed_blank_unit(u);
+            if(blank<0)return blank;
+            if(blank)space->units|=bit;
+            else space->claim_all=0;
         }
-        for(i=0;i<sizeof prefix;++i)if(prefix[i]!=255)blank=0;
-        if(!blank) {
-            uint32_t units;int partial=0;
-            /* A torn initial owner write has no payload yet; safely retry elsewhere. */
-            for(units=1;units<=2;++units) {
-                ed_owner_t o;int match=1;
-                if(units==2 && ((u&1) || u+2>ED_UNITS))continue;
-                memset(&o,0,sizeof o);o.magic=ED_JOURNAL_OWNER;o.version=8;o.base=PROJ_BASE;o.copy=u;
-                o.board=0x464D3100u;o.r0=units;o.r1=0x56414C38u;o.crc=st_crc32(&o,sizeof o-4);
-                for(i=0;i<sizeof prefix;++i)if((prefix[i]&((uint8_t *)&o)[i])!=((uint8_t *)&o)[i])match=0;
-                if(match)partial=1;
-            }
-            if(!partial)return -2;
-        }
+        if(!migrating && (u&1u) && (space->units&pair)==pair)return 0;
     }
     return 0;
 }
-static int ed_record_write(uint32_t slot,const ed_kit_t *kit,uint32_t compact,uint32_t complete)
+static int ed_record_write(uint32_t slot,const ed_kit_t *kit,uint32_t compact,uint32_t complete,const ed_save_space_t *space)
 {
     uint32_t u,units=compact ? 1u : 2u,off,base,c=0xffffffffu;
     uint64_t blocked=ed_live_units|(ed_journal_complete ? 0 : ed_legacy_units),mask=0;
@@ -345,28 +354,26 @@ static int ed_record_write(uint32_t slot,const ed_kit_t *kit,uint32_t compact,ui
     }
     for(u=0;u+units<=ED_UNITS;u+=units) {
         mask=ed_extent(ed_unit_address(u),units*ED_UNIT);
-        if(!(mask&blocked)) {
-            /* Establish ownership in blank space before reusing any legacy bytes. */
-            if(!ed_journal_owned) {uint8_t data[256];uint32_t pos,j;int blank=1;
-                for(pos=0;pos<units*ED_UNIT && blank;pos+=sizeof data) {
-                    if(st_read(ed_unit_address(u)+pos,data,sizeof data))return -1;
-                    for(j=0;j<sizeof data;++j)if(data[j]!=255) {blank=0;break;}
-                }
-                if(!blank)continue;
-            }
-            break;
-        }
+        if(!(mask&blocked) && (ed_journal_owned || (mask&space->units)==mask))break;
     }
     if(u+units>ED_UNITS)return -2;
     base=ed_unit_address(u);
     memset(&owner,0,sizeof owner);owner.magic=ED_JOURNAL_OWNER;owner.version=8;owner.base=PROJ_BASE;
-    owner.copy=u;owner.board=0x464D3100u;owner.r0=units;owner.r1=0x56414C38u;owner.crc=st_crc32(&owner,sizeof owner-4);
+    owner.copy=u;owner.board=0x464D3100u;owner.r0=units;
+    owner.r1=ed_journal_owned || space->claim_all ? ED_OWNER_ALL_UNITS : 0;
+    owner.crc=st_crc32(&owner,sizeof owner-4);
     memset(&h,0,sizeof h);h.magic=ED_JOURNAL_MAGIC;h.version=compact ? 8 : ED_JOURNAL_VERSION;h.slot=slot;h.seq=ed_record_seq[slot]+1;
     h.len=kit_bytes+(compact ? sizeof(ed_v7_patterns_t) : sizeof(ed_patterns_t));h.complete=complete;
     /* Erase the owner sector last so a torn erase remains recognizable. */
     for(off=4096;off<units*ED_UNIT && !rc;off+=4096)rc=st_erase(base+off);
     if(!rc)rc=st_erase(base);
-    if(!rc) {rc=st_prog(base,&owner,sizeof owner);if(!rc)ed_journal_owned=1;}
+    if(!rc) {
+        rc=st_prog(base,&owner,sizeof owner);
+        if(!rc) {
+            ed_owned_units|=mask;ed_journal_units|=mask;
+            if(owner.r1==ED_OWNER_ALL_UNITS)ed_journal_owned=1;
+        }
+    }
     for(off=0;off<h.len && !rc;off+=256) {
         uint8_t data[256];uint32_t j,n=h.len-off;if(n>256)n=256;
         for(j=0;j<n;++j) {uint32_t pos=off+j;
@@ -380,23 +387,35 @@ static int ed_record_write(uint32_t slot,const ed_kit_t *kit,uint32_t compact,ui
         ed_record_unit[slot]=(int8_t)u;ed_record_seq[slot]=h.seq;ed_record_len[slot]=h.len;
         ed_record_kit_bytes[slot]=(uint16_t)kit_bytes;
         ed_user_bank.kit[slot]=*kit;ed_user_bank.used|=(uint16_t)(1u<<slot);
-        ed_owned_units|=mask;ed_live_units=0;
+        ed_live_units=0;
         for(u=0;u<ED_USER_KITS;++u)if(ed_record_unit[u]>=0)ed_live_units|=ed_extent(ed_unit_address((uint32_t)ed_record_unit[u]),ed_record_len[u]+256);
         if(complete) {ed_journal_complete=1;ed_legacy_units=0;ed_store_version=h.version;}
     }
     return rc;
 }
 /* Preserve every occupied legacy slot before allowing its source bank to be reclaimed. */
-static int ed_migrate(void)
+static int ed_migrate(ed_save_space_t space)
 {
-    uint32_t k,last=ED_USER_KITS;int rc;
+    uint32_t k,last=ED_USER_KITS,missing=0;
     if(ed_journal_complete)return 0;
-    rc=ed_store_find_blank();if(rc)return rc;
-    for(k=0;k<ED_USER_KITS;++k)if((ed_user_bank.used&(1u<<k)) && ed_record_unit[k]<0)last=k;
+    for(k=0;k<ED_USER_KITS;++k)if((ed_user_bank.used&(1u<<k)) && ed_record_unit[k]<0) {last=k;++missing;}
     if(last==ED_USER_KITS)return 0;
+    if(!ed_journal_owned && !space.claim_all) {
+        /* Fit the migration and reserve one aligned full record for the save.
+         * Keep both legacy extents recognizable across an interrupted migration. */
+        uint64_t free=space.units&~(ed_live_units|ed_legacy_units),reserve=0;
+        for(uint32_t u=0;u<ED_UNITS;u+=2) {
+            uint64_t pair=(uint64_t)3<<u;
+            if((free&pair)==pair) {reserve=pair;break;}
+        }
+        free&=~reserve;
+        while(free && missing) {free&=free-1;--missing;}
+        if(!reserve || missing)return -2;
+        space.units&=~reserve;
+    }
     for(k=0;k<ED_USER_KITS;++k)if((ed_user_bank.used&(1u<<k)) && ed_record_unit[k]<0) {
         if(ed_legacy_patterns(k,&ed_pending_patterns))return -7;
-        rc=ed_record_write(k,&ed_user_bank.kit[k],1,k==last);if(rc)return rc;
+        int rc=ed_record_write(k,&ed_user_bank.kit[k],1,k==last,&space);if(rc)return rc;
     }
     return 0;
 }
@@ -419,7 +438,7 @@ static int ed_kit_load(uint32_t index)
 }
 static int ed_kit_save(uint32_t slot)
 {
-    ed_kit_t kit;uint32_t t,p;int rc;
+    ed_kit_t kit;ed_save_space_t space;uint32_t t,p;int rc;
     ed_store_scan();
     if(slot>=ED_USER_KITS || !flash_ok || data_locked)return -4;
     if(sq.running)return -5;
@@ -427,8 +446,10 @@ static int ed_kit_save(uint32_t slot)
     for(t=0;t<ED_NVOICE;++t)for(p=0;p<ED_NPARAM;++p)kit.voice[t][p]=ed_control[t][p];
     memcpy(kit.name,ed_current_kit_name,ED_KIT_NAME);kit.master=ed_master;
     if(!ed_kit_valid(&kit))return -7;
-    flash_hush();rc=ed_migrate();
-    if(!rc) {ed_patterns_capture(&ed_pending_patterns);rc=ed_record_write(slot,&kit,0,1);}
+    flash_hush();
+    rc=ed_save_space(&space);
+    if(!rc)rc=ed_migrate(space);
+    if(!rc) {ed_patterns_capture(&ed_pending_patterns);rc=ed_record_write(slot,&kit,0,1,&space);}
     flash_unhush();
     if(rc) {ed_store_scanned=0;ed_store_scan();}
     return rc;

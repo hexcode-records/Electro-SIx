@@ -1,0 +1,134 @@
+{
+  "Relay Grid": {
+    "character": "Trockene BODY-Kick, kurze Rim-Akzente und ein offenes Metall-Hat",
+    "voices": [
+      ["TIGHT", 0, 123],
+      ["TIGHT", 72, 94],
+      ["TIGHT", 20, 113],
+      ["TIGHT", 72, 96],
+      ["TIGHT", 24, 98],
+      ["WIDE", 24, 93]
+    ]
+  },
+  "Sub Carrier": {
+    "character": "Tiefe Kick und tiefer gestimmte Snare mit einem langen Sub-Akzent",
+    "voices": [
+      ["TIGHT", 25, 123],
+      ["TIGHT", 25, 94],
+      ["WIDE", 12, 114],
+      ["TIGHT", 37, 90],
+      ["TIGHT", 37, 98],
+      ["WIDE", 61, 93]
+    ]
+  },
+  "Chrome Cells": {
+    "character": "Hohe Snare, metallische Hats und angezerrte Percussion",
+    "voices": [
+      ["TIGHT", 14, 120],
+      ["WIDE", 74, 94],
+      ["WIDE", 84, 111],
+      ["TIGHT", 14, 96],
+      ["TIGHT", 38, 98],
+      ["WIDE", 86, 90]
+    ]
+  },
+  "Cold Formant": {
+    "character": "Hohle LASER-Akzente und eine mittelhoch gestimmte WT-TOM-Snare",
+    "voices": [
+      ["TIGHT", 75, 123],
+      ["TIGHT", 3, 94],
+      ["WIDE", 85, 113],
+      ["WIDE", 63, 96],
+      ["TIGHT", 63, 98],
+      ["TIGHT", 39, 93]
+    ]
+  },
+  "Off Axis": {
+    "character": "Kurzer Breakbeat-Kick, hohe Snare und prägnante Sync-Akzente",
+    "voices": [
+      ["TIGHT", 4, 120],
+      ["WIDE", 16, 94],
+      ["WIDE", 69, 110],
+      ["TIGHT", 76, 96],
+      ["TIGHT", 28, 98],
+      ["TIGHT", 28, 93]
+    ]
+  },
+  "Neon Circuit": {
+    "character": "Kompakte Kick, tiefer Snare-Körper und kurze Antworten",
+    "voices": [
+      ["TIGHT", 5, 123],
+      ["TIGHT", 53, 94],
+      ["WIDE", 36, 113],
+      ["TIGHT", 53, 96],
+      ["TIGHT", 89, 98],
+      ["WIDE", 65, 93]
+    ]
+  },
+  "Dark Terminal": {
+    "character": "Tiefe Kick und Snare, dunkles Tom und ein metallischer Ausklang",
+    "voices": [
+      ["WIDE", 6, 120],
+      ["TIGHT", 66, 94],
+      ["WIDE", 34, 111],
+      ["TIGHT", 90, 90],
+      ["TIGHT", 30, 98],
+      ["TIGHT", 69, 93]
+    ]
+  },
+  "Bit Relay": {
+    "character": "Knackige Rim- und Percussion-Akzente mit Bitcrush",
+    "voices": [
+      ["TIGHT", 55, 123],
+      ["WIDE", 79, 94],
+      ["TIGHT", 72, 113],
+      ["WIDE", 67, 96],
+      ["TIGHT", 55, 98],
+      ["WIDE", 55, 93]
+    ]
+  },
+  "Night Shift": {
+    "character": "Gerade Electro-Kick, mittig gestimmte Snare und ein langes offenes Hat",
+    "voices": [
+      ["TIGHT", 92, 120],
+      ["TIGHT", 56, 94],
+      ["WIDE", 5, 110],
+      ["TIGHT", 32, 96],
+      ["TIGHT", 44, 98],
+      ["WIDE", 20, 93]
+    ]
+  },
+  "Afterimage": {
+    "character": "Hellere Snare und sich öffnende metallische Akzente",
+    "voices": [
+      ["TIGHT", 33, 123],
+      ["TIGHT", 57, 94],
+      ["WIDE", 89, 113],
+      ["WIDE", 81, 96],
+      ["TIGHT", 93, 98],
+      ["WIDE", 81, 90]
+    ]
+  },
+  "Radar Room": {
+    "character": "Hohe Snare und LASER-Akzente über einem festen Kick-Kern",
+    "voices": [
+      ["TIGHT", 34, 120],
+      ["WIDE", 58, 94],
+      ["WIDE", 81, 110],
+      ["WIDE", 94, 96],
+      ["TIGHT", 46, 98],
+      ["TIGHT", 70, 90]
+    ]
+  },
+  "Tape Logic": {
+    "character": "Runde Kick, tiefere Snare und ein offenes Hat mit Swing",
+    "voices": [
+      ["TIGHT", 47, 123],
+      ["TIGHT", 83, 94],
+      ["WIDE", 23, 114],
+      ["TIGHT", 11, 90],
+      ["TIGHT", 59, 98],
+      ["WIDE", 71, 93]
+    ]
+  }
+}

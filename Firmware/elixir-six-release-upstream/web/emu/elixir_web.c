@@ -85,7 +85,13 @@ static uint32_t fm1_input_edges(uint32_t *released)
     web_pressed = web_released = 0;
     return p;
 }
-static uint32_t fm1_input_note_edges(void) { return 0; }
+static uint32_t web_note_pressed;
+static uint32_t fm1_input_note_edges(void)
+{
+    uint32_t pressed=web_note_pressed;
+    web_note_pressed=0;
+    return pressed;
+}
 static int32_t fm1_enc_take(uint32_t e) { int32_t s = web_enc_steps[e % 7u]; web_enc_steps[e % 7u] = 0; return s; }
 
 /* ----------------------------------------------------------- the screen --- */
@@ -338,7 +344,12 @@ EXPORT void web_buttons(uint32_t labels)
     web_released |= old & ~m;
     fm1_in.buttons = m;
 }
-EXPORT void web_keys(uint32_t mask) { fm1_in.notes = mask & ((1u << 27) - 1u); }
+EXPORT void web_keys(uint32_t mask)
+{
+    mask&=(1u<<27)-1u;
+    web_note_pressed|=mask&~fm1_in.notes;
+    fm1_in.notes=mask;
+}
 EXPORT void web_enc(uint32_t role, int32_t n)
 {
     if (role < NE)
