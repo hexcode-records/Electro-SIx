@@ -1,7 +1,7 @@
 {
   "displayname": "Electro Six",
   "author": "dbcl Music",
-  "what": "A six-voice drum synthesizer and 64-step sequencer for the M-VAVE FM-1. Morph wavetables with independent envelopes, explore twelve kits and grooves, and record the stereo mix and six individual tracks over USB.",
+  "what": "Six-voice electro drum synth and 64-step sequencer. Two oscillators per voice combine morphing wavetables, classic waveforms, FM, ring modulation and noise. Explore 72 sounds in 12 kits with matching grooves, roll new sounds with Random and record eight channels over USB.",
   "kinds": [
     "drums"
   ],
