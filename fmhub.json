@@ -1,7 +1,7 @@
 {
   "displayname": "Electro Six",
   "author": "dbcl Music",
-  "what": "Six-voice electro drum synth and 64-step sequencer. Two oscillators per voice combine morphing wavetables, classic waveforms, FM, ring modulation and noise. Explore 72 sounds in 12 kits with matching grooves, roll new sounds with Random and record eight channels over USB.",
+  "what": "Six-voice drum synth modeled after Waldorf Attack and Microtonic. Two oscillators per voice combine morphing wavetables, classic waveforms, FM, ring modulation and noise. Explore 72 sounds in 12 kits with matching grooves, roll new sounds with Random and record eight channels over USB.",
   "kinds": [
     "drums"
   ],
